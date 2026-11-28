@@ -18,6 +18,7 @@ import {
   syncUserToServer, 
   resolveEmailFromIdentifier, 
   checkUsernameAvailable,
+  checkStudentUidAvailable,
   sendSignupOtp,
   verifySignupOtp
 } from '@/app/login/actions'
@@ -40,7 +41,8 @@ import {
   ShieldCheck,
   GraduationCap,
   Layers,
-  KeyRound
+  KeyRound,
+  Hash
 } from 'lucide-react'
 import Link from 'next/link'
 import SignOutButton from '@/components/auth/SignOutButton'
@@ -72,11 +74,18 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
   const [identifier, setIdentifier] = useState('') // Sign In: Username, UID, or Email
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
+  const [studentUid, setStudentUid] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [branch, setBranch] = useState('BE-CSE')
   const [currentSemester, setCurrentSemester] = useState<number>(1)
+
+  // Live availability checks for Username & Student UID
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle')
+  const [usernameHint, setUsernameHint] = useState<string>('')
+  const [uidStatus, setUidStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle')
+  const [uidHint, setUidHint] = useState<string>('')
 
   // Step 1 -> Step 2 OTP Verification State (Sign Up)
   const [signupStep, setSignupStep] = useState<'email' | 'details'>('email')
@@ -96,6 +105,84 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
     const timer = setTimeout(() => setResendCooldown((prev) => Math.max(0, prev - 1)), 1000)
     return () => clearTimeout(timer)
   }, [resendCooldown])
+
+  // Debounced live availability check for Username
+  useEffect(() => {
+    if (mode !== 'signup' || signupStep !== 'details') return
+    const clean = username.trim().toLowerCase()
+    if (!clean) {
+      setUsernameStatus('idle')
+      setUsernameHint('')
+      return
+    }
+    if (clean.length < 3 || !/^[a-zA-Z0-9_.-]+$/.test(clean)) {
+      setUsernameStatus('invalid')
+      setUsernameHint('Min 3 chars (letters, numbers, _ . -)')
+      return
+    }
+    if (studentUid.trim() && clean === studentUid.trim().toLowerCase()) {
+      setUsernameStatus('invalid')
+      setUsernameHint('Must differ from Student UID')
+      return
+    }
+    let cancelled = false
+    setUsernameStatus('checking')
+    setUsernameHint('Checking...')
+    const timer = setTimeout(async () => {
+      const res = await checkUsernameAvailable(clean)
+      if (cancelled) return
+      if (res.available) {
+        setUsernameStatus('available')
+        setUsernameHint('Available')
+      } else {
+        setUsernameStatus('taken')
+        setUsernameHint(res.error || 'Already taken')
+      }
+    }, 400)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [username, studentUid, mode, signupStep])
+
+  // Debounced live availability check for Student UID
+  useEffect(() => {
+    if (mode !== 'signup' || signupStep !== 'details') return
+    const clean = studentUid.trim().toUpperCase()
+    if (!clean) {
+      setUidStatus('idle')
+      setUidHint('')
+      return
+    }
+    if (clean.length < 4 || !/^[A-Z0-9_-]+$/.test(clean)) {
+      setUidStatus('invalid')
+      setUidHint('Min 4 chars (letters, numbers, - _)')
+      return
+    }
+    if (username.trim() && clean.toLowerCase() === username.trim().toLowerCase()) {
+      setUidStatus('invalid')
+      setUidHint('Must differ from Username')
+      return
+    }
+    let cancelled = false
+    setUidStatus('checking')
+    setUidHint('Checking...')
+    const timer = setTimeout(async () => {
+      const res = await checkStudentUidAvailable(clean)
+      if (cancelled) return
+      if (res.available) {
+        setUidStatus('available')
+        setUidHint('Available')
+      } else {
+        setUidStatus('taken')
+        setUidHint(res.error || 'Already registered')
+      }
+    }, 400)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [studentUid, username, mode, signupStep])
 
   // Celebratory Success State after Signup
   const [signupSuccess, setSignupSuccess] = useState<{
@@ -188,7 +275,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
 
       const cleanUsername = username.trim().toLowerCase()
       if (!cleanUsername) {
-        setError('Please choose a username or student UID.')
+        setError('Please choose a unique username.')
         return
       }
 
@@ -199,6 +286,22 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
 
       if (!/^[a-zA-Z0-9_.-]+$/.test(cleanUsername)) {
         setError('Username can only contain letters, numbers, underscores, dots, and hyphens.')
+        return
+      }
+
+      const cleanUid = studentUid.trim().toUpperCase()
+      if (!cleanUid) {
+        setError('Please enter your unique Student UID.')
+        return
+      }
+
+      if (cleanUid.length < 4 || !/^[A-Z0-9_-]+$/.test(cleanUid)) {
+        setError('Student UID must be at least 4 characters (letters, numbers, or hyphens).')
+        return
+      }
+
+      if (cleanUsername === cleanUid.toLowerCase()) {
+        setError('Username and Student UID must be different.')
         return
       }
 
@@ -220,10 +323,18 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       setLoading(true)
 
       try {
-        // 1. Verify username uniqueness
-        const userCheck = await checkUsernameAvailable(cleanUsername)
+        // 1. Verify both Username and Student UID uniqueness
+        const [userCheck, uidCheck] = await Promise.all([
+          checkUsernameAvailable(cleanUsername),
+          checkStudentUidAvailable(cleanUid)
+        ])
         if (!userCheck.available) {
           setError(userCheck.error || 'This username is already taken. Please choose another one.')
+          setLoading(false)
+          return
+        }
+        if (!uidCheck.available) {
+          setError(uidCheck.error || 'This Student UID is already registered to another account.')
           setLoading(false)
           return
         }
@@ -234,9 +345,9 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
         // 3. Update Firebase Profile
         await updateProfile(userCredential.user, { displayName: name.trim() })
         
-        // 4. Sync to Supabase Database (includes verified email + academic details)
+        // 4. Sync to Supabase Database (includes verified email, UID & academic details)
         const idToken = await userCredential.user.getIdToken(true)
-        await syncUserToServer(idToken, name.trim(), cleanUsername, branch, currentSemester)
+        await syncUserToServer(idToken, name.trim(), cleanUsername, branch, currentSemester, cleanUid)
 
         // 5. Show Celebration Gesture
         setSignupSuccess({
@@ -783,7 +894,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                   <motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="space-y-1.5"
+                    className="space-y-1.5 sm:col-span-2"
                   >
                     <label className="block text-xs font-medium text-prevu-text-muted" htmlFor="name">
                       Full Name
@@ -809,9 +920,21 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                   >
                     <div className="flex items-center justify-between gap-2">
                       <label className="block text-xs font-medium text-prevu-text-muted truncate" htmlFor="username">
-                        Username / UID
+                        Username
                       </label>
-                      <span className="text-[10px] text-prevu-text-muted/70 shrink-0">Unique handle</span>
+                      {usernameStatus !== 'idle' && (
+                        <span
+                          className={`text-[10px] font-medium shrink-0 ${
+                            usernameStatus === 'available'
+                              ? 'text-emerald-400'
+                              : usernameStatus === 'checking'
+                              ? 'text-prevu-text-muted'
+                              : 'text-red-400'
+                          }`}
+                        >
+                          {usernameStatus === 'available' ? '✓ Available' : usernameHint}
+                        </span>
+                      )}
                     </div>
                     <div className="relative">
                       <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted" />
@@ -820,9 +943,58 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                         id="username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
-                        placeholder="e.g. 21BCS10145"
+                        placeholder="e.g. alex_cse"
                         required
-                        className="w-full pl-10 pr-4 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-sm text-prevu-text placeholder:text-prevu-text-muted/50 focus:outline-none focus:border-prevu-accent transition-colors font-mono text-[13px]"
+                        className={`w-full pl-10 pr-4 py-2.5 bg-prevu-bg border rounded-xl text-sm text-prevu-text placeholder:text-prevu-text-muted/50 focus:outline-none transition-colors font-mono text-[13px] ${
+                          usernameStatus === 'available'
+                            ? 'border-emerald-500/50 focus:border-emerald-400'
+                            : usernameStatus === 'taken' || usernameStatus === 'invalid'
+                            ? 'border-red-500/50 focus:border-red-400'
+                            : 'border-prevu-surface-light focus:border-prevu-accent'
+                        }`}
+                      />
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block text-xs font-medium text-prevu-text-muted truncate" htmlFor="student-uid">
+                        Student UID
+                      </label>
+                      {uidStatus !== 'idle' && (
+                        <span
+                          className={`text-[10px] font-medium shrink-0 ${
+                            uidStatus === 'available'
+                              ? 'text-emerald-400'
+                              : uidStatus === 'checking'
+                              ? 'text-prevu-text-muted'
+                              : 'text-red-400'
+                          }`}
+                        >
+                          {uidStatus === 'available' ? '✓ Available' : uidHint}
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted" />
+                      <input
+                        type="text"
+                        id="student-uid"
+                        value={studentUid}
+                        onChange={(e) => setStudentUid(e.target.value.toUpperCase().replace(/\s+/g, ''))}
+                        placeholder="e.g. 23BCS14344"
+                        required
+                        className={`w-full pl-10 pr-4 py-2.5 bg-prevu-bg border rounded-xl text-sm text-prevu-text placeholder:text-prevu-text-muted/50 focus:outline-none transition-colors font-mono text-[13px] uppercase ${
+                          uidStatus === 'available'
+                            ? 'border-emerald-500/50 focus:border-emerald-400'
+                            : uidStatus === 'taken' || uidStatus === 'invalid'
+                            ? 'border-red-500/50 focus:border-red-400'
+                            : 'border-prevu-surface-light focus:border-prevu-accent'
+                        }`}
                       />
                     </div>
                   </motion.div>

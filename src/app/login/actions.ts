@@ -209,6 +209,38 @@ export async function checkUsernameAvailable(username: string) {
 }
 
 /**
+ * Checks whether a given Student UID is available or already registered.
+ */
+export async function checkStudentUidAvailable(studentUid: string) {
+  try {
+    const cleanUid = studentUid.trim().toUpperCase()
+    if (!cleanUid || cleanUid.length < 4) {
+      return { available: false, error: 'Student UID must be at least 4 characters long.' }
+    }
+
+    if (!/^[A-Z0-9_-]+$/.test(cleanUid)) {
+      return {
+        available: false,
+        error: 'Student UID can only contain letters, numbers, and hyphens.'
+      }
+    }
+
+    const supabase = getSupabaseAdmin()
+
+    const { data } = await supabase
+      .from('users')
+      .select('id')
+      .ilike('student_uid', cleanUid)
+      .limit(1)
+
+    return { available: !data || data.length === 0 }
+  } catch (error) {
+    console.error('Error checking Student UID:', error)
+    return { available: false, error: 'Could not verify Student UID availability.' }
+  }
+}
+
+/**
  * Resolves an email address from either an email or a username/UID identifier.
  * Checks for minor typos (e.g. py771649611 vs py77164961) to help students recover their accounts.
  */
@@ -237,11 +269,11 @@ export async function resolveEmailFromIdentifier(identifier: string): Promise<{ 
       return { email: cleanIdentifier }
     }
 
-    // Lookup user by username (case-insensitive) or CU email prefix or ID
+    // Lookup user by username, student_uid (case-insensitive), or CU email prefix
     const { data, error } = await supabase
       .from('users')
       .select('email, username')
-      .or(`username.ilike.${cleanIdentifier},cu_email.ilike.${cleanIdentifier}@cuchd.in,cu_email.ilike.${cleanIdentifier}`)
+      .or(`username.ilike.${cleanIdentifier},student_uid.ilike.${cleanIdentifier},cu_email.ilike.${cleanIdentifier}@cuchd.in,cu_email.ilike.${cleanIdentifier}`)
       .limit(1)
       .maybeSingle()
 
@@ -253,25 +285,8 @@ export async function resolveEmailFromIdentifier(identifier: string): Promise<{ 
       return { email: data.email }
     }
 
-    // Check if user had a minor typo in username
-    if (cleanIdentifier.length >= 4) {
-      const shortened = cleanIdentifier.slice(0, -1)
-      const { data: similar } = await supabase
-        .from('users')
-        .select('email, username')
-        .or(`username.ilike.%${shortened}%,email.ilike.%${shortened}%`)
-        .limit(1)
-        .maybeSingle()
-
-      if (similar?.username) {
-        return {
-          error: `No account found with username "${cleanIdentifier}". Did you mean @${similar.username} (${similar.email})?`
-        }
-      }
-    }
-
     return { 
-      error: `No account found with username or ID "${cleanIdentifier}". Please check your spelling or sign in with your registered email.` 
+      error: `No account found with username or UID "${cleanIdentifier}". Please check your spelling or sign in with your registered email.` 
     }
   } catch (error) {
     console.error('Error resolving identifier to email:', error)
@@ -287,7 +302,8 @@ export async function syncUserToServer(
   name?: string,
   username?: string,
   branch?: string,
-  currentSemester?: number
+  currentSemester?: number,
+  studentUid?: string
 ) {
   try {
     const decodedToken = await authAdmin.verifyIdToken(idToken)
@@ -342,11 +358,29 @@ export async function syncUserToServer(
         ? currentSemester
         : 1
 
+    const cleanUid = studentUid?.trim().toUpperCase() || null
+
     if (!existingUser) {
+      if (cleanUid && resolvedUsername && cleanUid.toLowerCase() === resolvedUsername.toLowerCase()) {
+        throw new Error('Username and Student UID must be different.')
+      }
+
+      if (cleanUid) {
+        const { data: uidConflict } = await supabase
+          .from('users')
+          .select('id')
+          .ilike('student_uid', cleanUid)
+          .limit(1)
+        if (uidConflict && uidConflict.length > 0) {
+          throw new Error('This Student UID is already registered to another account.')
+        }
+      }
+
       await supabase.from('users').insert({
         id: uid,
         name: resolvedName,
         username: resolvedUsername,
+        student_uid: cleanUid,
         email: email,
         branch: branch?.trim() || 'BE-CSE',
         current_semester: validSemester,

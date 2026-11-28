@@ -6,6 +6,12 @@ import { UHV101_QUESTIONS } from './questions/uhv101'
 import { ENT101_QUESTIONS } from './questions/ent101'
 import { COA201_QUESTIONS } from './questions/coa201'
 import { CPE301_QUESTIONS } from './questions/cpe301'
+import { GP101_QUESTIONS } from './questions/gp101'
+import { TSK201_QUESTIONS } from './questions/tsk201'
+import { PSY101_QUESTIONS } from './questions/psy101'
+import { GP102_QUESTIONS } from './questions/gp102'
+import { TMP201_QUESTIONS } from './questions/tmp201'
+import { SDG101_QUESTIONS } from './questions/sdg101'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -77,20 +83,24 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     category: 'core',
     categoryLabel: 'Career & Life Skills (CBT)',
     totalQuestions: ENT101_QUESTIONS.length,
-    description: '160 practice MCQs across 2 complete sets (40 single MCQs + 8 case-study passages × 5 per set) covering opportunity discovery, personas, digital branding, Canva, pricing, responsible AI, customer trust, and scaling.',
+    description: '304 unique practice MCQs across Set 1, Set 2 & Set 3 covering opportunity discovery, personas, digital branding, Canva, pricing, responsible AI, capital structure, labour/factories laws, and 33 case-study passages.',
     topics: [
       'Opportunity, Validation & Personas',
       'Digital Branding, Content & Canva',
       'Revenue, Pricing, Leads & Responsible AI',
       'Customer Feedback, Support & Brand Trust',
-      'Finance, Contracts, Growth & Pitching'
+      'Finance, Contracts, Growth & Pitching',
+      'Entrepreneurship Fundamentals & Business Plans',
+      'Capital Structure, Debentures & Finance',
+      'Factories Act, Wages & Bonus Laws',
+      'Case-Study Passages (Set 3)'
     ],
     topicsList: [
       {
         id: 'all',
         name: 'All Topics & Case Studies (Mix Practice)',
         count: ENT101_QUESTIONS.length,
-        description: 'Complete 160-question CBT exam bank across Set 1 & Set 2 (80 Single MCQs + 16 Case Study Passages)'
+        description: 'Complete 304-question deduplicated CBT exam bank across Set 1, Set 2, and Set 3'
       },
       {
         id: 'opportunity-personas',
@@ -121,6 +131,30 @@ export const CBT_SUBJECTS: CbtSubject[] = [
         name: 'Finance, Contracts, Growth & Pitching',
         count: ENT101_QUESTIONS.filter(q => q.topic === 'finance-contracts-scaling').length,
         description: 'Revenue, operating expenses, profit/loss, basic contracts, funding sources, influencer/referral growth, and pitch decks'
+      },
+      {
+        id: 'entrepreneurship-fundamentals',
+        name: 'Entrepreneurship Fundamentals & Business Plans',
+        count: ENT101_QUESTIONS.filter(q => q.topic === 'entrepreneurship-fundamentals').length,
+        description: 'Entrepreneurial qualities, EDP phases, intrapreneurship, idea generation, project formulation, and government schemes'
+      },
+      {
+        id: 'capital-structure-finance',
+        name: 'Capital Structure, Debentures & Finance',
+        count: ENT101_QUESTIONS.filter(q => q.topic === 'capital-structure-finance').length,
+        description: 'Modigliani-Miller proposition, WACC, levered firms, debentures, factoring, hire purchase, and working capital'
+      },
+      {
+        id: 'labour-industrial-laws',
+        name: 'Factories Act, Wages & Bonus Laws',
+        count: ENT101_QUESTIONS.filter(q => q.topic === 'labour-industrial-laws').length,
+        description: 'Factories Act 1948, Payment of Wages Act 1936, Bonus Act rules, employer duties, and statutory limits'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Case-Study Passages (Set 3 • 17 Passages)',
+        count: ENT101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '78 scenario & legal case-study MCQs across 17 passages (Shivi, A Ltd., Factories Act cases, Nirma, DonorsChoose, etc.)'
       }
     ],
     credits: 2,
@@ -686,6 +720,323 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 3,
     isReady: true,
     badgeColor: 'from-emerald-600 to-lime-600'
+  },
+  {
+    code: 'GP-101',
+    name: 'GP – The Science of Well-Being',
+    semester: 2,
+    year: 1,
+    category: 'uhv',
+    categoryLabel: 'GP & Well-Being (CBT)',
+    totalQuestions: GP101_QUESTIONS.length,
+    description: '160 verified MCQs covering Savoring, Gratitude & Kindness, Cognitive Biases & Mindsets, Sleep/Exercise/Meditation Habits, and Decision-Making & Goal Setting (WOOP, PERMA, Flow).',
+    topics: [
+      'Savoring, Gratitude & Kindness',
+      'Cognitive Biases & Mindsets',
+      'Sleep, Exercise, Meditation & Habits',
+      'Decision-Making & Goal Setting'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Topics (Mix Practice)',
+        count: GP101_QUESTIONS.length,
+        description: 'Complete 160-question CBT bank across Part I, Part II, and Part III'
+      },
+      {
+        id: 'savoring-gratitude',
+        name: 'Savoring, Gratitude & Kindness',
+        count: GP101_QUESTIONS.filter(q => q.topic === 'savoring-gratitude').length,
+        description: 'Savoring techniques, gratitude letters/journaling, prosocial spending, self-compassion, and awe'
+      },
+      {
+        id: 'biases-mindsets',
+        name: 'Cognitive Biases & Mindsets',
+        count: GP101_QUESTIONS.filter(q => q.topic === 'biases-mindsets').length,
+        description: 'G.I. Joe fallacy, miswanting, hedonic adaptation, impact bias, focalism, reference points, and growth mindset'
+      },
+      {
+        id: 'habits-health',
+        name: 'Sleep, Exercise, Meditation & Habits',
+        count: GP101_QUESTIONS.filter(q => q.topic === 'habits-health').length,
+        description: 'Sleep hygiene, aerobic exercise, DMN & Metta meditation, social connections, and situation support'
+      },
+      {
+        id: 'decision-making',
+        name: 'Decision-Making & Goal Setting',
+        count: GP101_QUESTIONS.filter(q => q.topic === 'decision-making').length,
+        description: 'WOOP, mental contrasting, satisficing vs maximizing, SWOT, Delphi, PERMA, and Flow'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-teal-500 to-cyan-600'
+  },
+  {
+    code: 'TSK-201',
+    name: 'Team Skills & Professional Communication',
+    semester: 3,
+    year: 2,
+    category: 'core',
+    categoryLabel: 'Career & Life Skills (CBT)',
+    totalQuestions: TSK201_QUESTIONS.length,
+    description: '326 verified MCQs across 11 modules covering Business Emails, Active Listening, Building Trust in Teams, Presentation Design & Delivery, Teamwork Foundations, Empathy, Cognitive Flexibility, and Critical Thinking / SIT.',
+    topics: [
+      'Module 1: Business Emails',
+      'Modules 2–3: Active & Effective Listening',
+      'Module 4: Building Trust in Teams',
+      'Modules 5–8: Presentations & Executive Presence',
+      'Modules 9–10: Teamwork, Empathy & Flexible Thinking',
+      'Module 11: Critical Thinking, Problem Solving & SIT'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All 11 Modules (Mix Practice)',
+        count: TSK201_QUESTIONS.length,
+        description: 'Complete 326-question CBT bank across all 11 modules'
+      },
+      {
+        id: 'business-emails',
+        name: 'Module 1: Business Emails',
+        count: TSK201_QUESTIONS.filter(q => q.topic === 'business-emails').length,
+        description: 'Email tone, subject lines, proofreading, attachments, and clear business correspondence'
+      },
+      {
+        id: 'listening-skills',
+        name: 'Modules 2–3: Active & Effective Listening',
+        count: TSK201_QUESTIONS.filter(q => q.topic === 'listening-skills').length,
+        description: 'High-stakes conversations, paraphrasing, subtle cues, avoiding multitasking, and honoring silence'
+      },
+      {
+        id: 'building-trust',
+        name: 'Module 4: Building Trust in Teams',
+        count: TSK201_QUESTIONS.filter(q => q.topic === 'building-trust').length,
+        description: 'Trust drivers, remote & hybrid teams, authenticity, "3 then me", and repairing trust'
+      },
+      {
+        id: 'presentations-presence',
+        name: 'Modules 5–8: Presentations & Executive Presence',
+        count: TSK201_QUESTIONS.filter(q => q.topic === 'presentations-presence').length,
+        description: 'Moodboards, Rule of Thirds, typography, breathing, executive presence, room setup, and Q&A'
+      },
+      {
+        id: 'teamwork-empathy',
+        name: 'Modules 9–10: Teamwork, Empathy & Flexible Thinking',
+        count: TSK201_QUESTIONS.filter(q => q.topic === 'teamwork-empathy').length,
+        description: 'Team roles, Johari Window, Questioning Funnel, cognitive empathy, and cognitive flexibility'
+      },
+      {
+        id: 'critical-thinking-sit',
+        name: 'Module 11: Critical Thinking, Problem Solving & SIT',
+        count: TSK201_QUESTIONS.filter(q => q.topic === 'critical-thinking-sit').length,
+        description: 'PERT, logical fallacies, Systematic Inventive Thinking (SIT), AAR, LESCANT, and RACI'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-rose-600 to-amber-600'
+  },
+  {
+    code: 'PSY-101',
+    name: 'Foundations of Psychology',
+    semester: 1,
+    year: 1,
+    category: 'uhv',
+    categoryLabel: 'Psychology & Well-Being (CBT)',
+    totalQuestions: PSY101_QUESTIONS.length,
+    description:
+      '80 verified MCQs across Part I (Direct & Conceptual) and Part II (Passages 1–8) covering schools of psychology, Freud, Horney, Bandura, classical conditioning, emotion theories, intelligence, and memory.',
+    topics: [
+      'Schools, Goals & Foundations',
+      'Personality, Psychoanalysis & Learning',
+      'Emotion, Intelligence & Memory',
+      'Passage-Based MCQs (Passages 1–8)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Topics (Mix Practice)',
+        count: PSY101_QUESTIONS.length,
+        description: 'Complete 80-question CBT bank across Part I and Part II (Passages 1–8)'
+      },
+      {
+        id: 'schools-foundations',
+        name: 'Schools, Goals & Foundations',
+        count: PSY101_QUESTIONS.filter(q => q.topic === 'schools-foundations').length,
+        description: 'Greek roots, assumptions of science, research goals, structuralism, behaviorism, Gestalt, and developmental psychology'
+      },
+      {
+        id: 'personality-learning',
+        name: 'Personality, Psychoanalysis & Learning',
+        count: PSY101_QUESTIONS.filter(q => q.topic === 'personality-learning').length,
+        description: 'Freud (Id/Ego/Superego, psychosexual stages), Horney, Adler, Big Five, reinforcement schedules, and Bandura'
+      },
+      {
+        id: 'emotion-intelligence-memory',
+        name: 'Emotion, Intelligence & Memory',
+        count: PSY101_QUESTIONS.filter(q => q.topic === 'emotion-intelligence-memory').length,
+        description: 'James-Lange, Cannon-Bard, Ekman, Goleman EQ, fluid vs crystallized intelligence, Binet IQ, and memory stages'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Passage-Based MCQs (Passages 1–8)',
+        count: PSY101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '8 comprehension passages covering Wundt introspection, Pavlovian conditioning, emotion, intelligence, and memory'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-indigo-600 to-purple-600'
+  },
+  {
+    code: 'GP-102',
+    name: 'Microsoft 365 & Excel',
+    semester: 1,
+    year: 1,
+    category: 'core',
+    categoryLabel: 'General Proficiency (CBT)',
+    totalQuestions: GP102_QUESTIONS.length,
+    description:
+      '160 verified MCQs covering Microsoft 365 Fundamentals, Excel Worksheets & Charts, Formulas & Error Auditing, Office Productivity, and Advanced Functions & PivotTables.',
+    topics: [
+      'Microsoft 365 & Office Productivity',
+      'Excel Worksheets, Data Management & Charts',
+      'Excel Formulas, Functions & Error Auditing',
+      'Advanced Excel Functions, PivotTables & Data Analysis'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Parts (Mix Practice)',
+        count: GP102_QUESTIONS.length,
+        description: 'Complete 160-question CBT bank across Parts I–V'
+      },
+      {
+        id: 'm365-fundamentals',
+        name: 'Microsoft 365 & Office Productivity',
+        count: GP102_QUESTIONS.filter(q => q.topic === 'm365-fundamentals').length,
+        description: 'Backstage view, OneDrive/SharePoint, co-authoring, Word, PowerPoint, Teams, Loop, and shortcuts'
+      },
+      {
+        id: 'excel-worksheets-charts',
+        name: 'Excel Worksheets, Data Management & Charts',
+        count: GP102_QUESTIONS.filter(q => q.topic === 'excel-worksheets-charts').length,
+        description: 'Freeze Panes, AutoSum, sorting, filtering, PivotTable refresh, charts, and workbook sharing'
+      },
+      {
+        id: 'excel-formulas-auditing',
+        name: 'Excel Formulas, Functions & Error Auditing',
+        count: GP102_QUESTIONS.filter(q => q.topic === 'excel-formulas-auditing').length,
+        description: 'Evaluate Formula, Trace Error/Precedents, Flash Fill, Data Validation, named ranges, and COUNTIF'
+      },
+      {
+        id: 'excel-advanced-pivots',
+        name: 'Advanced Excel Functions, PivotTables & Data Analysis',
+        count: GP102_QUESTIONS.filter(q => q.topic === 'excel-advanced-pivots').length,
+        description: 'VLOOKUP/XLOOKUP, INDEX/MATCH, dynamic arrays, PivotTables, Slicers, Power Query, and shortcuts'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-emerald-600 to-green-600'
+  },
+  {
+    code: 'TMP-201',
+    name: 'Time Management, Problem Solving & Critical Thinking',
+    semester: 3,
+    year: 2,
+    category: 'core',
+    categoryLabel: 'Career & Life Skills (CBT)',
+    totalQuestions: TMP201_QUESTIONS.length,
+    description:
+      '357 verified MCQs across 9 modules covering Root Cause Analysis, Pareto 80/20, Decision Trees, Critical Thinking & Biases, Time Management Tips, Time Styles, and Prioritizing.',
+    topics: [
+      'Problem Solving, Decision Analysis & Judgment',
+      'Questioning, Biases & Critical Thinking',
+      'Time Management Tips & Productivity Habits',
+      'Time Styles, Prioritizing & Time Fundamentals'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All 9 Modules (Mix Practice)',
+        count: TMP201_QUESTIONS.length,
+        description: 'Complete 357-question CBT bank across Modules 1–9'
+      },
+      {
+        id: 'problem-solving',
+        name: 'Problem Solving, Decision Analysis & Judgment',
+        count: TMP201_QUESTIONS.filter(q => q.topic === 'problem-solving').length,
+        description: 'Five Whys, Pareto 80/20, Kepner-Tregoe, mind maps, decision trees, expected value, and judgment'
+      },
+      {
+        id: 'critical-thinking',
+        name: 'Questioning, Biases & Critical Thinking',
+        count: TMP201_QUESTIONS.filter(q => q.topic === 'critical-thinking').length,
+        description: 'Questioning techniques, fast/slow thinking, cognitive biases, fallacies, lenses, and 7 So Whats'
+      },
+      {
+        id: 'time-management-tips',
+        name: 'Time Management Tips & Productivity Habits',
+        count: TMP201_QUESTIONS.filter(q => q.topic === 'time-management-tips').length,
+        description: 'Gathering points, calendar blocking, email processing, delegation, and productivity habits'
+      },
+      {
+        id: 'time-styles-prioritizing',
+        name: 'Time Styles, Prioritizing & Time Fundamentals',
+        count: TMP201_QUESTIONS.filter(q => q.topic === 'time-styles-prioritizing').length,
+        description: 'Variety/consistency styles, MVAs, Pomodoro, theming, Inbox Zero, and Eisenhower Matrix'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-sky-600 to-indigo-600'
+  },
+  {
+    code: 'SDG-101',
+    name: 'Sustainable Development Goals, Ecology & Environment',
+    semester: 1,
+    year: 1,
+    category: 'uhv',
+    categoryLabel: 'Sustainability & Environment (CBT)',
+    totalQuestions: SDG101_QUESTIONS.length,
+    description:
+      '77 verified MCQs across Part I (UN SDGs, ESD, Gender Equality & Environmental Fundamentals) and Part II (6 Comprehension Passages on Sustainability, Air Pollution, Agenda 2030, Ecosystems & Montreal Protocol).',
+    topics: [
+      'UN SDGs & Education for Sustainable Development',
+      'Gender Equality, Social Issues & Environment',
+      'Passage-Based MCQs (Passages 1–6)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Topics (Mix Practice)',
+        count: SDG101_QUESTIONS.length,
+        description: 'Complete 77-question CBT bank across Part I and Part II (Passages 1–6)'
+      },
+      {
+        id: 'sdg-esd',
+        name: 'UN SDGs & Education for Sustainable Development',
+        count: SDG101_QUESTIONS.filter(q => q.topic === 'sdg-esd').length,
+        description: 'UN SDGs 1–17, 2030 Agenda, SDG Index, ESD, and anticipatory competency'
+      },
+      {
+        id: 'gender-environment',
+        name: 'Gender Equality, Social Issues & Environment',
+        count: SDG101_QUESTIONS.filter(q => q.topic === 'gender-environment').length,
+        description: 'Gender roles/norms, World Ozone Day, ecological pyramids, ZSI, and Ernst Haeckel'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Passage-Based MCQs (Passages 1–6)',
+        count: SDG101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '6 passages covering Sustainable Development, Air/Atmosphere, Air Act, Agenda 2030 & Green GDP, Ecosystems, and Montreal Protocol'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-emerald-600 to-teal-600'
   }
 ]
 
@@ -737,7 +1088,7 @@ export function normalizeContributedQuestion(q: any): CbtQuestion {
  * Returns all questions for a given subject code, optionally filtered by topic
  */
 export function getQuestionsForSubject(
-  subjectCode: string, 
+  subjectCode: string,
   topicId?: string,
   extraApprovedQuestions: (CbtQuestion | any)[] = []
 ): CbtQuestion[] {
@@ -759,6 +1110,35 @@ export function getQuestionsForSubject(
     pool = [...COA201_QUESTIONS]
   } else if (code === 'CPE-301' || code === 'CPE301' || code.includes('CLEANER')) {
     pool = [...CPE301_QUESTIONS]
+  } else if (code === 'GP-101' || code === 'GP101' || code.includes('WELL-BEING') || code.includes('SWB')) {
+    pool = [...GP101_QUESTIONS]
+  } else if (code === 'TSK-201' || code === 'TSK201' || code.includes('TEAM SKILLS')) {
+    pool = [...TSK201_QUESTIONS]
+  } else if (code === 'PSY-101' || code === 'PSY101' || code.includes('PSYCHOLOGY')) {
+    pool = [...PSY101_QUESTIONS]
+  } else if (
+    code === 'GP-102' ||
+    code === 'GP102' ||
+    code.includes('MICROSOFT 365') ||
+    code.includes('EXCEL') ||
+    code.includes('M365')
+  ) {
+    pool = [...GP102_QUESTIONS]
+  } else if (
+    code === 'TMP-201' ||
+    code === 'TMP201' ||
+    code.includes('TIME MANAGEMENT') ||
+    code.includes('PROBLEM SOLVING') ||
+    code.includes('CRITICAL THINKING')
+  ) {
+    pool = [...TMP201_QUESTIONS]
+  } else if (
+    code === 'SDG-101' ||
+    code === 'SDG101' ||
+    code.includes('SUSTAINABLE DEVELOPMENT GOALS') ||
+    code.includes('ECOLOGY & ENVIRONMENT')
+  ) {
+    pool = [...SDG101_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {
@@ -919,20 +1299,20 @@ export function mergeSubjectsWithOverrides(
 
     const mergedSubj: CbtSubject & { isOverridden?: boolean; isCustom?: boolean; isArchived?: boolean } = ov
       ? {
-          ...baseSubj,
-          name: ov.name ?? baseSubj.name,
-          description: ov.description ?? baseSubj.description,
-          semester: ov.semester ?? baseSubj.semester,
-          year: ov.year ?? baseSubj.year,
-          category: ov.category ?? baseSubj.category,
-          categoryLabel: ov.categoryLabel ?? baseSubj.categoryLabel,
-          credits: ov.credits ?? baseSubj.credits,
-          isReady: ov.isReady ?? baseSubj.isReady,
-          badgeColor: ov.badgeColor ?? baseSubj.badgeColor,
-          isOverridden: true,
-          isCustom: Boolean(ov.isCustom),
-          isArchived: Boolean(ov.isArchived)
-        }
+        ...baseSubj,
+        name: ov.name ?? baseSubj.name,
+        description: ov.description ?? baseSubj.description,
+        semester: ov.semester ?? baseSubj.semester,
+        year: ov.year ?? baseSubj.year,
+        category: ov.category ?? baseSubj.category,
+        categoryLabel: ov.categoryLabel ?? baseSubj.categoryLabel,
+        credits: ov.credits ?? baseSubj.credits,
+        isReady: ov.isReady ?? baseSubj.isReady,
+        badgeColor: ov.badgeColor ?? baseSubj.badgeColor,
+        isOverridden: true,
+        isCustom: Boolean(ov.isCustom),
+        isArchived: Boolean(ov.isArchived)
+      }
       : { ...baseSubj }
 
     result.push({

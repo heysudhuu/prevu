@@ -238,8 +238,8 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
   const isCommunityActive = pathname.startsWith('/requests')
   const isMoreActive = moreLinks.some(l => pathname.startsWith(l.href))
 
-  const userDisplayName = user?.displayName || user?.name || user?.email?.split('@')[0] || 'Student'
-  const userInitial = userDisplayName.charAt(0).toUpperCase()
+  const userDisplayName = user?.displayName || user?.name || (user?.username ? `@${user.username}` : null) || user?.email?.split('@')[0] || 'Student'
+  const userInitial = userDisplayName.replace(/^@/, '').charAt(0).toUpperCase()
 
   return (
     <div className="flex items-center justify-between gap-1.5 lg:gap-3 flex-1 ml-1 sm:ml-3 min-w-0">
@@ -716,8 +716,13 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
               className="flex items-center gap-1 p-0.5 pl-1 rounded-xl border border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#e6edf3] transition-all cursor-pointer"
               title="Open User Profile & Settings"
             >
-              <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold shadow-sm">
-                {userInitial}
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold shadow-sm overflow-hidden">
+                {user?.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.avatarUrl} alt={userDisplayName} className="w-full h-full object-cover" />
+                ) : (
+                  userInitial
+                )}
               </div>
               <ChevronDown className={`w-3 h-3 text-[#7d8590] transition-transform duration-150 ${userMenuOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -734,7 +739,9 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                 >
                   <div className="p-2 rounded-xl bg-prevu-bg border border-prevu-surface-light/60">
                     <p className="font-bold text-white truncate">{userDisplayName}</p>
-                    <p className="text-[10px] font-mono text-prevu-text-muted truncate mt-0.5">{user.email || 'CU Scholar'}</p>
+                    <p className="text-[10px] font-mono text-prevu-text-muted truncate mt-0.5">
+                      {user.username ? `@${user.username} • ` : ''}{user.email || 'CU Scholar'}
+                    </p>
                   </div>
 
                   {isAdmin && (

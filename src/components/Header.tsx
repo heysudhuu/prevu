@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { authAdmin } from '@/lib/firebase/server'
-import { isUserAdmin } from '@/lib/auth/admin-check'
+import { isSuperAdminEmail } from '@/lib/auth/admin-check'
+import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import HeaderNav from '@/components/HeaderNav'
 import { Terminal } from 'lucide-react'
 import SemesterSwitcherPill from '@/components/navigation/SemesterSwitcherPill'
@@ -17,13 +18,45 @@ export default async function Header() {
   if (token) {
     try {
       const decoded = await authAdmin.verifyIdToken(token)
-      user = {
-        uid: decoded.uid,
-        email: decoded.email || null,
-        name: decoded.name || null,
-        displayName: decoded.name || decoded.email?.split('@')[0] || 'Student'
+      const uid = decoded.uid
+      const email = decoded.email || null
+
+      let dbName: string | null = null
+      let dbUsername: string | null = null
+      let dbRole: string | null = null
+      let dbAvatar: string | null = null
+
+      try {
+        const supabase = getSupabaseAdmin()
+        const { data: dbUser } = await supabase
+          .from('users')
+          .select('name, username, role, avatar_url')
+          .eq('id', uid)
+          .maybeSingle()
+
+        if (dbUser) {
+          dbName = dbUser.name?.trim() || null
+          dbUsername = dbUser.username?.trim() || null
+          dbRole = dbUser.role || null
+          dbAvatar = dbUser.avatar_url || null
+        }
+      } catch (dbErr) {
+        console.warn('Header user profile fetch error:', dbErr)
       }
-      isAdmin = await isUserAdmin(decoded.email, decoded.uid)
+
+      // Priority: Custom DB Name -> Custom DB Username -> Firebase token name -> email prefix
+      const resolvedDisplayName = dbName || dbUsername || decoded.name || email?.split('@')[0] || 'Student'
+
+      user = {
+        uid,
+        email,
+        name: resolvedDisplayName,
+        displayName: resolvedDisplayName,
+        username: dbUsername,
+        avatarUrl: dbAvatar
+      }
+
+      isAdmin = isSuperAdminEmail(email) || ['admin', 'super_admin', 'moderator'].includes(dbRole || '')
     } catch {
       user = null
     }

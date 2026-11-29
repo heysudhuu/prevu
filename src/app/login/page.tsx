@@ -15,10 +15,18 @@ function AuthLoading() {
   )
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams
+}: {
+  searchParams?: Promise<{ redirect?: string }>
+}) {
   const token = (await cookies()).get('firebase-token')?.value
   if (token) {
-    redirect('/dashboard')
+    const params = searchParams ? await searchParams : {}
+    const destination = params.redirect && params.redirect.startsWith('/') && !params.redirect.startsWith('//')
+      ? params.redirect
+      : '/dashboard'
+    redirect(destination)
   }
 
   return (

@@ -13,6 +13,8 @@ import { GP102_QUESTIONS } from './questions/gp102'
 import { TMP201_QUESTIONS } from './questions/tmp201'
 import { SDG101_QUESTIONS } from './questions/sdg101'
 import { ISK101_QUESTIONS } from './questions/isk101'
+import { GPB310_QUESTIONS } from './questions/gpb310'
+import { GPB502_QUESTIONS } from './questions/gpb502'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -1097,6 +1099,124 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 2,
     isReady: true,
     badgeColor: 'from-indigo-600 to-cyan-600'
+  },
+  {
+    code: 'GPB-310',
+    name: 'Entrepreneurship Strategy: From Ideation to Exit',
+    semester: 5,
+    year: 3,
+    category: 'core',
+    categoryLabel: 'Career & Life Skills (CBT)',
+    totalQuestions: GPB310_QUESTIONS.length,
+    description:
+      '210 verified MCQs across 5 core modules (Cash Flow Quadrants, Design Thinking & S-Curve, Valuation & Cash Flow, Pricing & SFA, Leadership & Exit Strategy) plus 10 Unseen Reading Passages (50 MCQs).',
+    topics: [
+      'Module 1: Entrepreneurial Mindset & Cash Flow Quadrants',
+      'Module 2: Ideation, Design Thinking, Disruption & Teams',
+      'Module 3: Valuation, Financial Statements & Cash Management',
+      'Module 4: Pricing Strategy, SFA & B2B/B2C Selling',
+      'Module 5: Leadership, International Expansion & Exit',
+      'Unseen Reading Passages (Passages 1–10)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules & Passages (Mix Practice)',
+        count: GPB310_QUESTIONS.length,
+        description: 'Complete 210-question CBT bank across Modules 1–5 and 10 unseen reading passages'
+      },
+      {
+        id: 'mindset-quadrants',
+        name: 'Module 1: Mindset & Cash Flow Quadrants',
+        count: GPB310_QUESTIONS.filter(q => q.topic === 'mindset-quadrants').length,
+        description: 'Kiyosaki Cash Flow Quadrants, towards/away-from motivation, and founder alignment'
+      },
+      {
+        id: 'ideation-design-thinking',
+        name: 'Module 2: Ideation, Design Thinking & Disruption',
+        count: GPB310_QUESTIONS.filter(q => q.topic === 'ideation-design-thinking').length,
+        description: 'Three Questions Process, extreme users, innovation S-Curve, and founding teams'
+      },
+      {
+        id: 'valuation-cashflow',
+        name: 'Module 3: Valuation, Financials & Cash Management',
+        count: GPB310_QUESTIONS.filter(q => q.topic === 'valuation-cashflow').length,
+        description: 'Pre/post-money valuation, ROI, P&L vs. Cash Flow, Booking/Billing/Cash In, and runway'
+      },
+      {
+        id: 'pricing-sales-sfa',
+        name: 'Module 4: Pricing Strategy, SFA & Selling',
+        count: GPB310_QUESTIONS.filter(q => q.topic === 'pricing-sales-sfa').length,
+        description: 'Value-added pricing, founder-led sales, networking, and SFA pipeline pillars'
+      },
+      {
+        id: 'leadership-expansion-exit',
+        name: 'Module 5: Leadership, Expansion & Exit Strategy',
+        count: GPB310_QUESTIONS.filter(q => q.topic === 'leadership-expansion-exit').length,
+        description: 'Exemplarity/Instantaneity/Factuality, international entry, and M&A exit timing'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Unseen Reading Passages (10 Passages • 50 MCQs)',
+        count: GPB310_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '10 scenario-based comprehension passages (5 MCQs each) covering ideation to exit'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-amber-600 to-rose-600'
+  },
+  {
+    code: 'GPB-502',
+    name: 'Introduction to Management (PRDV221)',
+    semester: 5,
+    year: 3,
+    category: 'core',
+    categoryLabel: 'Career & Life Skills (CBT)',
+    totalQuestions: GPB502_QUESTIONS.length,
+    description:
+      '210 verified MCQs aligned with Saylor PRDV221 covering Management Foundations, POLC, Mintzberg & Katz, Emotional Intelligence, Motivation Theories, Ethics, and 10 Unseen Applied Passages (50 MCQs).',
+    topics: [
+      'Unit 1: What is Management? Foundations & History',
+      'Unit 2: The Role of Managers (POLC, Mintzberg, Katz)',
+      'Unit 3: Personal Side of Management (EI, Motivation & Ethics)',
+      'Unseen Passages & Applied Comprehension (Passages 1–10)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Units & Passages (Mix Practice)',
+        count: GPB502_QUESTIONS.length,
+        description: 'Complete 210-question CBT bank across Units 1–3 and 10 applied management passages'
+      },
+      {
+        id: 'management-foundations',
+        name: 'Unit 1: Management Foundations & History',
+        count: GPB502_QUESTIONS.filter(q => q.topic === 'management-foundations').length,
+        description: 'Efficiency vs. effectiveness, managerial levels, Taylor/Fayol/Weber, systems & contingency'
+      },
+      {
+        id: 'role-of-managers',
+        name: 'Unit 2: Role of Managers (POLC & Decisions)',
+        count: GPB502_QUESTIONS.filter(q => q.topic === 'role-of-managers').length,
+        description: 'POLC framework, Mintzberg 10 roles, Katz skills, bounded rationality, and controls'
+      },
+      {
+        id: 'personal-side-management',
+        name: 'Unit 3: Personal Side (EI, Motivation & Ethics)',
+        count: GPB502_QUESTIONS.filter(q => q.topic === 'personal-side-management').length,
+        description: 'Emotional Intelligence, Maslow/Herzberg/McGregor, Tuckman, groupthink, CSR & Lewin'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Unseen Applied Passages (10 Passages • 50 MCQs)',
+        count: GPB502_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '10 workplace case passages (5 MCQs each) on management, leadership, and change'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-violet-600 to-cyan-600'
   }
 ]
 
@@ -1207,6 +1327,20 @@ export function getQuestionsForSubject(
     code.includes('INTRAPERSONAL AWARENESS')
   ) {
     pool = [...ISK101_QUESTIONS]
+  } else if (
+    code === 'GPB-310' ||
+    code === 'GPB310' ||
+    code.includes('ENTREPRENEURSHIP STRATEGY') ||
+    code.includes('IDEATION TO EXIT')
+  ) {
+    pool = [...GPB310_QUESTIONS]
+  } else if (
+    code === 'GPB-502' ||
+    code === 'GPB502' ||
+    code === 'PRDV221' ||
+    code.includes('INTRODUCTION TO MANAGEMENT')
+  ) {
+    pool = [...GPB502_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {

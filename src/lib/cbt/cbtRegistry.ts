@@ -12,6 +12,7 @@ import { PSY101_QUESTIONS } from './questions/psy101'
 import { GP102_QUESTIONS } from './questions/gp102'
 import { TMP201_QUESTIONS } from './questions/tmp201'
 import { SDG101_QUESTIONS } from './questions/sdg101'
+import { ISK101_QUESTIONS } from './questions/isk101'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -1037,6 +1038,65 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 2,
     isReady: true,
     badgeColor: 'from-emerald-600 to-teal-600'
+  },
+  {
+    code: 'ISK-101',
+    name: 'Interpersonal Skills with Cultural Knowledge & Intrapersonal Awareness',
+    semester: 1,
+    year: 1,
+    category: 'core',
+    categoryLabel: 'Career & Life Skills (CBT)',
+    totalQuestions: ISK101_QUESTIONS.length,
+    description:
+      '210 verified MCQs aligned with Develop Interpersonal Skills for Inclusive Workplaces (Dr. Sarah-SoonLing Blackburn), featuring 160 standalone MCQs across 4 syllabus units and 10 Unseen Reading Passages (50 MCQs).',
+    topics: [
+      'Self-Awareness & Intrapersonal Foundations',
+      'One-on-One Relationships & Deep Listening',
+      'Meetings, Group Settings & Relationship Rituals',
+      'Cultural Knowledge, Humility & Inclusive Leadership',
+      'Unseen Reading Passages (Passages 1–10)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Topics & Passages (Mix Practice)',
+        count: ISK101_QUESTIONS.length,
+        description: 'Complete 210-question CBT bank across all 4 syllabus units and 10 reading comprehension passages'
+      },
+      {
+        id: 'self-awareness',
+        name: 'Self-Awareness & Intrapersonal Foundations',
+        count: ISK101_QUESTIONS.filter(q => q.topic === 'self-awareness').length,
+        description: 'Perceptions as realities, implicit bias, intent vs. impact, emotional regulation, and inclusive curiosity'
+      },
+      {
+        id: 'one-on-one-listening',
+        name: 'One-on-One Relationships & Deep Listening',
+        count: ISK101_QUESTIONS.filter(q => q.topic === 'one-on-one-listening').length,
+        description: 'Individualizing relationships, deep listening, steel-manning, relational equity, and constructive disagreement'
+      },
+      {
+        id: 'inclusive-meetings',
+        name: 'Meetings, Group Settings & Relationship Rituals',
+        count: ISK101_QUESTIONS.filter(q => q.topic === 'inclusive-meetings').length,
+        description: 'Amplification, hybrid inclusion, psychological safety, rotating roles, and team rituals'
+      },
+      {
+        id: 'cultural-knowledge',
+        name: 'Cultural Knowledge, Humility & Inclusive Leadership',
+        count: ISK101_QUESTIONS.filter(q => q.topic === 'cultural-knowledge').length,
+        description: 'Cultural humility, high/low-context communication, microaffirmations, bystander intervention, and belonging'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Unseen Reading Passages (10 Passages • 50 MCQs)',
+        count: ISK101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '10 reading comprehension passages (5 MCQs each) covering subjective construal, deep listening, cultural humility, and microaffirmations'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-indigo-600 to-cyan-600'
   }
 ]
 
@@ -1139,6 +1199,14 @@ export function getQuestionsForSubject(
     code.includes('ECOLOGY & ENVIRONMENT')
   ) {
     pool = [...SDG101_QUESTIONS]
+  } else if (
+    code === 'ISK-101' ||
+    code === 'ISK101' ||
+    code.includes('INTERPERSONAL SKILLS') ||
+    code.includes('CULTURAL KNOWLEDGE') ||
+    code.includes('INTRAPERSONAL AWARENESS')
+  ) {
+    pool = [...ISK101_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {

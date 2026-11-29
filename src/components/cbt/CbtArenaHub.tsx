@@ -21,13 +21,13 @@ import {
   FileText,
   Share2,
   RotateCcw,
-  SlidersHorizontal,
-  ChevronRight,
   Crown,
   BookOpen,
   Shuffle,
   HelpCircle,
-  Sparkles
+  Sparkles,
+  ChevronRight,
+  LayoutGrid
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import CbtExamConfigModal from './CbtExamConfigModal'
@@ -58,7 +58,7 @@ export default function CbtArenaHub({
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
 
-  const [inspectedSubjectCode, setInspectedSubjectCode] = useState<string>('')
+  const [drawerSubjectCode, setDrawerSubjectCode] = useState<string | null>(null)
   const [leaderboardTargetCode, setLeaderboardTargetCode] = useState<string | null>(null)
 
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false)
@@ -92,7 +92,7 @@ export default function CbtArenaHub({
 
   const categories = useMemo(
     () => [
-      { id: 'all', label: 'All Subjects', badge: `${readySubjectsList.length}`, icon: Layers },
+      { id: 'all', label: 'All Subjects', badge: `${readySubjectsList.length}`, icon: LayoutGrid },
       {
         id: 'core',
         label: 'Career & Tech',
@@ -135,17 +135,9 @@ export default function CbtArenaHub({
     })
   }, [readySubjectsList, selectedCategory, searchQuery])
 
-  useEffect(() => {
-    if (liveFilteredSubjects.length === 0) return
-    const existsInFiltered = liveFilteredSubjects.some(s => s.code === inspectedSubjectCode)
-    if (!existsInFiltered) {
-      setInspectedSubjectCode(liveFilteredSubjects[0].code)
-    }
-  }, [liveFilteredSubjects, inspectedSubjectCode])
-
-  const inspectedSubject = useMemo(
-    () => liveFilteredSubjects.find(s => s.code === inspectedSubjectCode) || liveFilteredSubjects[0] || null,
-    [liveFilteredSubjects, inspectedSubjectCode]
+  const drawerSubject = useMemo(
+    () => (drawerSubjectCode ? subjects.find(s => s.code === drawerSubjectCode) || null : null),
+    [subjects, drawerSubjectCode]
   )
 
   const handleOpenConfig = (subject: CbtSubject, topicId: string = 'all') => {
@@ -159,6 +151,7 @@ export default function CbtArenaHub({
   }
 
   const handleJumpToLeaderboard = (subjectCode: string) => {
+    setDrawerSubjectCode(null)
     setLeaderboardTargetCode(subjectCode)
     setActiveWorkspace('leaderboard')
     if (typeof window !== 'undefined') {
@@ -181,12 +174,22 @@ export default function CbtArenaHub({
           s.code.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() === clean.replace(/[^a-zA-Z0-9]/g, '')
       )
       if (match) {
-        setInspectedSubjectCode(match.code)
+        setDrawerSubjectCode(match.code)
         handleOpenConfig(match, 'all')
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subjects])
+
+  // Close drawer on Escape
+  useEffect(() => {
+    if (!drawerSubjectCode) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerSubjectCode(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [drawerSubjectCode])
 
   const handleStartExam = (config: {
     questionCount: number
@@ -196,6 +199,7 @@ export default function CbtArenaHub({
   }) => {
     if (!activeSubject) return
     setIsConfigOpen(false)
+    setDrawerSubjectCode(null)
 
     const generated = generateTestQuestions(
       activeSubject.code,
@@ -241,116 +245,126 @@ export default function CbtArenaHub({
     )
   }
 
-  const categoryColors: Record<string, { bg: string; text: string; border: string; bar: string; gradient: string }> = {
+  const categoryColors: Record<
+    string,
+    { bg: string; text: string; border: string; bar: string; gradient: string; glow: string }
+  > = {
     'open-elective': {
       bg: 'bg-cyan-500/10',
       text: 'text-cyan-300',
       border: 'border-cyan-500/30',
       bar: 'bg-cyan-400',
-      gradient: 'from-cyan-400 via-sky-500 to-indigo-500'
+      gradient: 'from-cyan-400 via-sky-500 to-indigo-500',
+      glow: 'rgba(6, 182, 212, 0.16)'
     },
     aptitude: {
       bg: 'bg-amber-500/10',
       text: 'text-amber-300',
       border: 'border-amber-500/30',
       bar: 'bg-amber-400',
-      gradient: 'from-amber-400 via-orange-500 to-emerald-400'
+      gradient: 'from-amber-400 via-orange-500 to-emerald-400',
+      glow: 'rgba(245, 158, 11, 0.16)'
     },
     uhv: {
       bg: 'bg-purple-500/10',
       text: 'text-purple-300',
       border: 'border-purple-500/30',
       bar: 'bg-purple-400',
-      gradient: 'from-purple-400 via-fuchsia-500 to-indigo-500'
+      gradient: 'from-purple-400 via-fuchsia-500 to-indigo-500',
+      glow: 'rgba(168, 85, 247, 0.16)'
     },
     core: {
       bg: 'bg-emerald-500/10',
       text: 'text-emerald-300',
       border: 'border-emerald-500/30',
       bar: 'bg-emerald-400',
-      gradient: 'from-emerald-400 via-teal-400 to-cyan-400'
+      gradient: 'from-emerald-400 via-teal-400 to-cyan-400',
+      glow: 'rgba(16, 185, 129, 0.16)'
     }
   }
 
-  const inspectedLeaderboard = inspectedSubject
-    ? initialLeaderboards[inspectedSubject.code] || initialLeaderboards[inspectedSubject.code.toUpperCase()] || []
+  const drawerLeaderboard = drawerSubject
+    ? initialLeaderboards[drawerSubject.code] || initialLeaderboards[drawerSubject.code.toUpperCase()] || []
     : []
-  const inspectedTopics = inspectedSubject?.topicsList?.filter(t => t.id !== 'all') || []
-  const inspectedTheme = inspectedSubject
-    ? categoryColors[inspectedSubject.category] || categoryColors.core
+  const drawerTopics = drawerSubject?.topicsList?.filter(t => t.id !== 'all') || []
+  const drawerTheme = drawerSubject
+    ? categoryColors[drawerSubject.category] || categoryColors.core
     : categoryColors.core
 
   return (
-    <div className="space-y-6 pb-14">
+    <div className="space-y-6 pb-24">
       {/* ========================================================================= */}
-      {/* 1. FRIENDLY HEADER + 3-STEP QUICK GUIDE + MAIN TABS */}
+      {/* 1. MODERN HERO BANNER + WORKSPACE SWITCHER                                */}
       {/* ========================================================================= */}
-      <header className="rounded-3xl bg-prevu-surface/90 border border-prevu-surface-light p-5 sm:p-7 shadow-2xl backdrop-blur-2xl space-y-5 relative overflow-hidden">
+      <section className="relative rounded-3xl bg-gradient-to-br from-prevu-surface/95 via-prevu-surface/85 to-prevu-bg border border-prevu-surface-light/90 p-5 sm:p-7 shadow-2xl overflow-hidden">
         <div
-          className="absolute -top-24 right-0 w-96 h-64 pointer-events-none rounded-full blur-[110px] opacity-25"
-          style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.45), transparent 70%)' }}
+          className="absolute -top-28 -right-16 w-[420px] h-[300px] pointer-events-none rounded-full blur-[120px] opacity-30"
+          style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.5), rgba(6, 182, 212, 0.25), transparent 70%)' }}
         />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                CBT Practice &amp; Mock Tests
+                Prevu CBT Arena
               </span>
-              <span className="text-xs text-prevu-text-muted">
-                <strong className="text-white">{readySubjectsList.length} Subjects Ready</strong> •{' '}
-                <strong className="text-emerald-400">{totalVerifiedQuestions.toLocaleString()} Practice Questions</strong>
+
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-prevu-bg/80 border border-prevu-surface-light text-prevu-text-muted">
+                <BookOpen className="w-3 h-3 text-cyan-400" />
+                <strong className="text-white">{readySubjectsList.length}</strong> Subjects
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-prevu-bg/80 border border-prevu-surface-light text-prevu-text-muted">
+                <FileText className="w-3 h-3 text-emerald-400" />
+                <strong className="text-emerald-400">{totalVerifiedQuestions.toLocaleString()}</strong> MCQs
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Choose a Subject &amp; Start Your Practice Test
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+              Practice Smarter.{' '}
+              <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-400 bg-clip-text text-transparent">
+                Ace Every CBT.
+              </span>
             </h1>
-            <p className="text-xs sm:text-sm text-prevu-text-muted max-w-2xl">
-              Practice full timed mock exams or pick a single chapter at your own pace, then see where you rank among classmates.
+
+            <p className="text-xs sm:text-sm text-prevu-text-muted leading-relaxed">
+              Launch a full timed mock test in one tap or open any subject to practice chapter-by-chapter with instant explanations and live campus rankings.
             </p>
           </div>
 
-          {/* 3 Simple Top Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-prevu-bg/90 border border-prevu-surface-light self-start lg:self-auto shrink-0">
+          {/* Clean 3-Tab Segmented Switcher */}
+          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 p-1.5 rounded-2xl bg-prevu-bg/95 border border-prevu-surface-light shadow-inner shrink-0">
             <button
               type="button"
               onClick={() => setActiveWorkspace('portal')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'portal'
                   ? 'bg-prevu-accent text-white shadow-lg shadow-prevu-accent/25'
-                  : 'text-prevu-text-muted hover:text-white'
+                  : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Practice Tests</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
-                  activeWorkspace === 'portal' ? 'bg-white/20 text-white' : 'bg-prevu-surface text-emerald-400'
-                }`}
-              >
-                {readySubjectsList.length}
-              </span>
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span>Subjects</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveWorkspace('leaderboard')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'leaderboard'
                   ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/25'
-                  : 'text-prevu-text-muted hover:text-white'
+                  : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <Trophy className="w-3.5 h-3.5" />
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
               <span>Rankings</span>
               {totalRankedEntries > 0 && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                  className={`hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
                     activeWorkspace === 'leaderboard'
                       ? 'bg-black/15 text-black font-bold'
                       : 'bg-prevu-surface text-amber-300'
@@ -364,63 +378,28 @@ export default function CbtArenaHub({
             <button
               type="button"
               onClick={() => setActiveWorkspace('contribute')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'contribute'
                   ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/25'
-                  : 'text-prevu-text-muted hover:text-white'
+                  : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <PlusCircle className="w-3.5 h-3.5" />
+              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
               <span>Add MCQs</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                className={`hidden md:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
                   activeWorkspace === 'contribute' ? 'bg-white/20 text-white' : 'bg-prevu-surface text-purple-300'
                 }`}
               >
-                +5 Karma
+                +5
               </span>
             </button>
           </div>
         </div>
-
-        {/* Plain-English 3-Step Guide (Only shown on Practice Tests tab for instant clarity) */}
-        {activeWorkspace === 'portal' && (
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 border-t border-prevu-surface-light/60">
-            <div className="px-3.5 py-2.5 rounded-2xl bg-prevu-bg/65 border border-prevu-surface-light/80 flex items-center gap-3">
-              <span className="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center justify-center shrink-0">
-                1
-              </span>
-              <div className="text-xs">
-                <span className="font-bold text-white">Pick a subject on the left</span>
-                <span className="text-prevu-text-muted block text-[11px]">Use search or category buttons to find yours</span>
-              </div>
-            </div>
-
-            <div className="px-3.5 py-2.5 rounded-2xl bg-prevu-bg/65 border border-prevu-surface-light/80 flex items-center gap-3">
-              <span className="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30 text-xs font-bold flex items-center justify-center shrink-0">
-                2
-              </span>
-              <div className="text-xs">
-                <span className="font-bold text-white">Start full test or one topic</span>
-                <span className="text-prevu-text-muted block text-[11px]">Choose how many questions &amp; minutes you want</span>
-              </div>
-            </div>
-
-            <div className="px-3.5 py-2.5 rounded-2xl bg-prevu-bg/65 border border-prevu-surface-light/80 flex items-center gap-3">
-              <span className="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center justify-center shrink-0">
-                3
-              </span>
-              <div className="text-xs">
-                <span className="font-bold text-white">Get instant answers &amp; rank</span>
-                <span className="text-prevu-text-muted block text-[11px]">Review explanations and climb the rankings</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </header>
+      </section>
 
       {/* ========================================================================= */}
-      {/* VIEW 1: FRIENDLY LANDSCAPE PRACTICE PORTAL */}
+      {/* VIEW 1: NEW CARD-GRID SUBJECT EXPLORER + SLIDE-OVER CHAPTER STUDIO        */}
       {/* ========================================================================= */}
       <AnimatePresence mode="wait">
         {activeWorkspace === 'portal' && (
@@ -430,10 +409,10 @@ export default function CbtArenaHub({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="space-y-4"
+            className="space-y-5"
           >
-            {/* Friendly Category & Search Bar */}
-            <div className="p-2.5 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+            {/* Search & Category Filter Bar */}
+            <div className="p-3 rounded-2xl bg-prevu-surface/85 border border-prevu-surface-light/90 backdrop-blur-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-lg">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
                 {categories.map(cat => {
                   const isSelected = selectedCategory === cat.id
@@ -446,7 +425,7 @@ export default function CbtArenaHub({
                       className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
                         isSelected
                           ? 'bg-prevu-accent text-white shadow-md shadow-prevu-accent/25'
-                          : 'text-prevu-text-muted hover:text-white hover:bg-prevu-bg/60'
+                          : 'text-prevu-text-muted hover:text-white hover:bg-prevu-bg/70'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -466,23 +445,23 @@ export default function CbtArenaHub({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="relative w-full lg:w-72">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted" />
+                <div className="relative w-full lg:w-80">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Type subject name (e.g. Excel, Psychology)..."
-                    className="w-full h-9 pl-9 pr-8 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-white placeholder:text-prevu-text-muted/60 focus:border-prevu-accent focus:outline-none"
+                    placeholder="Search subject, code, or topic..."
+                    className="w-full h-10 pl-10 pr-9 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs sm:text-sm text-white placeholder:text-prevu-text-muted/60 focus:border-prevu-accent focus:outline-none transition-colors"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-prevu-text-muted hover:text-white cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-prevu-text-muted hover:text-white cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -494,286 +473,136 @@ export default function CbtArenaHub({
                       setSelectedCategory('all')
                       setSearchQuery('')
                     }}
-                    className="h-9 px-3 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs font-semibold text-purple-300 hover:text-white flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="h-10 px-3.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs font-semibold text-purple-300 hover:text-white flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Show All</span>
+                    <span className="hidden sm:inline">Reset</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* LANDSCAPE SPLIT: LEFT SUBJECT LIST | RIGHT FRIENDLY SUBJECT DETAILS */}
-            {liveFilteredSubjects.length > 0 && inspectedSubject ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT COLUMN: Clean Subject Picker */}
-                <aside className="lg:col-span-5 rounded-3xl bg-prevu-surface/85 border border-prevu-surface-light overflow-hidden shadow-xl">
-                  <div className="px-4 py-3.5 border-b border-prevu-surface-light/80 bg-prevu-bg/50 flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">
-                      Step 1: Select Your Subject ({liveFilteredSubjects.length})
-                    </span>
-                    <span className="text-[11px] text-prevu-text-muted hidden sm:inline">
-                      Tap any subject
-                    </span>
-                  </div>
+            {/* Responsive Subject Cards Grid */}
+            {liveFilteredSubjects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                {liveFilteredSubjects.map(subject => {
+                  const theme = categoryColors[subject.category] || categoryColors.core
+                  const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
+                  const topEntry = entries[0] || null
+                  const moduleCount = subject.topicsList?.filter(t => t.id !== 'all').length || 0
 
-                  <div className="p-2.5 space-y-2 max-h-[650px] overflow-y-auto scrollbar-thin scrollbar-thumb-prevu-surface-light">
-                    {liveFilteredSubjects.map(subject => {
-                      const isActive = subject.code === inspectedSubject.code
-                      const theme = categoryColors[subject.category] || categoryColors.core
-                      const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
-                      const topEntry = entries[0] || null
-                      const moduleCount = subject.topicsList?.filter(t => t.id !== 'all').length || 0
+                  return (
+                    <article
+                      key={subject.code}
+                      className="group rounded-3xl bg-prevu-surface/85 border border-prevu-surface-light hover:border-prevu-accent/55 transition-all duration-200 overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl hover:-translate-y-0.5"
+                    >
+                      <div>
+                        {/* Subtle top gradient strip */}
+                        <div className={`h-1.5 w-full bg-gradient-to-r ${theme.gradient}`} />
 
-                      return (
-                        <button
-                          key={subject.code}
-                          type="button"
-                          onClick={() => setInspectedSubjectCode(subject.code)}
-                          className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                            isActive
-                              ? 'bg-prevu-accent/15 border-prevu-accent shadow-md shadow-prevu-accent/10 ring-1 ring-prevu-accent/50'
-                              : 'bg-prevu-bg/55 border-prevu-surface-light/70 hover:bg-prevu-bg/90 hover:border-prevu-surface-light'
-                          }`}
-                        >
-                          <span className={`w-1.5 self-stretch rounded-full shrink-0 ${theme.bar}`} />
-
-                          <div className="min-w-0 flex-1 space-y-1">
-                            {/* Put human subject name FIRST so it's immediately readable */}
-                            <div className={`text-sm font-bold leading-snug line-clamp-1 ${isActive ? 'text-white' : 'text-prevu-text'}`}>
-                              {subject.name}
+                        <div className="p-5 space-y-3.5">
+                          {/* Top Badges Row */}
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-prevu-bg text-cyan-400 border border-prevu-surface-light shrink-0">
+                                {subject.code}
+                              </span>
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border truncate ${theme.bg} ${theme.text} ${theme.border}`}
+                              >
+                                {subject.categoryLabel}
+                              </span>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-prevu-text-muted">
-                              <span className="font-mono font-semibold text-cyan-400">{subject.code}</span>
-                              <span>•</span>
-                              <span className="text-emerald-400 font-semibold">{subject.totalQuestions} Questions</span>
-                              {moduleCount > 0 && (
-                                <>
-                                  <span>•</span>
-                                  <span>{moduleCount} Topics</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            {topEntry && (
-                              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-amber-500/10 border border-amber-500/25 text-amber-300">
+                            {topEntry ? (
+                              <button
+                                type="button"
+                                onClick={() => handleJumpToLeaderboard(subject.code)}
+                                title="View subject rankings"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-[11px] font-bold text-amber-300 shrink-0 cursor-pointer transition-colors"
+                              >
                                 <Crown className="w-3 h-3 text-amber-400" />
-                                {topEntry.percentage}%
+                                <span>{topEntry.percentage}%</span>
+                              </button>
+                            ) : (
+                              <span className="text-[11px] text-prevu-text-muted shrink-0">
+                                Sem {subject.semester}
                               </span>
                             )}
-                            <ChevronRight
-                              className={`w-4 h-4 transition-transform ${
-                                isActive ? 'text-white translate-x-0.5' : 'text-prevu-text-muted/60'
-                              }`}
-                            />
                           </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </aside>
 
-                {/* RIGHT COLUMN: Friendly Exam Setup & Topics */}
-                <main className="lg:col-span-7 rounded-3xl bg-prevu-surface/90 border border-prevu-surface-light overflow-hidden shadow-2xl">
-                  <div className={`h-1.5 w-full bg-gradient-to-r ${inspectedTheme.gradient}`} />
-
-                  <div className="p-5 sm:p-7 space-y-6">
-                    {/* Subject Title + Helpful Info */}
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${inspectedTheme.bg} ${inspectedTheme.text} ${inspectedTheme.border}`}
-                          >
-                            {inspectedSubject.categoryLabel}
-                          </span>
-                          <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-prevu-bg text-cyan-400 border border-prevu-surface-light">
-                            {inspectedSubject.code}
-                          </span>
-                          <span className="text-xs text-prevu-text-muted">
-                            Semester {inspectedSubject.semester}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleJumpToLeaderboard(inspectedSubject.code)}
-                            className="h-8 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-semibold text-amber-300 flex items-center gap-1.5 cursor-pointer transition-colors"
-                          >
-                            <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                            <span>View Rankings ({inspectedLeaderboard.length})</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setSharingSubject(inspectedSubject)}
-                            title="Share with friends"
-                            className="h-8 px-2.5 rounded-xl bg-prevu-bg hover:bg-emerald-500/15 border border-prevu-surface-light text-xs text-prevu-text-muted hover:text-emerald-400 flex items-center gap-1 cursor-pointer transition-colors"
-                          >
-                            <Share2 className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">Share</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                          {inspectedSubject.name}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-prevu-text-muted leading-relaxed mt-1">
-                          {inspectedSubject.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 3 Simple At-a-Glance Numbers */}
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="p-3.5 rounded-2xl bg-prevu-bg/75 border border-prevu-surface-light">
-                        <div className="text-[11px] text-prevu-text-muted flex items-center gap-1.5">
-                          <FileText className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>Total MCQs</span>
-                        </div>
-                        <div className="text-lg sm:text-xl font-black text-white mt-0.5">
-                          {inspectedSubject.totalQuestions}
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-prevu-bg/75 border border-prevu-surface-light">
-                        <div className="text-[11px] text-prevu-text-muted flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-cyan-400" />
-                          <span>Topics</span>
-                        </div>
-                        <div className="text-lg sm:text-xl font-black text-white mt-0.5">
-                          {inspectedTopics.length || inspectedSubject.topics.length}
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-prevu-bg/75 border border-prevu-surface-light">
-                        <div className="text-[11px] text-prevu-text-muted flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-purple-400" />
-                          <span>Suggested Pace</span>
-                        </div>
-                        <div className="text-sm sm:text-base font-bold text-white mt-1">
-                          ~1.5 min / Q
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* STEP 2A: BIG OBVIOUS PRIMARY START BOX */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-prevu-accent/20 via-prevu-bg/90 to-prevu-bg border border-prevu-accent/45 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-prevu-accent text-white flex items-center justify-center shrink-0 shadow-md shadow-prevu-accent/30 mt-0.5">
-                          <Shuffle className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <div className="text-sm sm:text-base font-bold text-white">
-                            Start Full Subject Mock Test
-                          </div>
-                          <p className="text-xs text-prevu-text-muted mt-0.5">
-                            Practices a mix of all {inspectedSubject.totalQuestions} questions. You can pick question count and time next.
-                          </p>
-                        </div>
-                      </div>
-
-                      <Button
-                        type="button"
-                        onClick={() => handleOpenConfig(inspectedSubject, 'all')}
-                        className="h-11 px-6 text-xs sm:text-sm font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-lg shadow-prevu-accent/25 cursor-pointer flex items-center justify-center gap-2 shrink-0"
-                      >
-                        <Play className="w-4 h-4 fill-current" />
-                        <span>Start Full Test</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
-                    </div>
-
-                    {/* STEP 2B: PRACTICE ONE SPECIFIC CHAPTER / TOPIC */}
-                    {inspectedTopics.length > 0 && (
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h3 className="text-sm font-bold text-white">
-                              Or Practice Just One Chapter / Topic
-                            </h3>
-                            <p className="text-[11px] text-prevu-text-muted">
-                              Click any topic below to start a test with questions only from that chapter.
+                          {/* Subject Title & Description */}
+                          <div className="space-y-1.5">
+                            <h2
+                              onClick={() => setDrawerSubjectCode(subject.code)}
+                              className="text-base sm:text-lg font-extrabold text-white group-hover:text-cyan-200 transition-colors leading-snug cursor-pointer"
+                            >
+                              {subject.name}
+                            </h2>
+                            <p className="text-xs text-prevu-text-muted line-clamp-2 leading-relaxed">
+                              {subject.description}
                             </p>
                           </div>
-                          <span className="text-xs font-mono text-cyan-300 font-semibold shrink-0">
-                            {inspectedTopics.length} Topics
-                          </span>
-                        </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {inspectedTopics.map(topic => (
-                            <button
-                              key={topic.id}
-                              type="button"
-                              onClick={() => handleOpenConfig(inspectedSubject, topic.id)}
-                              className="p-3.5 rounded-2xl bg-prevu-bg/70 border border-prevu-surface-light hover:border-cyan-400/60 hover:bg-prevu-bg text-left transition-all cursor-pointer flex items-center justify-between gap-3 group"
-                            >
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="text-xs font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
-                                  {topic.name}
-                                </div>
-                                {topic.description && (
-                                  <div className="text-[11px] text-prevu-text-muted line-clamp-1">
-                                    {topic.description}
-                                  </div>
-                                )}
-                              </div>
-                              <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-prevu-surface border border-prevu-surface-light text-cyan-300 group-hover:bg-cyan-500/15 group-hover:border-cyan-400/50 shrink-0">
-                                {topic.count} Qs →
+                          {/* Compact Stats Pills */}
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light/80 text-[11px] font-semibold text-emerald-400">
+                              <FileText className="w-3 h-3" />
+                              {subject.totalQuestions} MCQs
+                            </span>
+
+                            {moduleCount > 0 && (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light/80 text-[11px] font-semibold text-prevu-text-muted">
+                                <Layers className="w-3 h-3 text-cyan-400" />
+                                {moduleCount} Chapters
                               </span>
-                            </button>
-                          ))}
+                            )}
+
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light/80 text-[11px] font-medium text-prevu-text-muted">
+                              <Clock className="w-3 h-3 text-purple-400" />
+                              ~1.5m/Q
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    )}
 
-                    {/* Friendly Topper Preview Footer */}
-                    <div className="pt-4 border-t border-prevu-surface-light/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      {inspectedLeaderboard.length > 0 ? (
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-bold text-amber-300 flex items-center gap-1.5">
-                            <Trophy className="w-4 h-4 text-amber-400" />
-                            Top Scorers:
-                          </span>
-                          {inspectedLeaderboard.slice(0, 3).map((entry, idx) => (
-                            <span
-                              key={entry.userId + idx}
-                              className="px-2.5 py-1 rounded-lg bg-prevu-bg border border-prevu-surface-light text-xs text-white"
-                            >
-                              {idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'} {entry.userName}{' '}
-                              <strong className="text-emerald-400">{entry.percentage}%</strong>
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="text-xs text-prevu-text-muted flex items-center gap-1.5">
-                          <HelpCircle className="w-4 h-4 text-cyan-400 shrink-0" />
-                          <span>No scores yet for {inspectedSubject.name} — be the first to rank #1!</span>
-                        </div>
-                      )}
+                      {/* Card Footer Actions (1-tap Start + Chapter Picker + Share) */}
+                      <div className="px-5 pb-5 pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
+                        <Button
+                          type="button"
+                          onClick={() => handleOpenConfig(subject, 'all')}
+                          className="flex-1 h-10 px-3.5 text-xs font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-md shadow-prevu-accent/20 cursor-pointer flex items-center justify-center gap-1.5"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>Start Test</span>
+                        </Button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleJumpToLeaderboard(inspectedSubject.code)}
-                        className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 shrink-0 cursor-pointer"
-                      >
-                        <span>Open Full Rankings</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </main>
+                        <button
+                          type="button"
+                          onClick={() => setDrawerSubjectCode(subject.code)}
+                          className="h-10 px-3 rounded-xl bg-prevu-bg hover:bg-prevu-surface-light/60 border border-prevu-surface-light text-xs font-semibold text-cyan-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                        >
+                          <span>{moduleCount > 0 ? 'Chapters' : 'Details'}</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSharingSubject(subject)}
+                          title="Share with friends"
+                          aria-label={`Share ${subject.name}`}
+                          className="h-10 w-10 rounded-xl bg-prevu-bg hover:bg-emerald-500/15 border border-prevu-surface-light text-prevu-text-muted hover:text-emerald-400 transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
               </div>
             ) : (
-              <div className="p-10 rounded-3xl bg-prevu-surface/60 border border-prevu-surface-light text-center space-y-3">
-                <Search className="w-8 h-8 text-prevu-text-muted mx-auto" />
+              <div className="p-12 rounded-3xl bg-prevu-surface/60 border border-prevu-surface-light text-center space-y-3">
+                <Search className="w-9 h-9 text-prevu-text-muted mx-auto" />
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-white">No Subject Matched Your Search</h3>
                   <p className="text-xs text-prevu-text-muted">
@@ -798,7 +627,7 @@ export default function CbtArenaHub({
         )}
 
         {/* ===================================================================== */}
-        {/* VIEW 2: RANKINGS */}
+        {/* VIEW 2: RANKINGS                                                      */}
         {/* ===================================================================== */}
         {activeWorkspace === 'leaderboard' && (
           <motion.div
@@ -817,8 +646,8 @@ export default function CbtArenaHub({
         )}
 
         {/* ===================================================================== */}
-        {/* VIEW 3: ADD QUESTIONS & UPCOMING SUBJECTS */}
-        {/* ========================================================================= */}
+        {/* VIEW 3: ADD QUESTIONS & UPCOMING SUBJECTS                             */}
+        {/* ===================================================================== */}
         {activeWorkspace === 'contribute' && (
           <motion.div
             key="workspace-contribute"
@@ -846,9 +675,9 @@ export default function CbtArenaHub({
               <Button
                 size="lg"
                 asChild
-                className="h-11 px-6 text-xs sm:text-sm font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-lg shadow-prevu-accent/25 shrink-0 cursor-pointer"
+                className="w-full sm:w-auto h-11 px-6 text-xs sm:text-sm font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-lg shadow-prevu-accent/25 shrink-0 cursor-pointer"
               >
-                <Link href="/cbt/contribute" className="flex items-center gap-2">
+                <Link href="/cbt/contribute" className="flex items-center justify-center gap-2">
                   <span>Add Questions Now</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -914,7 +743,199 @@ export default function CbtArenaHub({
       </AnimatePresence>
 
       {/* ========================================================================= */}
-      {/* MODALS */}
+      {/* SUBJECT CHAPTERS & STUDIO DRAWER (Slide-over on Desktop, Sheet on Mobile) */}
+      {/* ========================================================================= */}
+      <AnimatePresence>
+        {drawerSubject && (
+          <div className="fixed inset-0 z-50 flex justify-end items-end sm:items-stretch">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setDrawerSubjectCode(null)}
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            />
+
+            {/* Drawer / Bottom Sheet Panel */}
+            <motion.aside
+              initial={{ opacity: 0, x: 40, y: 20 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={{ opacity: 0, x: 40, y: 20 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+              className="relative z-10 w-full sm:max-w-xl max-h-[90vh] sm:max-h-full sm:h-full bg-prevu-surface border-t sm:border-t-0 sm:border-l border-prevu-surface-light rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden"
+            >
+              {/* Top Color Accent */}
+              <div className={`h-1.5 w-full bg-gradient-to-r ${drawerTheme.gradient} shrink-0`} />
+
+              {/* Drawer Header */}
+              <div className="px-5 py-4 border-b border-prevu-surface-light/80 bg-prevu-bg/60 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-prevu-surface text-cyan-400 border border-prevu-surface-light">
+                    {drawerSubject.code}
+                  </span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border truncate ${drawerTheme.bg} ${drawerTheme.text} ${drawerTheme.border}`}
+                  >
+                    {drawerSubject.categoryLabel}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSharingSubject(drawerSubject)}
+                    title="Share subject"
+                    className="h-8 px-2.5 rounded-xl bg-prevu-surface hover:bg-emerald-500/15 border border-prevu-surface-light text-xs text-prevu-text-muted hover:text-emerald-400 flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Share</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDrawerSubjectCode(null)}
+                    aria-label="Close panel"
+                    className="w-8 h-8 rounded-xl bg-prevu-surface hover:bg-white/10 border border-prevu-surface-light text-prevu-text-muted hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Content */}
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+                <div className="space-y-2">
+                  <h2 className="text-xl sm:text-2xl font-black text-white leading-snug">
+                    {drawerSubject.name}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-prevu-text-muted leading-relaxed">
+                    {drawerSubject.description}
+                  </p>
+                </div>
+
+                {/* Quick Metrics */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
+                    <div className="text-[11px] text-prevu-text-muted">Total MCQs</div>
+                    <div className="text-lg font-black text-white mt-0.5">{drawerSubject.totalQuestions}</div>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
+                    <div className="text-[11px] text-prevu-text-muted">Chapters</div>
+                    <div className="text-lg font-black text-white mt-0.5">
+                      {drawerTopics.length || drawerSubject.topics.length}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
+                    <div className="text-[11px] text-prevu-text-muted">Semester</div>
+                    <div className="text-lg font-black text-white mt-0.5">Sem {drawerSubject.semester}</div>
+                  </div>
+                </div>
+
+                {/* Full Subject Practice CTA */}
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-prevu-accent/20 via-prevu-bg to-prevu-bg border border-prevu-accent/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-prevu-accent text-white flex items-center justify-center shrink-0 mt-0.5">
+                      <Shuffle className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-white">Full Subject Mock Test</div>
+                      <p className="text-[11px] text-prevu-text-muted">
+                        Mix of all {drawerSubject.totalQuestions} questions. Pick count &amp; timer next.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="button"
+                    onClick={() => handleOpenConfig(drawerSubject, 'all')}
+                    className="w-full sm:w-auto h-10 px-5 text-xs font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-md shadow-prevu-accent/25 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Start Full Test</span>
+                  </Button>
+                </div>
+
+                {/* Chapter-by-Chapter List */}
+                {drawerTopics.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-white">Practice by Chapter / Topic</h3>
+                      <span className="text-[11px] font-mono text-cyan-300">{drawerTopics.length} Topics</span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {drawerTopics.map(topic => (
+                        <button
+                          key={topic.id}
+                          type="button"
+                          onClick={() => handleOpenConfig(drawerSubject, topic.id)}
+                          className="w-full p-3.5 rounded-2xl bg-prevu-bg/75 border border-prevu-surface-light hover:border-cyan-400/60 hover:bg-prevu-bg text-left transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                        >
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
+                              {topic.name}
+                            </div>
+                            {topic.description && (
+                              <div className="text-[11px] text-prevu-text-muted line-clamp-2">
+                                {topic.description}
+                              </div>
+                            )}
+                          </div>
+                          <span className="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-prevu-surface border border-prevu-surface-light text-cyan-300 group-hover:bg-cyan-500/15 group-hover:border-cyan-400/50 shrink-0 whitespace-nowrap">
+                            {topic.count} Qs →
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Subject Rankings Preview */}
+                <div className="p-4 rounded-2xl bg-prevu-bg/70 border border-prevu-surface-light/80 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                      <Trophy className="w-4 h-4 text-amber-400" />
+                      Top Scorers ({drawerLeaderboard.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToLeaderboard(drawerSubject.code)}
+                      className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Full Rankings</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {drawerLeaderboard.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {drawerLeaderboard.slice(0, 3).map((entry, idx) => (
+                        <span
+                          key={entry.userId + idx}
+                          className="px-2.5 py-1 rounded-lg bg-prevu-surface border border-prevu-surface-light text-xs text-white"
+                        >
+                          {idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'} {entry.userName}{' '}
+                          <strong className="text-emerald-400">{entry.percentage}%</strong>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-prevu-text-muted flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      <span>No scores yet for {drawerSubject.code} — be the first to rank #1!</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ========================================================================= */}
+      {/* MODALS                                                                    */}
       {/* ========================================================================= */}
       {activeSubject && (
         <CbtExamConfigModal

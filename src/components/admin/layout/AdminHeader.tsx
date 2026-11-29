@@ -48,16 +48,13 @@ export function AdminHeader({
   useEffect(() => {
     let isMounted = true
     const fetchLiveCount = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return
       try {
         const res = await fetch('/api/admin/analytics/live')
         if (res.ok) {
           const data = await res.json()
           if (isMounted && typeof data.liveVisitorsCount === 'number') {
             setLiveCount(data.liveVisitorsCount)
-          }
-        } else if (res.status === 401) {
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('auth-refresh-needed'))
           }
         }
       } catch {
@@ -66,7 +63,7 @@ export function AdminHeader({
     }
 
     fetchLiveCount()
-    const interval = setInterval(fetchLiveCount, 10000)
+    const interval = setInterval(fetchLiveCount, 20000)
     return () => {
       isMounted = false
       clearInterval(interval)

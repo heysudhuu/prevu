@@ -38,23 +38,23 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
   const semesterDistribution = initialData?.semesterDistribution || {}
   const [traffic, setTraffic] = useState(initialData?.traffic || null)
 
+  // Poll live traffic stats on a gentle 20s interval only when document is visible
   useEffect(() => {
     let active = true
-    const interval = setInterval(async () => {
+    const fetchLiveTraffic = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return
       try {
         const res = await fetch('/api/admin/analytics/live')
         if (res.ok) {
           const data = await res.json()
           if (active) setTraffic(data)
-        } else if (res.status === 401) {
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('auth-refresh-needed'))
-          }
         }
       } catch {
         // silent fail
       }
-    }, 10000)
+    }
+
+    const interval = setInterval(fetchLiveTraffic, 20000)
     return () => {
       active = false
       clearInterval(interval)

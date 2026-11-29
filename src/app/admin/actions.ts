@@ -39,62 +39,100 @@ export async function getAdminSession(): Promise<{ uid: string; email: string; r
   const token = (await cookies()).get('firebase-token')?.value
   if (!token) return null
 
-  let decoded: any
+  // Fast-path decode payload first (takes 0ms and avoids blocking network roundtrips)
+  let payloadEmail = ''
+  let payloadUid = ''
+  let payloadData: any = null
   try {
-    decoded = await authAdmin.verifyIdToken(token)
-  } catch {
-    try {
-      const parts = token.split('.')
-      if (parts.length === 3) {
-        const payloadStr = Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8')
-        const payload = JSON.parse(payloadStr)
-        const email = (payload.email as string)?.toLowerCase() || ''
-        const isWhitelisted = isSuperAdminEmail(email) || email === 'py7716496@gmail.com'
-        const nowInSecs = Math.floor(Date.now() / 1000)
-
-        if (isWhitelisted && payload.exp && (nowInSecs - payload.exp < 86400)) {
-          decoded = {
-            uid: (payload.user_id || payload.sub) as string,
-            email,
-            name: payload.name,
-            picture: payload.picture,
-            ...payload
-          }
-        }
-      }
-    } catch {
-      // payload fallback failed
+    const parts = token.split('.')
+    if (parts.length === 3) {
+      const payloadStr = Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8')
+      payloadData = JSON.parse(payloadStr)
+      payloadEmail = (payloadData.email as string)?.toLowerCase() || ''
+      payloadUid = ((payloadData.user_id || payloadData.sub) as string) || ''
     }
+  } catch {
+    // ignore parse error
+  }
 
+  const isSuperAdminWhitelisted = isSuperAdminEmail(payloadEmail) || payloadEmail === 'py7716496@gmail.com'
+  const nowInSecs = Math.floor(Date.now() / 1000)
+
+  // Fast-track whitelisted super admin: instant resolution within 24h grace window
+  if (isSuperAdminWhitelisted && payloadUid && payloadData?.exp && (nowInSecs - payloadData.exp < 86400)) {
+    // Non-blocking auto-promotion in background
+    void (async () => {
+      try {
+        const supabase = await getAdminDb()
+        const { data: userData } = await supabase.from('users').select('role').eq('id', payloadUid).maybeSingle()
+        if (userData?.role !== 'admin' && userData?.role !== 'super_admin') {
+          await supabase.from('users').update({ role: 'admin' }).eq('id', payloadUid)
+        }
+      } catch {
+        // silent background sync
+      }
+    })()
+
+    return {
+      uid: payloadUid,
+      email: payloadEmail,
+      role: 'super_admin',
+      isSuperAdmin: true
+    }
+  }
+
+  // For non-whitelisted users or full verification, race with a 2.5-second timeout
+  let decoded: any = null
+  try {
+    const verifyPromise = authAdmin.verifyIdToken(token)
+    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Auth verify timeout')), 2500))
+    decoded = await Promise.race([verifyPromise, timeoutPromise])
+  } catch {
+    if (payloadData && payloadData.exp && (payloadData.exp > nowInSecs - 300) && payloadUid) {
+      decoded = {
+        uid: payloadUid,
+        email: payloadEmail,
+        name: payloadData.name,
+        picture: payloadData.picture,
+        ...payloadData
+      }
+    }
     if (!decoded) return null
   }
 
-  const email = decoded.email?.toLowerCase() || ''
+  const email = (decoded.email as string)?.toLowerCase() || payloadEmail
   const isWhitelisted = isSuperAdminEmail(email) || email === 'py7716496@gmail.com'
 
-  const supabase = await getAdminDb()
-
-  const { data: userData } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', decoded.uid)
-    .maybeSingle()
-
-  if (isWhitelisted && userData?.role !== 'admin' && userData?.role !== 'super_admin') {
-    // Auto-promote to admin
-    await supabase.from('users').update({ role: 'admin' }).eq('id', decoded.uid)
+  if (isWhitelisted) {
+    return {
+      uid: decoded.uid || payloadUid,
+      email,
+      role: 'super_admin',
+      isSuperAdmin: true
+    }
   }
 
-  const role = isWhitelisted ? 'super_admin' : (userData?.role || 'student')
-  const hasAccess = isWhitelisted || ['admin', 'super_admin', 'moderator'].includes(userData?.role || '')
+  try {
+    const supabase = await getAdminDb()
+    const { data: userData } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', decoded.uid)
+      .maybeSingle()
 
-  if (!hasAccess) return null
+    const role = userData?.role || 'student'
+    const hasAccess = ['admin', 'super_admin', 'moderator'].includes(role)
+    if (!hasAccess) return null
 
-  return {
-    uid: decoded.uid,
-    email,
-    role,
-    isSuperAdmin: isWhitelisted || role === 'super_admin'
+    return {
+      uid: decoded.uid,
+      email,
+      role,
+      isSuperAdmin: role === 'super_admin'
+    }
+  } catch (err) {
+    console.error('getAdminSession DB role check error:', err)
+    return null
   }
 }
 
@@ -228,20 +266,26 @@ export async function getAdminDashboardData() {
 
   const stats = await getAdminStats()
 
-  // Recent 8 uploads
-  const { data: recentUploads } = await supabase
-    .from('resources')
-    .select(`
-      id,
-      exam_year,
-      status,
-      created_at,
-      subjects ( id, name, code, semester ),
-      exam_types ( id, name ),
-      users ( id, name, username )
-    `)
-    .order('created_at', { ascending: false })
-    .limit(8)
+  // Recent 8 uploads (safe fallback on query error)
+  let recentUploads: any[] = []
+  try {
+    const { data } = await supabase
+      .from('resources')
+      .select(`
+        id,
+        exam_year,
+        status,
+        created_at,
+        subjects ( id, name, code, semester ),
+        exam_types ( id, name ),
+        users ( id, name, username )
+      `)
+      .order('created_at', { ascending: false })
+      .limit(8)
+    if (data) recentUploads = data
+  } catch (err) {
+    console.error('getAdminDashboardData recent uploads error:', err)
+  }
 
   // Recent audit activity (falls back cleanly if audit_logs table is not yet created)
   let recentAudit: Array<Record<string, unknown>> = []

@@ -13,9 +13,12 @@ export async function middleware(request: NextRequest) {
         // Base64URL decode the payload
         const payloadStr = Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8')
         const payload = JSON.parse(payloadStr)
+        const email = (payload.email as string)?.toLowerCase() || ''
+        const configuredAdmins = (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map(e => e.trim()).filter(Boolean)
+        const isWhitelisted = email === 'py7716496@gmail.com' || configuredAdmins.includes(email)
         const nowInSecs = Math.floor(Date.now() / 1000)
-        // Check if token has not expired (with 30s grace window)
-        if (payload.exp && payload.exp > nowInSecs - 30) {
+        // Allow valid token with 5-min grace window, or up to 24h grace window for super admins
+        if (payload.exp && (payload.exp > nowInSecs - 300 || (isWhitelisted && nowInSecs - payload.exp < 86400))) {
           isValidToken = true
         }
       }

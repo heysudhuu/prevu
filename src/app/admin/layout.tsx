@@ -22,51 +22,50 @@ export default async function AdminLayout({
     if (!token) {
       redirect('/login?redirect=%2Fadmin%2Fdashboard')
     }
-    redirect('/dashboard')
+    redirect('/dashboard?error=admin_unauthorized')
   }
 
-  // Fetch real-time badge counts
-  const stats = await getAdminStats()
+  // Fetch real-time badge counts (non-blocking fallback)
+  const stats = await getAdminStats().catch(() => null)
 
-  // Fetch search items for ⌘K palette (lightweight)
-  const supabase = getSupabaseAdmin()
-  const [{ data: papers }, { data: users }] = await Promise.all([
-    supabase
-      .from('resources')
-      .select('id, exam_year, subjects(name, code)')
-      .limit(30),
-    supabase
-      .from('users')
-      .select('id, name, username, email, student_uid')
-      .limit(30)
-  ])
+  // Fetch search items for ⌘K palette (fast, non-blocking with 1.5s timeout)
+  let searchPapers: Array<{ id: string; title: string; code: string; year?: number }> = []
+  let searchUsers: Array<{ id: string; name: string; username?: string; email?: string; student_uid?: string }> = []
 
-  const searchPapers = (papers || []).map((item: unknown) => {
-    const p = item as { id: string; exam_year?: number; subjects?: { name?: string; code?: string } | Array<{ name?: string; code?: string }> | null }
-    const sub = Array.isArray(p.subjects) ? p.subjects[0] : p.subjects
-    return {
-      id: p.id,
-      title: sub?.name || 'Untitled Paper',
-      code: sub?.code || 'CSE',
-      year: p.exam_year
-    }
-  })
-
-  const searchUsers = (users || []).map((u: { id: string; name: string; username?: string; email?: string; student_uid?: string }) => ({
-    id: u.id,
-    name: u.name,
-    username: u.username,
-    email: u.email,
-    student_uid: u.student_uid
-  }))
-
-  let pendingCbtCount = 0
   try {
-    const { getPendingCbtQuestions } = await import('@/lib/cbt/actions')
-    const pendingQuestions = await getPendingCbtQuestions()
-    pendingCbtCount = pendingQuestions?.length || 0
+    const supabase = getSupabaseAdmin()
+    const paletteQuery = Promise.all([
+      supabase.from('resources').select('id, exam_year, subjects(name, code)').limit(25),
+      supabase.from('users').select('id, name, username, email, student_uid').limit(25)
+    ])
+    const paletteTimeout = new Promise<[{ data: null }, { data: null }]>((resolve) =>
+      setTimeout(() => resolve([{ data: null }, { data: null }]), 1500)
+    )
+    const [{ data: papers }, { data: users }] = await Promise.race([paletteQuery, paletteTimeout])
+
+    if (papers) {
+      searchPapers = (papers as any[]).map((item: any) => {
+        const sub = Array.isArray(item.subjects) ? item.subjects[0] : item.subjects
+        return {
+          id: item.id,
+          title: sub?.name || 'Untitled Paper',
+          code: sub?.code || 'CSE',
+          year: item.exam_year
+        }
+      })
+    }
+
+    if (users) {
+      searchUsers = (users as any[]).map((u: any) => ({
+        id: u.id,
+        name: u.name,
+        username: u.username,
+        email: u.email,
+        student_uid: u.student_uid
+      }))
+    }
   } catch {
-    pendingCbtCount = 0
+    // search palette fallback
   }
 
   return (
@@ -78,7 +77,7 @@ export default async function AdminLayout({
         openReports: stats?.openReportsCount || 0,
         openRequests: stats?.openRequestsCount || 0,
         openDoubts: stats?.openDoubtsCount || 0,
-        pendingCbt: pendingCbtCount
+        pendingCbt: 0
       }}
       searchPapers={searchPapers}
       searchUsers={searchUsers}

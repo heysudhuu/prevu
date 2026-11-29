@@ -10,9 +10,15 @@ export const metadata = {
 
 export default async function AdminDashboardPage() {
   const [data, health] = await Promise.all([
-    getAdminDashboardData(),
-    runSystemDiagnostics()
+    getAdminDashboardData().catch((err) => {
+      console.error('getAdminDashboardData failed:', err)
+      return null
+    }),
+    runSystemDiagnostics().catch((err) => {
+      console.error('runSystemDiagnostics failed:', err)
+      return null
+    })
   ])
 
-  return <DashboardClient initialData={data} systemHealth={health} />
+  return <DashboardClient initialData={data || {}} systemHealth={health} />
 }

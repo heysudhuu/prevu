@@ -40,9 +40,9 @@ export default function CbtShareModal({
   // Compose high-converting WhatsApp viral text
   let shareText = ''
   if (scoreResult) {
-    shareText = `⚡ I just scored ${scoreResult.score}/${scoreResult.totalQuestions} (${scoreResult.percentage}%) in *${subject.name} (${subject.code})* on Prevu CBT Arena!\n\nCan you beat my accuracy? Challenge me now:\n👉 ${shareUrl}`
+    shareText = `⚡ I just scored ${scoreResult.score}/${scoreResult.totalQuestions} (${scoreResult.percentage}%) in *${subject.name} (${subject.code})* on Prevu CBT Arena!\n\nCan you beat my accuracy? Challenge me now:\n👉 ${shareUrl}\n\n🔗 Community: https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt`
   } else {
-    shareText = `🔥 Master *${subject.name} (${subject.code})* on Prevu CBT Arena!\n\n📚 ${subject.totalQuestions} Official MCQs • Timed Simulator • Live CU Rankings\n\nStart your mock test here:\n👉 ${shareUrl}`
+    shareText = `🔥 Master *${subject.name} (${subject.code})* on Prevu CBT Arena!\n\n📚 ${subject.totalQuestions} Official MCQs • Timed Simulator • Live CU Rankings\n\nStart your mock test here:\n👉 ${shareUrl}\n\n🔗 Community: https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt`
   }
 
   const handleWhatsAppShare = () => {

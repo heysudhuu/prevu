@@ -88,11 +88,12 @@ export default function PaperDetailClient({
   const handleShare = async () => {
     if (typeof window === 'undefined') return
     const url = window.location.href
+    const shareMessage = `Check out this verified ${paper.exam_year} ${examType} question paper for ${subject?.name || 'CSE'} on Prevu:\n👉 ${url}\n\n🔗 Community: https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt`
     if (navigator.share) {
       try {
         await navigator.share({
           title: `${subject?.name || 'Question Paper'} - ${paper.exam_year} ${examType}`,
-          text: `Check out this verified ${paper.exam_year} ${examType} question paper for ${subject?.name || 'CSE'} on Prevu.`,
+          text: shareMessage,
           url: url
         })
         return
@@ -100,7 +101,7 @@ export default function PaperDetailClient({
         // Fallback to clipboard
       }
     }
-    await navigator.clipboard.writeText(url)
+    await navigator.clipboard.writeText(shareMessage)
     setCopiedShare(true)
     setTimeout(() => setCopiedShare(false), 2500)
   }

@@ -154,7 +154,7 @@ export default function CommunityAndFaqSection() {
 
               <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                 <a 
-                  href="https://chat.whatsapp.com/BpwkcISe9Cz327ud2T4IkF?s=cl&p=a&ilr=1&utm_source=ig&utm_medium=social&utm_content=link_in_bio" 
+                  href="https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between group"

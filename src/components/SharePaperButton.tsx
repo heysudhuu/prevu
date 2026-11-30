@@ -67,6 +67,7 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
   }
 
   const shareText = `📚 *Chandigarh University Question Paper*\n*Subject:* ${subjectName} (${subjectCode})\n*Pattern:* ${examType} - ${examYear} (Sem ${semester})\n\nAccess it free on Prevu:\n`
+  const communityFooter = `\n\n🔗 Community: https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt`
 
   const handleButtonClick = async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -77,7 +78,7 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
       try {
         await navigator.share({
           title: `${subjectName} (${subjectCode}) ${examType} ${examYear} | Prevu`,
-          text: `Check out this verified ${examYear} ${examType} paper for ${subjectName} on Prevu:`,
+          text: `Check out this verified ${examYear} ${examType} paper for ${subjectName} on Prevu:\n👉 ${url}${communityFooter}`,
           url: url
         })
         return
@@ -93,7 +94,7 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
     e.stopPropagation()
     const url = getShareUrl()
     
-    navigator.clipboard.writeText(`${shareText}${url}`)
+    navigator.clipboard.writeText(`${shareText}${url}${communityFooter}`)
     setCopied(true)
     setTimeout(() => {
       setCopied(false)
@@ -104,7 +105,7 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
   const handleWhatsAppShare = (e: React.MouseEvent) => {
     e.stopPropagation()
     const url = getShareUrl()
-    const fullMessage = encodeURIComponent(`${shareText}${url}`)
+    const fullMessage = encodeURIComponent(`${shareText}${url}${communityFooter}`)
     window.open(`https://api.whatsapp.com/send?text=${fullMessage}`, '_blank')
     setShowMenu(false)
   }
@@ -112,7 +113,7 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
   const handleTelegramShare = (e: React.MouseEvent) => {
     e.stopPropagation()
     const url = getShareUrl()
-    const fullMessage = encodeURIComponent(`${shareText}`)
+    const fullMessage = encodeURIComponent(`${shareText}${url}${communityFooter}`)
     window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${fullMessage}`, '_blank')
     setShowMenu(false)
   }

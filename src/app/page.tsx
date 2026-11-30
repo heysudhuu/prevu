@@ -93,7 +93,7 @@ export default async function Home() {
               <ul className="space-y-2 text-xs font-mono">
                 <li><a href="https://www.instagram.com/cu.exclusive?igsi=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" className="hover:text-pink-400 transition-colors">📸 @cu.exclusive</a></li>
                 <li><a href="https://www.instagram.com/cuupdates1?igsi=MTltajU5cGM2YXBwag==" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition-colors">📢 @cuupdates1</a></li>
-                <li><a href="https://chat.whatsapp.com/BpwkcISe9Cz327ud2T4IkF?s=cl&p=a&ilr=1&utm_source=ig&utm_medium=social&utm_content=link_in_bio" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition-colors">💬 WhatsApp Community</a></li>
+                <li><a href="https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition-colors">💬 WhatsApp Community</a></li>
                 <li><Link href="/upload" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">⬆️ Upload &amp; Earn Karma</Link></li>
               </ul>
             </div>

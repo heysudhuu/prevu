@@ -38,7 +38,7 @@ export default function CommunityConnect() {
 
   const instagramUrl = "https://www.instagram.com/cu.exclusive?igsi=ZDNlZDc0MzIxNw=="
   const cuUpdatesUrl = "https://www.instagram.com/cuupdates1?igsi=MTltajU5cGM2YXBwag=="
-  const whatsappUrl = "https://chat.whatsapp.com/BpwkcISe9Cz327ud2T4IkF?s=cl&p=a&ilr=1&utm_source=ig&utm_medium=social&utm_content=link_in_bio"
+  const whatsappUrl = "https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt"
 
   const handleCopyLink = async () => {
     try {

@@ -4,8 +4,6 @@ import { Terminal } from 'lucide-react'
 import Header from '@/components/Header'
 import LandingPageContent from '@/components/LandingPageContent'
 import CurriculumPyqSection from '@/components/landing/CurriculumPyqSection'
-import CurriculumStudyMaterialSection from '@/components/landing/CurriculumStudyMaterialSection'
-import ReappearRescueSection from '@/components/landing/ReappearRescueSection'
 import ThemeSelectorSection from '@/components/theme/ThemeSelectorSection'
 import RecentPapersSection from '@/components/landing/RecentPapersSection'
 import CommunityAndFaqSection from '@/components/landing/CommunityAndFaqSection'
@@ -31,15 +29,7 @@ export default async function Home() {
       {/* 2. Official Examination Vault — Previous Year Questions (PYQs) for All Semesters 1 - 8 */}
       <CurriculumPyqSection />
 
-      {/* 3. Curated Academic Notes & Topper Blueprints for All Semesters 1 - 8 */}
-      <CurriculumStudyMaterialSection />
-
-      {/* 4. Reappear & Remedial Hub — Reappear PYQs & Study Material for All Semesters 1 - 8 */}
-      <Suspense fallback={null}>
-        <ReappearRescueSection />
-      </Suspense>
-
-      {/* 5. Real Contributor Hall of Fame & Top Karma Achievers */}
+      {/* 3. Real Contributor Hall of Fame & Top Karma Achievers */}
       <KarmaAchieversSection />
 
       {/* 6. Compact Visual Theme Engine Workbench (10 Palettes) */}

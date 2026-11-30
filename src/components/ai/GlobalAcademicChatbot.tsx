@@ -18,6 +18,7 @@ import {
   Maximize2,
   Minimize2
 } from 'lucide-react'
+import VeeMascotIcon from '@/components/mascot/VeeMascotIcon'
 
 interface Message {
   id: string
@@ -240,11 +241,7 @@ export default function GlobalAcademicChatbot() {
           className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0d1117] hover:bg-[#161b22] border-2 border-[#238636] shadow-xl shadow-[#238636]/20 text-[#e6edf3] font-mono text-xs transition-colors backdrop-blur-md group"
           title="Open Vee AI Academic Chatbot"
         >
-          <div className="relative">
-            <Bot className="w-4 h-4 text-[#3fb950] group-hover:rotate-12 transition-transform" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#3fb950] animate-ping" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#3fb950]" />
-          </div>
+          <VeeMascotIcon size="sm" showStatusDot animated />
           <span className="font-semibold tracking-wide flex items-center gap-1.5">
             Ask Vee AI
             <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#238636]/20 text-[#3fb950] border border-[#238636]/40 hidden sm:inline-block">
@@ -271,9 +268,8 @@ export default function GlobalAcademicChatbot() {
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-[#161b22] border-b border-[#30363d]">
               <div className="flex items-center gap-3">
-                <div className="relative w-8 h-8 rounded-xl bg-gradient-to-tr from-[#238636] to-[#2ea043] flex items-center justify-center shadow-md">
-                  <Bot className="w-4 h-4 text-white" />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#3fb950] border-2 border-[#161b22]" />
+                <div className="relative w-9 h-9 rounded-xl bg-[#161b22] border border-[#30363d] flex items-center justify-center shadow-md">
+                  <VeeMascotIcon size="md" showStatusDot animated />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -374,8 +370,8 @@ export default function GlobalAcademicChatbot() {
               {/* Loading Indicator */}
               {isLoading && (
                 <div className="flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#238636]/20 border border-[#238636]/40 flex items-center justify-center text-[#3fb950]">
-                    <Bot className="w-3.5 h-3.5 animate-bounce" />
+                  <div className="w-7 h-7 rounded-lg bg-[#161b22] border border-[#30363d] flex items-center justify-center">
+                    <VeeMascotIcon size="xs" animated />
                   </div>
                   <div className="p-3 rounded-2xl rounded-bl-none bg-[#161b22] border border-[#30363d] flex items-center gap-2">
                     <div className="flex gap-1">

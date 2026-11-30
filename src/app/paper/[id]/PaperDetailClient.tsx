@@ -14,26 +14,18 @@ import {
   GraduationCap, 
   ArrowLeft, 
   Check, 
-  Clock, 
+  Clock,
   Layers,
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { ResourceCard } from '@/components/ResourceCard'
 import { toggleBookmark } from '@/app/dashboard/actions'
 import { submitReport } from '@/app/admin/actions'
-import AIPaperSolverModal from '@/components/paper/AIPaperSolverModal'
 import ResourceUpvoteButton from '@/components/ResourceUpvoteButton'
-import MockExamModal from '@/components/mock-exam/MockExamModal'
-import ExamHallFlashcardsModal from '@/components/flashcards/ExamHallFlashcardsModal'
 import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgress'
-import { Flame } from 'lucide-react'
 import SaveOfflineButton from '@/components/offline/SaveOfflineButton'
-import QuestionCheckpad from '@/components/tracker/QuestionCheckpad'
-import PaperVouchAndRatingCard from '@/components/community/PaperVouchAndRatingCard'
-import PaperDoubtBoard from '@/components/community/PaperDoubtBoard'
 
 interface PaperDetailClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,9 +51,6 @@ export default function PaperDetailClient({
   const [reportReason, setReportReason] = useState('wrong_subject')
   const [reportNote, setReportNote] = useState('')
   const [reportStatus, setReportStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle')
-  const [aiModalOpen, setAiModalOpen] = useState(false)
-  const [mockExamOpen, setMockExamOpen] = useState(false)
-  const [flashcardsOpen, setFlashcardsOpen] = useState(false)
 
   const subject = paper.subjects
   const examType = paper.exam_types?.name || 'MST'
@@ -231,31 +220,6 @@ export default function PaperDetailClient({
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 w-full sm:w-auto">
             <Button
               size="lg"
-              onClick={() => setAiModalOpen(true)}
-              className="bg-gradient-to-r from-purple-600 via-prevu-accent to-indigo-600 hover:from-purple-500 hover:to-prevu-accent-light text-white font-bold shadow-lg shadow-purple-600/30"
-            >
-              <Sparkles className="w-4 h-4 mr-2 text-purple-200" /> AI Paper Solver & Blueprint
-            </Button>
-
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                size="sm"
-                onClick={() => setMockExamOpen(true)}
-                className="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md"
-              >
-                <Clock className="w-3.5 h-3.5 mr-1.5" /> Mock Exam
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => setFlashcardsOpen(true)}
-                className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-md"
-              >
-                <Flame className="w-3.5 h-3.5 mr-1.5" /> Flashcards
-              </Button>
-            </div>
-
-            <Button
-              size="lg"
               onClick={() => setPreviewOpen(true)}
               className="bg-prevu-surface hover:bg-prevu-surface-light border border-prevu-surface-light text-white font-bold shadow-md"
             >
@@ -349,29 +313,6 @@ export default function PaperDetailClient({
           </div>
         </div>
       )}
-
-      {/* Question Progress & Syllabus Mastery Checkpad */}
-      <QuestionCheckpad
-        paperId={paper.id}
-        subjectCode={subject?.code || ''}
-        subjectName={subject?.name || ''}
-        semester={subject?.semester || 1}
-        questionCount={8}
-      />
-
-      {/* Senior Vouching & Paper Quality Rating */}
-      <PaperVouchAndRatingCard
-        paperId={paper.id}
-        subjectName={subject?.name || 'Question Paper'}
-        examYear={paper.exam_year}
-      />
-
-      {/* Collaborative Doubt & Solution Board */}
-      <PaperDoubtBoard
-        paperId={paper.id}
-        subjectName={subject?.name || 'Question Paper'}
-        examYear={paper.exam_year}
-      />
 
       {/* Related Papers from Same Subject */}
       {sameSubjectPapers.length > 0 && (
@@ -578,32 +519,6 @@ export default function PaperDetailClient({
           </div>
         </div>
       )}
-
-      {/* AI Paper Solver & Blueprint Modal */}
-      <AIPaperSolverModal
-        isOpen={aiModalOpen}
-        onClose={() => setAiModalOpen(false)}
-        subjectName={subject?.name || 'Subject'}
-        subjectCode={subject?.code || 'CSE'}
-        examType={examType}
-        examYear={paper.exam_year}
-        resourceId={paper.id}
-      />
-
-      {/* Mock Exam Timer Modal */}
-      <MockExamModal
-        isOpen={mockExamOpen}
-        onClose={() => setMockExamOpen(false)}
-        resource={paper}
-      />
-
-      {/* 5-Min Exam Hall Flashcards Modal */}
-      <ExamHallFlashcardsModal
-        isOpen={flashcardsOpen}
-        onClose={() => setFlashcardsOpen(false)}
-        subjectCode={subject?.code || 'CSE'}
-        subjectName={subject?.name || 'Subject'}
-      />
     </div>
   )
 }

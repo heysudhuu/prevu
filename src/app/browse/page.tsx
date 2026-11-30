@@ -4,7 +4,6 @@ import Link from 'next/link'
 import Header from '@/components/Header'
 import { getUserBookmarkIds, getUserUpvotedResourceIds, getResourceUpvoteCounts } from '@/app/dashboard/actions'
 import BrowseFilterBar from '@/components/browse/BrowseFilterBar'
-import SmartTopicSearch from '@/components/browse/SmartTopicSearch'
 import CourseWorkspaceDeck from '@/components/browse/CourseWorkspaceDeck'
 import BrowseResourceList from '@/components/browse/BrowseResourceList'
 import { Sparkles, MessageSquarePlus, FileQuestion, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -255,14 +254,6 @@ export default async function BrowsePage({
             currentType={typeFilter}
             currentSearch={searchFilter}
           />
-
-          {/* AI Auto-Tagged Syllabus Topic Search Bar */}
-          <div className="my-5">
-            <SmartTopicSearch 
-              currentSem={semFilter}
-              currentSearch={searchFilter}
-            />
-          </div>
 
           {/* Cross-Semester Discovery Notice */}
           {crossSemesterNotice && (

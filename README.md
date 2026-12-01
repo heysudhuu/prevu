@@ -31,7 +31,7 @@
 <p align="center">
   <a href="#-interface-showcase">Screenshots</a> •
   <a href="#-core-platform-modules">Core Modules</a> •
-  <a href="#-system-architecture">Architecture</a> •
+  <a href="#-system--pipeline-architecture">Architecture</a> •
   <a href="#-project-structure">Project Structure</a> •
   <a href="#-local-development-setup">Setup Guide</a> •
   <a href="#-community--socials">Community</a>
@@ -93,54 +93,61 @@ Academic resources across large engineering cohorts often suffer from scattered 
 
 ---
 
-## 🏛️ System Architecture
+## 🏛️ System & Pipeline Architecture
 
-Prevu uses **Next.js 16 App Router (React Server Components & Server Actions)**, **Firebase Authentication**, and **Supabase (PostgreSQL + Row Level Security + Storage)**.
+Prevu runs on a modern **Next.js 16 App Router** pipeline combining **Firebase Auth**, **Supabase PostgreSQL + Storage**, **Offline PWA Caching**, and **Vee Academic AI**.
 
 ```mermaid
-flowchart TB
-    subgraph ClientLayer [Client & Edge Runtime]
-        PWA[PWA Client / Desktop & Mobile]
-        DOM[React 19 Interactive DOM]
-        SW[Service Worker Offline Vault]
-        Snake[Academic Commit Snake Engine]
+flowchart LR
+    classDef client fill:#0d1117,stroke:#58a6ff,stroke-width:2px,color:#e6edf3
+    classDef auth fill:#161b22,stroke:#f0883e,stroke-width:2px,color:#e6edf3
+    classDef server fill:#0d1117,stroke:#3fb950,stroke-width:2px,color:#e6edf3
+    classDef data fill:#161b22,stroke:#a371f7,stroke-width:2px,color:#e6edf3
+    classDef ai fill:#0d1117,stroke:#39d353,stroke-width:2px,color:#e6edf3
+
+    subgraph L1["1 · Client & PWA Layer"]
+        UI["React 19 UI + Capsule Dock"]:::client
+        CBT["CBT Arena Engine (17+ Subjects)"]:::client
+        VEE["Vee AI Mascot & Chat Drawer"]:::ai
+        SW["Service Worker (Offline Vault)"]:::client
     end
 
-    subgraph AuthLayer [Identity & Security Boundary]
-        FirebaseAuth[Firebase Auth Client]
-        FirebaseAdmin[Firebase Admin SDK / JWT Verifier]
-        CookieEngine[HttpOnly Secure Session Engine]
+    subgraph L2["2 · Identity & Edge Guard"]
+        FB["Firebase Auth (Google / Email)"]:::auth
+        CK["HttpOnly Cookie Session"]:::auth
+        MW["Edge RBAC & JWT Verifier"]:::auth
     end
 
-    subgraph AppRouter [Next.js 16 Application Server]
-        RSC[React Server Components]
-        ServerActions[Secure Server Actions]
-        Middleware[Edge RBAC Middleware]
-        CohortDispatcher[Smart Cohort Dispatch Engine]
-        LinkParser[GDrive & YouTube Link Parser]
+    subgraph L3["3 · Next.js 16 Server Pipeline"]
+        RSC["React Server Components"]:::server
+        SA["Validated Server Actions"]:::server
+        LP["GDrive & YouTube Link Parser"]:::server
+        CD["Smart Cohort Dispatcher"]:::server
     end
 
-    subgraph PersistenceLayer [Data & Storage Tier]
-        SupabasePostgres[(Supabase PostgreSQL 15)]
-        SupabaseStorage[Encrypted Asset Storage CDN]
-        AuditLog[(Administrative Audit Trail)]
+    subgraph L4["4 · Data, Storage & AI"]
+        PG[("Supabase PostgreSQL + RLS")]:::data
+        ST[("Supabase Asset Storage")]:::data
+        LLM["OpenAI API (gpt-4o-mini)"]:::ai
     end
 
-    PWA --> DOM
-    DOM --> SW
-    DOM --> Snake
-    DOM <-->|ID Token Exchange| FirebaseAuth
-    FirebaseAuth -->|Bearer Token| CookieEngine
-    CookieEngine -->|Validate Session| Middleware
-    Middleware --> RSC
-    DOM -->|Mutations| ServerActions
-    ServerActions --> FirebaseAdmin
-    ServerActions --> LinkParser
-    ServerActions --> SupabasePostgres
-    ServerActions --> SupabaseStorage
-    ServerActions --> CohortDispatcher
-    CohortDispatcher -->|Targeted In-App Alerts| SupabasePostgres
-    ServerActions --> AuditLog
+    UI -->|"Auth Token"| FB
+    FB -->|"Signed Cookie"| CK
+    CK -->|"Verify"| MW
+    MW --> RSC
+
+    UI -->|"Offline Cache"| SW
+    UI -->|"Practice / Mock"| CBT
+    CBT -->|"Upsert Score"| SA
+
+    VEE -->|"Academic Query"| LLM
+    UI -->|"Uploads & Requests"| SA
+    SA --> LP
+    SA --> CD
+    SA --> PG
+    SA --> ST
+    CD -->|"Semester Alerts"| PG
+    RSC <-->|"Indexed Queries"| PG
 ```
 
 ---

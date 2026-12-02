@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { generateTestQuestions, mergeSubjectsWithOverrides } from '@/lib/cbt/cbtRegistry'
 import { CbtSubject, CbtExamConfig, CbtLeaderboardEntry, CbtSubjectOverride, CbtQuestionOverride } from '@/lib/cbt/types'
@@ -72,6 +73,20 @@ export default function CbtArenaHub({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     questions: any[]
   } | null>(null)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!drawerSubjectCode && !showAuthModal) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [drawerSubjectCode, showAuthModal])
 
   const subjects = useMemo(() => {
     return mergeSubjectsWithOverrides(subjectOverrides, questionOverrides, approvedQuestions, false)
@@ -745,194 +760,204 @@ export default function CbtArenaHub({
       {/* ========================================================================= */}
       {/* SUBJECT CHAPTERS & STUDIO DRAWER (Slide-over on Desktop, Sheet on Mobile) */}
       {/* ========================================================================= */}
-      <AnimatePresence>
-        {drawerSubject && (
-          <div className="fixed inset-0 z-[60] flex justify-end items-end sm:items-stretch">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setDrawerSubjectCode(null)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
-            />
+      {isMounted &&
+        createPortal(
+          <AnimatePresence>
+            {drawerSubject && (
+              <div className="fixed inset-0 z-[90] flex justify-end items-end sm:items-stretch">
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setDrawerSubjectCode(null)}
+                  className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+                />
 
-            {/* Drawer / Bottom Sheet Panel */}
-            <motion.aside
-              initial={{ opacity: 0, x: 40, y: 20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              exit={{ opacity: 0, x: 40, y: 20 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-              className="relative z-10 w-full sm:max-w-xl max-h-[90vh] sm:max-h-full sm:h-full bg-prevu-surface border-t sm:border-t-0 sm:border-l border-prevu-surface-light rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden"
-            >
-              {/* Top Color Accent */}
-              <div className={`h-1.5 w-full bg-gradient-to-r ${drawerTheme.gradient} shrink-0`} />
+                {/* Drawer / Bottom Sheet Panel */}
+                <motion.aside
+                  initial={{ opacity: 0, x: 40, y: 20 }}
+                  animate={{ opacity: 1, x: 0, y: 0 }}
+                  exit={{ opacity: 0, x: 40, y: 20 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+                  className="relative z-10 w-full sm:max-w-xl max-h-[92dvh] sm:max-h-full sm:h-full bg-prevu-surface border-t sm:border-t-0 sm:border-l border-prevu-surface-light rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden"
+                >
+                  {/* Top Color Accent */}
+                  <div className={`h-1.5 w-full bg-gradient-to-r ${drawerTheme.gradient} shrink-0`} />
 
-              {/* Drawer Header */}
-              <div className="px-5 py-4 border-b border-prevu-surface-light/80 bg-prevu-bg/60 flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-prevu-surface text-cyan-400 border border-prevu-surface-light">
-                    {drawerSubject.code}
-                  </span>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border truncate ${drawerTheme.bg} ${drawerTheme.text} ${drawerTheme.border}`}
-                  >
-                    {drawerSubject.categoryLabel}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSharingSubject(drawerSubject)}
-                    title="Share subject"
-                    className="h-8 px-2.5 rounded-xl bg-prevu-surface hover:bg-emerald-500/15 border border-prevu-surface-light text-xs text-prevu-text-muted hover:text-emerald-400 flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Share</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDrawerSubjectCode(null)}
-                    aria-label="Close panel"
-                    className="w-8 h-8 rounded-xl bg-prevu-surface hover:bg-white/10 border border-prevu-surface-light text-prevu-text-muted hover:text-white flex items-center justify-center cursor-pointer transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Scrollable Content */}
-              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-                <div className="space-y-2">
-                  <h2 className="text-xl sm:text-2xl font-black text-white leading-snug">
-                    {drawerSubject.name}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-prevu-text-muted leading-relaxed">
-                    {drawerSubject.description}
-                  </p>
-                </div>
-
-                {/* Quick Metrics */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
-                    <div className="text-[11px] text-prevu-text-muted">Total MCQs</div>
-                    <div className="text-lg font-black text-white mt-0.5">{drawerSubject.totalQuestions}</div>
+                  {/* Mobile Drag Handle */}
+                  <div className="flex justify-center pt-2 pb-0.5 bg-prevu-bg/60 sm:hidden shrink-0">
+                    <div className="w-10 h-1 rounded-full bg-white/20" />
                   </div>
-                  <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
-                    <div className="text-[11px] text-prevu-text-muted">Chapters</div>
-                    <div className="text-lg font-black text-white mt-0.5">
-                      {drawerTopics.length || drawerSubject.topics.length}
+
+                  {/* Drawer Header */}
+                  <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-prevu-surface-light/80 bg-prevu-bg/60 flex items-center justify-between gap-2.5 shrink-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-prevu-surface text-cyan-400 border border-prevu-surface-light shrink-0">
+                        {drawerSubject.code}
+                      </span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border truncate ${drawerTheme.bg} ${drawerTheme.text} ${drawerTheme.border}`}
+                      >
+                        {drawerSubject.categoryLabel}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSharingSubject(drawerSubject)}
+                        title="Share subject"
+                        className="h-8 px-2.5 rounded-xl bg-prevu-surface hover:bg-emerald-500/15 border border-prevu-surface-light text-xs text-prevu-text-muted hover:text-emerald-400 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Share</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDrawerSubjectCode(null)}
+                        aria-label="Close panel"
+                        className="w-8 h-8 rounded-xl bg-prevu-surface hover:bg-white/10 border border-prevu-surface-light text-prevu-text-muted hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                  <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
-                    <div className="text-[11px] text-prevu-text-muted">Semester</div>
-                    <div className="text-lg font-black text-white mt-0.5">Sem {drawerSubject.semester}</div>
-                  </div>
-                </div>
 
-                {/* Full Subject Practice CTA */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-prevu-accent/20 via-prevu-bg to-prevu-bg border border-prevu-accent/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-prevu-accent text-white flex items-center justify-center shrink-0 mt-0.5">
-                      <Shuffle className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-white">Full Subject Mock Test</div>
-                      <p className="text-[11px] text-prevu-text-muted">
-                        Mix of all {drawerSubject.totalQuestions} questions. Pick count &amp; timer next.
+                  {/* Scrollable Content */}
+                  <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-5 sm:space-y-6">
+                    <div className="space-y-2">
+                      <h2 className="text-xl sm:text-2xl font-black text-white leading-snug">
+                        {drawerSubject.name}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-prevu-text-muted leading-relaxed">
+                        {drawerSubject.description}
                       </p>
                     </div>
-                  </div>
 
-                  <Button
-                    type="button"
-                    onClick={() => handleOpenConfig(drawerSubject, 'all')}
-                    className="w-full sm:w-auto h-10 px-5 text-xs font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-md shadow-prevu-accent/25 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Start Full Test</span>
-                  </Button>
-                </div>
-
-                {/* Chapter-by-Chapter List */}
-                {drawerTopics.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-white">Practice by Chapter / Topic</h3>
-                      <span className="text-[11px] font-mono text-cyan-300">{drawerTopics.length} Topics</span>
+                    {/* Quick Metrics */}
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
+                        <div className="text-[11px] text-prevu-text-muted">Total MCQs</div>
+                        <div className="text-lg font-black text-white mt-0.5">{drawerSubject.totalQuestions}</div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
+                        <div className="text-[11px] text-prevu-text-muted">Chapters</div>
+                        <div className="text-lg font-black text-white mt-0.5">
+                          {drawerTopics.length || drawerSubject.topics.length}
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-prevu-bg/80 border border-prevu-surface-light">
+                        <div className="text-[11px] text-prevu-text-muted">Semester</div>
+                        <div className="text-lg font-black text-white mt-0.5">Sem {drawerSubject.semester}</div>
+                      </div>
                     </div>
 
-                    <div className="space-y-2">
-                      {drawerTopics.map(topic => (
-                        <button
-                          key={topic.id}
-                          type="button"
-                          onClick={() => handleOpenConfig(drawerSubject, topic.id)}
-                          className="w-full p-3.5 rounded-2xl bg-prevu-bg/75 border border-prevu-surface-light hover:border-cyan-400/60 hover:bg-prevu-bg text-left transition-all cursor-pointer flex items-center justify-between gap-3 group"
-                        >
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
-                              {topic.name}
-                            </div>
-                            {topic.description && (
-                              <div className="text-[11px] text-prevu-text-muted line-clamp-2">
-                                {topic.description}
+                    {/* Full Subject Practice CTA */}
+                    <div className="p-4 rounded-2xl bg-gradient-to-r from-prevu-accent/20 via-prevu-bg to-prevu-bg border border-prevu-accent/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-prevu-accent text-white flex items-center justify-center shrink-0 mt-0.5">
+                          <Shuffle className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold text-white">Full Subject Mock Test</div>
+                          <p className="text-[11px] text-prevu-text-muted leading-relaxed">
+                            Mix of all {drawerSubject.totalQuestions} questions. Pick count &amp; timer next.
+                          </p>
+                        </div>
+                      </div>
+
+                      <Button
+                        type="button"
+                        onClick={() => handleOpenConfig(drawerSubject, 'all')}
+                        className="w-full sm:w-auto h-10 px-5 text-xs font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-md shadow-prevu-accent/25 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Start Full Test</span>
+                      </Button>
+                    </div>
+
+                    {/* Chapter-by-Chapter List */}
+                    {drawerTopics.length > 0 && (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-sm font-bold text-white">Practice by Chapter / Topic</h3>
+                          <span className="text-[11px] font-mono text-cyan-300">{drawerTopics.length} Topics</span>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {drawerTopics.map(topic => (
+                            <button
+                              key={topic.id}
+                              type="button"
+                              onClick={() => handleOpenConfig(drawerSubject, topic.id)}
+                              className="w-full p-3.5 sm:p-4 rounded-2xl bg-prevu-bg/75 border border-prevu-surface-light hover:border-cyan-400/60 hover:bg-prevu-bg text-left transition-all cursor-pointer flex flex-col gap-1.5 group"
+                            >
+                              <div className="flex items-start justify-between gap-2.5 w-full">
+                                <div className="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
+                                  {topic.name}
+                                </div>
+                                <span className="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-prevu-surface border border-prevu-surface-light text-cyan-300 group-hover:bg-cyan-500/15 group-hover:border-cyan-400/50 shrink-0 whitespace-nowrap">
+                                  {topic.count} Qs →
+                                </span>
                               </div>
-                            )}
-                          </div>
-                          <span className="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-prevu-surface border border-prevu-surface-light text-cyan-300 group-hover:bg-cyan-500/15 group-hover:border-cyan-400/50 shrink-0 whitespace-nowrap">
-                            {topic.count} Qs →
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                              {topic.description && (
+                                <div className="text-[11px] sm:text-xs text-prevu-text-muted leading-relaxed">
+                                  {topic.description}
+                                </div>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                {/* Subject Rankings Preview */}
-                <div className="p-4 rounded-2xl bg-prevu-bg/70 border border-prevu-surface-light/80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                      <Trophy className="w-4 h-4 text-amber-400" />
-                      Top Scorers ({drawerLeaderboard.length})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleJumpToLeaderboard(drawerSubject.code)}
-                      className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Full Rankings</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {drawerLeaderboard.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {drawerLeaderboard.slice(0, 3).map((entry, idx) => (
-                        <span
-                          key={entry.userId + idx}
-                          className="px-2.5 py-1 rounded-lg bg-prevu-surface border border-prevu-surface-light text-xs text-white"
-                        >
-                          {idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'} {entry.userName}{' '}
-                          <strong className="text-emerald-400">{entry.percentage}%</strong>
+                    {/* Subject Rankings Preview */}
+                    <div className="p-4 rounded-2xl bg-prevu-bg/70 border border-prevu-surface-light/80 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                          <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+                          Top Scorers ({drawerLeaderboard.length})
                         </span>
-                      ))}
+                        <button
+                          type="button"
+                          onClick={() => handleJumpToLeaderboard(drawerSubject.code)}
+                          className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer shrink-0"
+                        >
+                          <span>Full Rankings</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {drawerLeaderboard.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {drawerLeaderboard.slice(0, 3).map((entry, idx) => (
+                            <span
+                              key={entry.userId + idx}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-prevu-surface border border-prevu-surface-light text-xs text-white max-w-full"
+                            >
+                              <span className="shrink-0">{idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}</span>
+                              <span className="font-medium break-words">{entry.userName}</span>
+                              <strong className="text-emerald-400 shrink-0">{entry.percentage}%</strong>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-xs text-prevu-text-muted flex items-center gap-1.5">
+                          <HelpCircle className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                          <span>No scores yet for {drawerSubject.code} — be the first to rank #1!</span>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="text-xs text-prevu-text-muted flex items-center gap-1.5">
-                      <HelpCircle className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span>No scores yet for {drawerSubject.code} — be the first to rank #1!</span>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                </motion.aside>
               </div>
-            </motion.aside>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
       {/* ========================================================================= */}
       {/* MODALS                                                                    */}
@@ -948,66 +973,70 @@ export default function CbtArenaHub({
       )}
 
       {/* Auth Gate Modal */}
-      <AnimatePresence>
-        {showAuthModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 12 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              className="relative w-full max-w-md p-6 sm:p-8 rounded-3xl bg-prevu-surface border border-prevu-surface-light shadow-2xl text-center space-y-5 overflow-hidden"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-prevu-accent flex items-center justify-center text-white mx-auto shadow-lg shadow-purple-600/30">
-                <CheckCircle2 className="w-7 h-7" />
-              </div>
-
-              <div className="space-y-1.5">
-                <h3 className="text-xl font-extrabold text-white tracking-tight">Sign In to Start Practice</h3>
-                <p className="text-xs text-prevu-text-muted leading-relaxed">
-                  Create a free student account or sign in so we can save your scores, track your attempts, and add you to the campus rankings.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2.5 pt-2">
-                <Button
-                  asChild
-                  className="w-full h-11 text-xs font-bold bg-prevu-accent text-white hover:bg-prevu-accent-hover shadow-lg rounded-2xl cursor-pointer"
+      {isMounted &&
+        createPortal(
+          <AnimatePresence>
+            {showAuthModal && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[105] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.92, y: 12 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                  className="relative w-full max-w-md p-6 sm:p-8 rounded-3xl bg-prevu-surface border border-prevu-surface-light shadow-2xl text-center space-y-5 overflow-hidden"
                 >
-                  <Link href="/signup?redirect=/cbt" className="flex items-center justify-center gap-2">
-                    <span>Create Free Student Account</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </Button>
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-prevu-accent flex items-center justify-center text-white mx-auto shadow-lg shadow-purple-600/30">
+                    <CheckCircle2 className="w-7 h-7" />
+                  </div>
 
-                <Button
-                  variant="outline"
-                  asChild
-                  className="w-full h-11 text-xs font-bold border-prevu-surface-light text-prevu-text-muted hover:text-white rounded-2xl cursor-pointer"
-                >
-                  <Link href="/login?redirect=/cbt">
-                    <span>Already Have an Account? Sign In</span>
-                  </Link>
-                </Button>
+                  <div className="space-y-1.5">
+                    <h3 className="text-xl font-extrabold text-white tracking-tight">Sign In to Start Practice</h3>
+                    <p className="text-xs text-prevu-text-muted leading-relaxed">
+                      Create a free student account or sign in so we can save your scores, track your attempts, and add you to the campus rankings.
+                    </p>
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowAuthModal(false)}
-                  className="text-xs text-prevu-text-muted/70 hover:text-white transition-colors cursor-pointer pt-1"
-                >
-                  Keep Browsing
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+                  <div className="flex flex-col gap-2.5 pt-2">
+                    <Button
+                      asChild
+                      className="w-full h-11 text-xs font-bold bg-prevu-accent text-white hover:bg-prevu-accent-hover shadow-lg rounded-2xl cursor-pointer"
+                    >
+                      <Link href="/signup?redirect=/cbt" className="flex items-center justify-center gap-2">
+                        <span>Create Free Student Account</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      asChild
+                      className="w-full h-11 text-xs font-bold border-prevu-surface-light text-prevu-text-muted hover:text-white rounded-2xl cursor-pointer"
+                    >
+                      <Link href="/login?redirect=/cbt">
+                        <span>Already Have an Account? Sign In</span>
+                      </Link>
+                    </Button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAuthModal(false)}
+                      className="text-xs text-prevu-text-muted/70 hover:text-white transition-colors cursor-pointer pt-1"
+                    >
+                      Keep Browsing
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
       {/* WhatsApp Share Modal */}
       {sharingSubject && (

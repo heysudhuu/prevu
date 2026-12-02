@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { CbtSubject } from '@/lib/cbt/types'
 import {
   Sparkles,
@@ -44,6 +45,12 @@ export default function CbtExamConfigModal({
   const hasTopics = topicsOnly.length > 0
 
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopicId)
+
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   useEffect(() => {
     if (isOpen) {
@@ -160,21 +167,23 @@ export default function CbtExamConfigModal({
 
   const minPaceMinutes = Math.max(5, Math.round(questionCount * 0.5))
 
-  return (
+  if (!isMounted) return null
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in"
       onClick={onClose}
     >
       <div
         className={`relative w-full ${
           hasTopics ? 'max-w-5xl' : 'max-w-3xl'
-        } max-h-[92vh] flex flex-col bg-prevu-surface border border-prevu-surface-light rounded-3xl shadow-2xl text-prevu-text overflow-hidden`}
+        } max-h-[92dvh] flex flex-col bg-prevu-surface border-t sm:border border-prevu-surface-light rounded-t-3xl sm:rounded-3xl shadow-2xl text-prevu-text overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="h-1 w-full bg-gradient-to-r from-cyan-400 via-prevu-accent to-purple-500 shrink-0" />
 
         {/* HEADER */}
-        <div className="px-6 py-4 sm:px-7 border-b border-prevu-surface-light/70 flex items-center justify-between gap-4 bg-prevu-bg/40 shrink-0">
+        <div className="px-4 py-3.5 sm:px-7 sm:py-4 border-b border-prevu-surface-light/70 flex items-start sm:items-center justify-between gap-3 bg-prevu-bg/40 shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-prevu-accent/15 text-prevu-accent border border-prevu-accent/30">
@@ -184,7 +193,7 @@ export default function CbtExamConfigModal({
               <span className="text-xs font-mono font-bold text-cyan-300">{subject.code}</span>
               <span className="text-xs text-prevu-text-muted">• {maxAvailable} questions ready</span>
             </div>
-            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight truncate">
+            <h2 className="text-base sm:text-2xl font-bold text-white tracking-tight leading-snug">
               Set Up Your Test — {subject.name}
             </h2>
           </div>
@@ -247,7 +256,7 @@ export default function CbtExamConfigModal({
                     </span>
                   </button>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-prevu-surface-light">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:max-h-[340px] sm:overflow-y-auto sm:pr-1 scrollbar-thin scrollbar-thumb-prevu-surface-light">
                     {topicsOnly.map(t => {
                       const isSelected = selectedTopic === t.id
                       return (
@@ -255,27 +264,27 @@ export default function CbtExamConfigModal({
                           key={t.id}
                           type="button"
                           onClick={() => handleTopicChange(t.id)}
-                          className={`p-3 rounded-2xl text-left border transition-all cursor-pointer flex items-start justify-between gap-2.5 ${
+                          className={`p-3.5 rounded-2xl text-left border transition-all cursor-pointer flex flex-col gap-1.5 ${
                             isSelected
                               ? 'bg-prevu-accent/20 border-prevu-accent text-white shadow-md shadow-prevu-accent/15 ring-1 ring-prevu-accent'
                               : 'bg-prevu-bg/65 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-cyan-500/40'
                           }`}
                         >
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="text-xs font-bold text-white leading-snug line-clamp-2">{t.name}</div>
-                            {t.description && (
-                              <div className="text-[11px] text-prevu-text-muted line-clamp-1">{t.description}</div>
-                            )}
+                          <div className="flex items-start justify-between gap-2 w-full">
+                            <div className="text-xs font-bold text-white leading-snug">{t.name}</div>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 whitespace-nowrap ${
+                                isSelected
+                                  ? 'bg-prevu-accent text-white border-prevu-accent'
+                                  : 'bg-prevu-surface border-prevu-surface-light text-cyan-300'
+                              }`}
+                            >
+                              {t.count} Qs
+                            </span>
                           </div>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 mt-0.5 ${
-                              isSelected
-                                ? 'bg-prevu-accent text-white border-prevu-accent'
-                                : 'bg-prevu-surface border-prevu-surface-light text-cyan-300'
-                            }`}
-                          >
-                            {t.count} Qs
-                          </span>
+                          {t.description && (
+                            <div className="text-[11px] text-prevu-text-muted leading-relaxed">{t.description}</div>
+                          )}
                         </button>
                       )
                     })}
@@ -428,11 +437,11 @@ export default function CbtExamConfigModal({
           </div>
 
           {/* CLEAR SUMMARY & START BAR */}
-          <div className="px-6 py-4 bg-prevu-bg/85 border-t border-prevu-surface-light/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-prevu-text-muted">
+          <div className="px-4 py-3.5 sm:px-6 sm:py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 bg-prevu-bg/95 border-t border-prevu-surface-light/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-prevu-text-muted">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Ready:</span>
-              <span className="text-white font-semibold truncate max-w-[210px]">
+              <span className="text-white font-semibold">
                 {activeTopicObj ? activeTopicObj.name : 'All Topics'}
               </span>
               <span>•</span>
@@ -452,7 +461,7 @@ export default function CbtExamConfigModal({
               </Button>
               <Button
                 type="submit"
-                className="text-xs sm:text-sm h-10 px-6 font-bold bg-gradient-to-r from-prevu-accent to-purple-600 text-white hover:opacity-95 shadow-lg shadow-prevu-accent/25 rounded-xl flex items-center gap-2 cursor-pointer"
+                className="flex-1 sm:flex-none justify-center text-xs sm:text-sm h-10 px-6 font-bold bg-gradient-to-r from-prevu-accent to-purple-600 text-white hover:opacity-95 shadow-lg shadow-prevu-accent/25 rounded-xl flex items-center gap-2 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Start Test Now</span>
@@ -462,6 +471,7 @@ export default function CbtExamConfigModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Share2, Check, Copy, ExternalLink, X, Flame } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { CbtSubject } from '@/lib/cbt/types'
@@ -31,8 +32,13 @@ export default function CbtShareModal({
   scoreResult
 }: CbtShareModalProps) {
   const [copied, setCopied] = useState<boolean>(false)
+  const [isMounted, setIsMounted] = useState<boolean>(false)
 
-  if (!isOpen) return null
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  if (!isOpen || !isMounted) return null
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://prevu-psi.vercel.app'
   const shareUrl = `${origin}/cbt?subject=${encodeURIComponent(subject.code)}`
@@ -74,8 +80,11 @@ export default function CbtShareModal({
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div 
         className="w-full max-w-md rounded-3xl bg-[#0f0f18] border border-cyan-500/30 p-6 sm:p-7 shadow-2xl relative overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -174,6 +183,7 @@ export default function CbtShareModal({
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

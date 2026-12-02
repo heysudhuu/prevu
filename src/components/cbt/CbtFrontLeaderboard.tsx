@@ -327,38 +327,38 @@ export default function CbtFrontLeaderboard({
             transition={{ duration: 0.2 }}
             className="space-y-6"
           >
-            {/* TRUE STEPPED OLYMPIC PODIUM (#2 Left | #1 Elevated Center | #3 Right) */}
+            {/* TRUE STEPPED OLYMPIC PODIUM (#1 Full-Width on Mobile, #2/#3 Side-by-Side; #2 | #1 | #3 on Desktop) */}
             {firstPlace && !scholarSearch.trim() && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-4 pt-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 items-end gap-2.5 sm:gap-4 pt-2">
                 {/* #2 SILVER */}
                 {secondPlace ? (
-                  <div className="order-2 sm:order-1 p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-slate-400/15 via-prevu-bg/95 to-prevu-bg border border-slate-400/40 flex flex-col justify-between space-y-3 min-h-[168px] relative overflow-hidden">
+                  <div className="order-2 sm:order-1 p-3 sm:p-5 rounded-2xl bg-gradient-to-b from-slate-400/15 via-prevu-bg/95 to-prevu-bg border border-slate-400/40 flex flex-col justify-between space-y-2.5 sm:space-y-3 min-h-[140px] sm:min-h-[168px] relative overflow-hidden">
                     <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-400 via-zinc-200 to-slate-500 opacity-75" />
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="px-2.5 py-1 rounded-lg bg-zinc-200 text-black font-black text-xs">
+                    <div className="flex items-center justify-between pt-1 gap-1">
+                      <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-zinc-200 text-black font-black text-[11px] sm:text-xs">
                         🥈 #2
                       </span>
-                      <span className="text-[10px] uppercase font-mono font-bold text-zinc-300">
+                      <span className="text-[9px] sm:text-[10px] uppercase font-mono font-bold text-zinc-300 truncate">
                         Runner-Up
                       </span>
                     </div>
-                    <div>
-                      <div className="font-bold text-white text-sm sm:text-base flex items-center gap-1.5">
+                    <div className="min-w-0">
+                      <div className="font-bold text-white text-xs sm:text-base flex items-center gap-1 min-w-0">
                         <span className="truncate">{secondPlace.userName}</span>
                         {secondPlace.cuVerified && <CollaboratorBadge karma={20} size="sm" showKarma={false} />}
                       </div>
-                      <div className="text-[11px] text-prevu-text-muted font-mono">@{secondPlace.username}</div>
+                      <div className="text-[10px] sm:text-[11px] text-prevu-text-muted font-mono truncate">@{secondPlace.username}</div>
                     </div>
-                    <div className="pt-2.5 border-t border-slate-500/20 flex items-center justify-between text-xs font-mono">
+                    <div className="pt-2 sm:pt-2.5 border-t border-slate-500/20 flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
                       <div>
-                        <span className="text-xl font-black text-cyan-300">
+                        <span className="text-base sm:text-xl font-black text-cyan-300">
                           <AnimatedPercent value={secondPlace.percentage} />
                         </span>
-                        <span className="text-[10px] text-prevu-text-muted ml-1">
+                        <span className="text-[9px] sm:text-[10px] text-prevu-text-muted ml-1">
                           ({secondPlace.score}/{secondPlace.totalQuestions})
                         </span>
                       </div>
-                      <div className="text-prevu-text-muted text-[11px] flex items-center gap-1">
+                      <div className="text-prevu-text-muted text-[10px] sm:text-[11px] flex items-center gap-1">
                         <Clock className="w-3 h-3 text-cyan-400" />
                         <span className="text-white">{formatDuration(secondPlace.timeSpentSeconds)}</span>
                       </div>
@@ -369,7 +369,7 @@ export default function CbtFrontLeaderboard({
                 )}
 
                 {/* #1 GOLD CHAMPION */}
-                <div className="order-1 sm:order-2 p-5 rounded-2xl bg-gradient-to-b from-amber-500/25 via-prevu-bg/95 to-prevu-bg border-2 border-amber-400/65 relative overflow-hidden flex flex-col justify-between space-y-4 shadow-xl shadow-amber-500/10 min-h-[200px]">
+                <div className="col-span-2 sm:col-span-1 order-1 sm:order-2 p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-amber-500/25 via-prevu-bg/95 to-prevu-bg border-2 border-amber-400/65 relative overflow-hidden flex flex-col justify-between space-y-3 sm:space-y-4 shadow-xl shadow-amber-500/10 min-h-[168px] sm:min-h-[200px]">
                   <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500" />
                   <div className="flex items-center justify-between pt-1">
                     <span className="px-2.5 py-1 rounded-lg bg-gradient-to-tr from-amber-500 to-yellow-300 text-black font-black text-xs shadow">
@@ -411,33 +411,33 @@ export default function CbtFrontLeaderboard({
 
                 {/* #3 BRONZE */}
                 {thirdPlace ? (
-                  <div className="order-3 sm:order-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-amber-700/15 via-prevu-bg/95 to-prevu-bg border border-amber-700/45 flex flex-col justify-between space-y-3 min-h-[154px] relative overflow-hidden">
+                  <div className="order-3 sm:order-3 p-3 sm:p-5 rounded-2xl bg-gradient-to-b from-amber-700/15 via-prevu-bg/95 to-prevu-bg border border-amber-700/45 flex flex-col justify-between space-y-2.5 sm:space-y-3 min-h-[140px] sm:min-h-[154px] relative overflow-hidden">
                     <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-800 via-orange-400 to-amber-700 opacity-75" />
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="px-2.5 py-1 rounded-lg bg-amber-700 text-white font-black text-xs">
+                    <div className="flex items-center justify-between pt-1 gap-1">
+                      <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-amber-700 text-white font-black text-[11px] sm:text-xs">
                         🥉 #3
                       </span>
-                      <span className="text-[10px] uppercase font-mono font-bold text-amber-400">
+                      <span className="text-[9px] sm:text-[10px] uppercase font-mono font-bold text-amber-400 truncate">
                         3rd Place
                       </span>
                     </div>
-                    <div>
-                      <div className="font-bold text-white text-sm sm:text-base flex items-center gap-1.5">
+                    <div className="min-w-0">
+                      <div className="font-bold text-white text-xs sm:text-base flex items-center gap-1 min-w-0">
                         <span className="truncate">{thirdPlace.userName}</span>
                         {thirdPlace.cuVerified && <CollaboratorBadge karma={15} size="sm" showKarma={false} />}
                       </div>
-                      <div className="text-[11px] text-prevu-text-muted font-mono">@{thirdPlace.username}</div>
+                      <div className="text-[10px] sm:text-[11px] text-prevu-text-muted font-mono truncate">@{thirdPlace.username}</div>
                     </div>
-                    <div className="pt-2.5 border-t border-amber-700/20 flex items-center justify-between text-xs font-mono">
+                    <div className="pt-2 sm:pt-2.5 border-t border-amber-700/20 flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
                       <div>
-                        <span className="text-xl font-black text-amber-300">
+                        <span className="text-base sm:text-xl font-black text-amber-300">
                           <AnimatedPercent value={thirdPlace.percentage} />
                         </span>
-                        <span className="text-[10px] text-prevu-text-muted ml-1">
+                        <span className="text-[9px] sm:text-[10px] text-prevu-text-muted ml-1">
                           ({thirdPlace.score}/{thirdPlace.totalQuestions})
                         </span>
                       </div>
-                      <div className="text-prevu-text-muted text-[11px] flex items-center gap-1">
+                      <div className="text-prevu-text-muted text-[10px] sm:text-[11px] flex items-center gap-1">
                         <Clock className="w-3 h-3 text-cyan-400" />
                         <span className="text-white">{formatDuration(thirdPlace.timeSpentSeconds)}</span>
                       </div>
@@ -449,10 +449,93 @@ export default function CbtFrontLeaderboard({
               </div>
             )}
 
-            {/* CLEAN COMPACT RANKINGS TABLE */}
+            {/* CLEAN COMPACT RANKINGS TABLE (Mobile Cards + Desktop Table) */}
             {filteredLeaderboard.length > 0 ? (
               <div className="space-y-3">
-                <div className="overflow-x-auto rounded-2xl border border-prevu-surface-light bg-prevu-bg/65">
+                {/* Mobile Leaderboard List (Prevents clipped Accuracy/Time/Tries columns) */}
+                <div className="md:hidden space-y-2">
+                  {visibleRows.map((entry, idx) => {
+                    const globalRank = currentLeaderboard.findIndex(
+                      e => e.userId === entry.userId && e.subjectCode === entry.subjectCode
+                    ) + 1
+                    const rank = globalRank > 0 ? globalRank : 1
+                    const isGold = rank === 1
+                    const isSilver = rank === 2
+                    const isBronze = rank === 3
+
+                    return (
+                      <motion.div
+                        key={`mobile-${entry.userId}-${entry.subjectCode}-${rank}`}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, delay: Math.min(idx * 0.035, 0.28) }}
+                        whileTap={{ scale: 0.985 }}
+                        className={`p-3 rounded-2xl border border-prevu-surface-light bg-prevu-bg/75 flex items-center justify-between gap-2.5 ${
+                          isGold ? 'border-amber-500/40 bg-amber-500/5' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <span
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 ${
+                              isGold
+                                ? 'bg-amber-500 text-black font-extrabold'
+                                : isSilver
+                                  ? 'bg-zinc-300 text-black font-bold'
+                                  : isBronze
+                                    ? 'bg-amber-700 text-white font-bold'
+                                    : 'bg-prevu-surface border border-prevu-surface-light text-prevu-text-muted'
+                            }`}
+                          >
+                            #{rank}
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-white flex items-center gap-1 text-xs min-w-0">
+                              <span className="truncate">{entry.userName}</span>
+                              {entry.cuVerified && <CollaboratorBadge karma={25} size="sm" showKarma={false} />}
+                            </div>
+                            <div className="text-[10px] font-mono text-prevu-text-muted flex items-center gap-1.5 truncate">
+                              <span className="truncate">@{entry.username}</span>
+                              <span>•</span>
+                              <span className="shrink-0">{formatDuration(entry.timeSpentSeconds)}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="text-right font-mono">
+                            <div
+                              className={`text-xs font-extrabold ${
+                                entry.percentage >= 80
+                                  ? 'text-emerald-400'
+                                  : entry.percentage >= 60
+                                    ? 'text-cyan-400'
+                                    : 'text-amber-400'
+                              }`}
+                            >
+                              {entry.percentage}%
+                            </div>
+                            <div className="text-[10px] text-prevu-text-muted">
+                              {entry.score}/{entry.totalQuestions}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedHistoryEntry(entry)}
+                            title="View attempt record"
+                            className="px-2 py-1 rounded-lg bg-prevu-surface border border-prevu-surface-light text-[10px] font-mono text-prevu-text-muted hover:text-white cursor-pointer shrink-0"
+                          >
+                            {entry.attemptsCount}x
+                          </button>
+                        </div>
+                      </motion.div>
+                    )
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto rounded-2xl border border-prevu-surface-light bg-prevu-bg/65">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-prevu-surface/90 text-prevu-text-muted uppercase text-[10px] font-mono border-b border-prevu-surface-light">
                       <tr>

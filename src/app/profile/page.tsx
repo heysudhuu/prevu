@@ -58,7 +58,7 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col pb-16">
+    <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col pb-24 md:pb-16 overflow-x-clip">
       <Header />
 
       <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl space-y-10 relative">

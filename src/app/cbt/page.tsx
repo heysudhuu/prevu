@@ -50,7 +50,7 @@ export default async function CbtPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07070c] text-prevu-text relative overflow-hidden">
+    <div className="min-h-screen flex flex-col bg-[#07070c] text-prevu-text relative overflow-x-clip">
       {/* Ambient background glows */}
       <div 
         className="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[550px] pointer-events-none z-0 opacity-40 blur-[140px]" 

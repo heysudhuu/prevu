@@ -747,7 +747,7 @@ export default function CbtArenaHub({
       {/* ========================================================================= */}
       <AnimatePresence>
         {drawerSubject && (
-          <div className="fixed inset-0 z-50 flex justify-end items-end sm:items-stretch">
+          <div className="fixed inset-0 z-[60] flex justify-end items-end sm:items-stretch">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}

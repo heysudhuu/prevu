@@ -79,17 +79,17 @@ export default function BrowseFilterBar({
     <div className="space-y-4 mb-8">
       
       {/* Top Main Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted group-focus-within:text-prevu-accent transition-colors" />
+      <div className="flex items-center gap-2 sm:gap-3">
+        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0 group">
+          <Search className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted group-focus-within:text-prevu-accent transition-colors" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Search by subject name, course code (e.g. 23CST-201), or topic..."
-            className="w-full pl-11 pr-24 py-3 bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 focus:border-prevu-accent rounded-2xl text-sm text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none transition-all shadow-lg"
+            placeholder="Search subject, code (e.g. 23CST-201)..."
+            className="w-full pl-9 sm:pl-11 pr-20 sm:pr-24 py-2.5 sm:py-3 bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 focus:border-prevu-accent rounded-2xl text-xs sm:text-sm text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none transition-all shadow-lg"
           />
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {searchTerm && (
               <button
                 type="button"
@@ -105,9 +105,10 @@ export default function BrowseFilterBar({
             <Button 
               type="submit" 
               size="sm" 
-              className="h-8 px-3.5 text-xs font-semibold rounded-xl"
+              className="h-7.5 sm:h-8 px-2.5 sm:px-3.5 text-xs font-semibold rounded-xl"
             >
-              Search
+              <span className="hidden sm:inline">Search</span>
+              <span className="sm:hidden">Go</span>
             </Button>
           </div>
         </form>
@@ -116,31 +117,31 @@ export default function BrowseFilterBar({
           type="button"
           variant="outline"
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className={`h-11 px-4 rounded-2xl border text-xs font-medium flex items-center gap-2 ${
+          className={`h-10 sm:h-11 px-3 sm:px-4 rounded-2xl border text-xs font-medium flex items-center gap-1.5 sm:gap-2 shrink-0 ${
             showAdvanced || currentYear || currentSubject || currentBranch
               ? 'border-prevu-accent/50 bg-prevu-accent/10 text-prevu-accent'
               : 'border-prevu-surface-light text-prevu-text-muted'
           }`}
         >
           <Filter className="w-3.5 h-3.5" />
-          <span>Filters</span>
+          <span className="hidden xs:inline sm:inline">Filters</span>
           {hasActiveFilters && (
             <span className="w-2 h-2 rounded-full bg-prevu-accent" />
           )}
         </Button>
       </div>
 
-      {/* Quick Exam Pattern Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-prevu-text-muted text-[11px] font-semibold uppercase tracking-wider mr-1">
+      {/* Quick Exam Pattern Filter Pills (1-row horizontal scroll on mobile, wrapped on sm+) */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 text-xs overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 scrollbar-hide">
+          <span className="text-prevu-text-muted text-[11px] font-semibold uppercase tracking-wider mr-1 shrink-0">
             Pattern:
           </span>
           
           <button
             type="button"
             onClick={() => updateFilters({ type: undefined })}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               !currentType
                 ? 'bg-prevu-accent text-white border-prevu-accent shadow-md shadow-prevu-accent/20'
                 : 'bg-prevu-surface border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
@@ -156,7 +157,7 @@ export default function BrowseFilterBar({
                 key={t.id}
                 type="button"
                 onClick={() => updateFilters({ type: isSelected ? undefined : t.id })}
-                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   isSelected
                     ? t.name === 'EST'
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
@@ -174,7 +175,7 @@ export default function BrowseFilterBar({
         </div>
 
         {/* Quick Semester Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto py-1 text-xs scrollbar-hide">
           <span className="text-prevu-text-muted text-[11px] font-semibold uppercase tracking-wider mr-1 shrink-0">
             Semester:
           </span>

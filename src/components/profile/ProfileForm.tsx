@@ -125,6 +125,13 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [sectionFilter, setSectionFilter] = useState<ProfileSectionFilter>('all')
 
+  // On mobile viewports, default to a single focused section tab to eliminate 6-screen mega-scroll
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSectionFilter('identity')
+    }
+  }, [])
+
   const prefersReduced = useReducedMotion()
 
   // Holographic ID Card cursor spotlight

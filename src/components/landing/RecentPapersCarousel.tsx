@@ -57,7 +57,7 @@ export default function RecentPapersCarousel({ papers }: RecentPapersCarouselPro
       {/* Horizontal scroll container */}
       <div 
         ref={scrollRef}
-        className="flex gap-3 overflow-x-auto pb-3 scrollbar-hide px-1 scroll-smooth"
+        className="flex gap-3 overflow-x-auto pb-3 scrollbar-hide px-1 scroll-smooth snap-x snap-mandatory"
       >
         {papers.map((paper) => {
           const isNotes = paper.resource_category === 'study_material'
@@ -67,7 +67,7 @@ export default function RecentPapersCarousel({ papers }: RecentPapersCarouselPro
             <Link
               key={paper.id}
               href={`/paper/${paper.id}`}
-              className="flex-shrink-0 w-60 sm:w-64 flex flex-col justify-between p-4 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 hover:bg-prevu-surface-elevated/60 shadow-lg hover:shadow-xl transition-all duration-200 group/card"
+              className="flex-shrink-0 w-60 sm:w-64 snap-start flex flex-col justify-between p-4 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 hover:bg-prevu-surface-elevated/60 shadow-lg hover:shadow-xl transition-all duration-200 group/card"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">

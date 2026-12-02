@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { LayoutGrid, List, Sparkles } from 'lucide-react'
 import { ResourceCard } from '@/components/ResourceCard'
 import ResourceTableView from './ResourceTableView'
@@ -91,28 +92,49 @@ export default function BrowseResourceList({
       </div>
 
       {/* Render selected view */}
-      {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 animate-fade-in">
-          {resources.map((resource) => (
-            <ResourceCard
-              key={resource.id}
-              resource={resource}
-              isBookmarked={bookmarkIds.includes(resource.id)}
-              initialUpvoted={userUpvotedIds.includes(resource.id)}
-              upvoteCount={upvoteCounts[resource.id] || 0}
+      <AnimatePresence mode="wait">
+        {viewMode === 'grid' ? (
+          <motion.div
+            key="browse-grid"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+          >
+            {resources.map((resource, idx) => (
+              <motion.div
+                key={resource.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.25) }}
+              >
+                <ResourceCard
+                  resource={resource}
+                  isBookmarked={bookmarkIds.includes(resource.id)}
+                  initialUpvoted={userUpvotedIds.includes(resource.id)}
+                  upvoteCount={upvoteCounts[resource.id] || 0}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="browse-table"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+          >
+            <ResourceTableView
+              resources={resources}
+              bookmarkIds={bookmarkIds}
+              userUpvotedIds={userUpvotedIds}
+              upvoteCounts={upvoteCounts}
             />
-          ))}
-        </div>
-      ) : (
-        <div className="animate-fade-in">
-          <ResourceTableView
-            resources={resources}
-            bookmarkIds={bookmarkIds}
-            userUpvotedIds={userUpvotedIds}
-            upvoteCounts={upvoteCounts}
-          />
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

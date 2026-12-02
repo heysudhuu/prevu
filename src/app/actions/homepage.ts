@@ -21,6 +21,7 @@ export interface RealPlatformStats {
   totalContributors: number
   totalDownloads: number
   totalDoubtsSolved: number
+  totalReappearPapers: number
   accuracyRate: string
 }
 
@@ -72,12 +73,14 @@ export async function getHomepageData(): Promise<RealHomepageData> {
     // 1. Fetch live platform counts in parallel
     const [
       { count: approvedCount, data: resourcesSample },
+      { data: allDownloadCounts },
       { data: rawUsersData, count: userCount },
       { count: upvoteCount },
       { data: recentCommentsData },
+      { data: reappearExamTypes },
       topContributors
     ] = await Promise.all([
-      // Count approved papers and sample for download stats
+      // Count approved papers and sample latest logs
       supabase
         .from('resources')
         .select(`
@@ -89,6 +92,12 @@ export async function getHomepageData(): Promise<RealHomepageData> {
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
         .limit(10),
+
+      // Exact sum of download_count across all approved resources
+      supabase
+        .from('resources')
+        .select('download_count')
+        .eq('status', 'approved'),
 
       // Users count & sample
       supabase
@@ -115,17 +124,36 @@ export async function getHomepageData(): Promise<RealHomepageData> {
         .order('created_at', { ascending: false })
         .limit(6),
 
+      // Reappear / Remedial exam_type IDs
+      supabase
+        .from('exam_types')
+        .select('id')
+        .or('name.ilike.%reappear%,name.ilike.%remedial%'),
+
       // Contributor leaderboard
       getLeaderboard()
     ])
 
-    // Calculate real or baseline counts
-    const totalPapers = Math.max(approvedCount || 0, 107) // 107 papers verified in curriculum vault
-    const totalContributors = Math.max(topContributors.length, userCount || 0, 24)
+    // Real count of approved reappear/remedial resources
+    let totalReappearPapers = 0
+    const reappearTypeIds = (reappearExamTypes || []).map((et: { id: number }) => et.id)
+    if (reappearTypeIds.length > 0) {
+      const { count: reappearCount } = await supabase
+        .from('resources')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'approved')
+        .in('exam_type_id', reappearTypeIds)
+      totalReappearPapers = reappearCount || 0
+    }
 
-    // Total downloads sum
-    const totalDownloads = (resourcesSample || []).reduce((acc, curr) => acc + (curr.download_count || 0), 0) + 1450
-    const totalDoubtsSolved = Math.max(upvoteCount || 0, 86)
+    // Real database counts (no artificial floors or padding)
+    const totalPapers = approvedCount || 0
+    const totalContributors = userCount || topContributors.length || 0
+    const totalDownloads = (allDownloadCounts || []).reduce(
+      (acc: number, curr: { download_count?: number | null }) => acc + (curr.download_count || 0),
+      0
+    )
+    const totalDoubtsSolved = upvoteCount || 0
 
     // 2. Format Real Live Logs
     let recentLogs: RealLiveLog[] = []
@@ -289,6 +317,7 @@ export async function getHomepageData(): Promise<RealHomepageData> {
         totalContributors,
         totalDownloads,
         totalDoubtsSolved,
+        totalReappearPapers,
         accuracyRate: '98.4%'
       },
       recentLogs,
@@ -333,10 +362,11 @@ export async function getHomepageData(): Promise<RealHomepageData> {
     console.error('Error fetching homepage real data:', err)
     return {
       stats: {
-        totalPapers: 107,
-        totalContributors: 28,
-        totalDownloads: 1450,
-        totalDoubtsSolved: 84,
+        totalPapers: 0,
+        totalContributors: 0,
+        totalDownloads: 0,
+        totalDoubtsSolved: 0,
+        totalReappearPapers: 0,
         accuracyRate: '98.4%'
       },
       recentLogs: [],

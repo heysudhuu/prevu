@@ -23,7 +23,8 @@ import {
   Target,
   GraduationCap,
   Sparkles,
-  Zap
+  Zap,
+  ChevronDown
 } from 'lucide-react'
 import Link from 'next/link'
 import { ResourceCard } from '@/components/ResourceCard'
@@ -122,6 +123,7 @@ export default function StudentDashboardTabs({
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSemester, setSelectedSemester] = useState<number | 'ALL'>(userSem)
   const [selectedPattern, setSelectedPattern] = useState<string>('ALL')
+  const [expandedMobileSubject, setExpandedMobileSubject] = useState<string | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const paperGridRef = useRef<HTMLDivElement>(null)
   const prefersReduced = useReducedMotion()
@@ -498,25 +500,96 @@ export default function StudentDashboardTabs({
                   </div>
 
                   {filteredLiveResources.length > 0 ? (
-                    <div
-                      ref={paperGridRef}
-                      key={`grid-${selectedSemester}-${selectedPattern}`}
-                      className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
-                    >
-                      {filteredLiveResources.map((resource) => (
-                        <div key={resource.id} className="gsap-paper-card h-full">
-                          <SpotlightCard
-                            className="h-full"
-                            spotlightColor="rgba(56, 189, 248, 0.11)"
-                          >
-                            <ResourceCard
-                              resource={resource}
-                              isBookmarked={savedResourceIds.includes(resource.id)}
-                            />
-                          </SpotlightCard>
-                        </div>
-                      ))}
-                    </div>
+                    <>
+                      {/* Mobile Subject Folder Accordions (Prevents long duplicate vertical lists) */}
+                      <div className="md:hidden space-y-2.5">
+                        {Object.entries(
+                          filteredLiveResources.reduce<Record<string, typeof filteredLiveResources>>((acc, res) => {
+                            const key = res.subjects?.name || 'Other Subject'
+                            if (!acc[key]) acc[key] = []
+                            acc[key].push(res)
+                            return acc
+                          }, {})
+                        ).map(([subjectName, groupResources], idx) => {
+                          const firstCode = groupResources[0]?.subjects?.code
+                          const isExpanded =
+                            expandedMobileSubject === null ? idx === 0 : expandedMobileSubject === subjectName
+
+                          return (
+                            <div
+                              key={subjectName}
+                              className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 overflow-hidden"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setExpandedMobileSubject(isExpanded ? '__none__' : subjectName)}
+                                className="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-prevu-surface-elevated/40 transition-colors"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-xs font-bold text-white truncate">{subjectName}</div>
+                                  <div className="text-[10px] font-mono text-prevu-text-muted mt-0.5 flex items-center gap-1.5">
+                                    {firstCode && <span className="text-emerald-400">{firstCode}</span>}
+                                    {firstCode && <span>•</span>}
+                                    <span>
+                                      {groupResources.length} {groupResources.length === 1 ? 'File' : 'Files'}
+                                    </span>
+                                  </div>
+                                </div>
+                                <ChevronDown
+                                  className={`w-4 h-4 text-prevu-text-muted shrink-0 transition-transform duration-200 ${
+                                    isExpanded ? 'rotate-180 text-emerald-400' : ''
+                                  }`}
+                                />
+                              </button>
+
+                              <AnimatePresence initial={false}>
+                                {isExpanded && (
+                                  <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: 'auto', opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                    className="overflow-hidden border-t border-prevu-surface-light/50"
+                                  >
+                                    <div className="p-3 pt-0 space-y-3">
+                                      {groupResources.map((resource) => (
+                                        <div key={resource.id} className="pt-2.5">
+                                          <ResourceCard
+                                            resource={resource}
+                                            isBookmarked={savedResourceIds.includes(resource.id)}
+                                          />
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Desktop Grid */}
+                      <div
+                        ref={paperGridRef}
+                        key={`grid-${selectedSemester}-${selectedPattern}`}
+                        className="hidden md:grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+                      >
+                        {filteredLiveResources.map((resource) => (
+                          <div key={resource.id} className="gsap-paper-card h-full">
+                            <SpotlightCard
+                              className="h-full"
+                              spotlightColor="rgba(56, 189, 248, 0.11)"
+                            >
+                              <ResourceCard
+                                resource={resource}
+                                isBookmarked={savedResourceIds.includes(resource.id)}
+                              />
+                            </SpotlightCard>
+                          </div>
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.96 }}

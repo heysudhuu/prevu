@@ -647,17 +647,17 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       {/* ============================================================ */}
       {/* ACTIONS & TOOLS (RIGHT: ULTRA-CLEAN & COMPACT) */}
       {/* ============================================================ */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
 
         {/* Global Omni-Search Command Palette Button */}
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#7d8590] hover:text-white text-xs font-mono transition-all cursor-pointer shadow-sm group shrink-0"
+          className="inline-flex items-center gap-1 p-1.5 sm:px-2 sm:py-1 rounded-xl border border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#7d8590] hover:text-white text-xs font-mono transition-all cursor-pointer shadow-sm group shrink-0"
           title="Open Command Palette (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
-          <kbd className="px-1.5 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-[10px] text-[#7d8590] group-hover:text-emerald-400">
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-[10px] text-[#7d8590] group-hover:text-emerald-400">
             ⌘K
           </kbd>
         </button>
@@ -666,7 +666,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
         <button
           type="button"
           onClick={() => setAlertsModalOpen(true)}
-          className={`w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-xl border transition-all flex items-center justify-center cursor-pointer relative shrink-0 ${
+          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all flex items-center justify-center cursor-pointer relative shrink-0 ${
             unreadCount > 0
               ? 'border-purple-500/60 bg-purple-500/15 text-white shadow-sm shadow-purple-500/30'
               : 'border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#7d8590] hover:text-white'
@@ -699,11 +699,12 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
         <Button
           size="sm"
           asChild
-          className="h-7.5 px-3 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
+          className="h-7 sm:h-7.5 px-2 sm:px-3 text-[11px] sm:text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
         >
-          <Link href="/upload" className="flex items-center gap-1.5">
+          <Link href="/upload" className="flex items-center gap-1 sm:gap-1.5">
             <Plus className="w-3.5 h-3.5" />
-            <span>Upload Paper</span>
+            <span className="hidden sm:inline">Upload Paper</span>
+            <span className="sm:hidden">Upload</span>
           </Link>
         </Button>
 
@@ -713,7 +714,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
             <button
               type="button"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-1 p-0.5 pl-1 rounded-xl border border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#e6edf3] transition-all cursor-pointer"
+              className="flex items-center gap-1 p-0.5 sm:pl-1 rounded-xl border border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#e6edf3] transition-all cursor-pointer"
               title="Open User Profile & Settings"
             >
               <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold shadow-sm overflow-hidden">
@@ -724,7 +725,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                   userInitial
                 )}
               </div>
-              <ChevronDown className={`w-3 h-3 text-[#7d8590] transition-transform duration-150 ${userMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`hidden sm:block w-3 h-3 text-[#7d8590] transition-transform duration-150 ${userMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* User Dropdown Menu */}
@@ -775,7 +776,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
             </AnimatePresence>
           </div>
         ) : (
-          <Button size="sm" variant="outline" asChild className="h-7.5 px-3 text-xs font-bold border-[#30363d] shrink-0">
+          <Button size="sm" variant="outline" asChild className="h-7.5 px-2 sm:px-3 text-[11px] sm:text-xs font-bold border-[#30363d] shrink-0">
             <Link href="/login" className="flex items-center gap-1">
               <LogIn className="w-3.5 h-3.5 text-prevu-accent" />
               <span>Log In</span>
@@ -804,7 +805,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-16 left-0 right-0 p-4 bg-[#09090d]/98 backdrop-blur-2xl border-b border-prevu-surface-light shadow-2xl z-50 lg:hidden space-y-4 max-h-[85vh] overflow-y-auto"
+            className="fixed inset-x-0 top-14 p-4 bg-[#09090d]/98 backdrop-blur-2xl border-b border-prevu-surface-light shadow-2xl z-50 lg:hidden space-y-4 max-h-[calc(100vh-3.5rem)] overflow-y-auto"
           >
             {/* Mobile Study Hub */}
             <div className="space-y-1">

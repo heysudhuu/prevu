@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import { Badge } from '@/components/ui/Badge'
 import { ShieldCheck, CheckCircle, Download, Eye, FileText, ArrowUpDown } from 'lucide-react'
 import PreviewButton from '@/components/PreviewButton'
@@ -25,8 +26,86 @@ export default function ResourceTableView({
   if (!resources || resources.length === 0) return null
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 shadow-xl backdrop-blur-xl">
-      <table className="w-full text-left text-xs text-prevu-text">
+    <div className="space-y-3">
+      {/* Mobile Compact Card List (Prevents clipped columns on narrow screens) */}
+      <div className="md:hidden space-y-2.5">
+        {resources.map((resource, idx) => {
+          const isVerified = resource.users?.cu_verified
+          const isAdmin = resource.users?.role === 'admin'
+          const examName = resource.exam_types?.name || 'MST'
+          const upvotes = upvoteCounts[resource.id] || 0
+          const isBookmarked = bookmarkIds.includes(resource.id)
+          const isUpvoted = userUpvotedIds.includes(resource.id)
+
+          return (
+            <motion.div
+              key={resource.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, delay: Math.min(idx * 0.035, 0.25) }}
+              whileTap={{ scale: 0.985 }}
+              className="p-3.5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 shadow-md space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Badge variant={examName === 'MST1' ? 'mst1' : examName === 'MST2' ? 'mst2' : 'est'}>
+                    {examName}
+                  </Badge>
+                  {isAdmin && (
+                    <span className="text-purple-400 shrink-0" title="Official Prevu Paper">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] font-mono text-prevu-text-muted shrink-0">
+                  Sem {resource.subjects?.semester || '-'} • <strong className="text-prevu-accent">{resource.exam_year}</strong>
+                </span>
+              </div>
+
+              <div>
+                <Link
+                  href={`/paper/${resource.id}`}
+                  className="font-bold text-sm text-white hover:text-prevu-accent transition-colors line-clamp-2 leading-snug block"
+                >
+                  {resource.subjects?.name}
+                </Link>
+                <div className="flex items-center gap-2 mt-1 text-[11px] font-mono text-prevu-text-muted">
+                  <span>{resource.subjects?.code}</span>
+                  <span>•</span>
+                  <span className="truncate flex items-center gap-1">
+                    {isAdmin ? 'Prevu Team' : `@${resource.users?.username || 'student'}`}
+                    {isVerified && !isAdmin && <CheckCircle className="w-3 h-3 text-emerald-400 shrink-0" />}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-prevu-surface-light/60 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <ResourceUpvoteButton
+                    resourceId={resource.id}
+                    initialUpvoted={isUpvoted}
+                    initialCount={upvotes}
+                  />
+                  <BookmarkButton resourceId={resource.id} initialBookmarked={isBookmarked} />
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <PreviewButton resource={resource} />
+                  <DownloadButtonWithProgress
+                    resourceId={resource.id}
+                    fileName={resource.original_filename}
+                    size="sm"
+                    className="h-8 px-2.5 text-xs"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          )
+        })}
+      </div>
+
+      {/* Desktop Full Table */}
+      <div className="hidden md:block overflow-x-auto rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 shadow-xl backdrop-blur-xl">
+        <table className="w-full text-left text-xs text-prevu-text">
         <thead className="bg-prevu-surface-light/80 text-[11px] font-mono uppercase tracking-wider text-prevu-text-muted border-b border-prevu-surface-light">
           <tr>
             <th scope="col" className="px-4 py-3">Exam / Type</th>
@@ -138,6 +217,7 @@ export default function ResourceTableView({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }

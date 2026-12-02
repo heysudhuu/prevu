@@ -773,7 +773,7 @@ export default function CurriculumPyqSection() {
         {/* Controls Bar: Exam Type Filter & Course Search */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-2xl bg-[#161b22] border border-[#30363d] mb-6">
           <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto scrollbar-hide text-xs">
-            <span className="text-[11px] text-[#7d8590] flex items-center gap-1 mr-1">
+            <span className="text-[11px] text-[#7d8590] flex items-center gap-1 mr-1 shrink-0">
               <Filter className="w-3 h-3 text-emerald-400" /> Exam:
             </span>
             {['ALL', 'EST', 'MST-1', 'MST-2'].map(type => (
@@ -781,7 +781,7 @@ export default function CurriculumPyqSection() {
                 key={type}
                 type="button"
                 onClick={() => setExamTypeFilter(type)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${examTypeFilter === type
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${examTypeFilter === type
                     ? 'bg-[#238636] text-white font-bold'
                     : 'bg-[#0d1117] text-[#7d8590] hover:text-white border border-[#30363d]'
                   }`}

@@ -154,7 +154,7 @@ export default function RoamingRobot() {
 
   return (
     <div 
-      className="fixed bottom-20 md:bottom-6 left-0 right-0 z-40 pointer-events-none select-none overflow-hidden h-36"
+      className="hidden md:block fixed bottom-20 md:bottom-6 left-0 right-0 z-40 pointer-events-none select-none overflow-hidden h-36"
       style={{ maxWidth: '100vw' }}
     >
       {/* Horizontally Roaming Container */}

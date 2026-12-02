@@ -150,7 +150,7 @@ export default function ThemeSelectorSection() {
           
           {/* Left: Quick Palette Selector List (7 Columns) */}
           <div className="lg:col-span-7 bg-[#161b22] border border-[#30363d] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xl">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#30363d]/60 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#30363d]/60 text-xs">
               <span className="text-[#7d8590] font-semibold flex items-center gap-1.5">
                 <Sliders className="w-3.5 h-3.5 text-emerald-400" />
                 Select Engineering Profile ({filteredThemes.length} available)
@@ -221,7 +221,7 @@ export default function ThemeSelectorSection() {
               })}
             </div>
 
-            <div className="pt-3 mt-3 border-t border-[#30363d]/50 flex items-center justify-between text-[11px] text-[#7d8590]">
+            <div className="pt-3 mt-3 border-t border-[#30363d]/50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7d8590]">
               <span>Tip: Double click a palette to apply instantly</span>
               <span className="text-white font-semibold">Active: {currentTheme}</span>
             </div>
@@ -237,19 +237,19 @@ export default function ThemeSelectorSection() {
           >
             {/* Window Header */}
             <div>
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1.5">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="flex gap-1.5 shrink-0">
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
                   </div>
-                  <span className="text-[10px] text-white/70 ml-1">
+                  <span className="text-[10px] text-white/70 ml-1 truncate">
                     studio.prevu // {previewTheme.id}
                   </span>
                 </div>
                 <span 
-                  className="text-[9px] font-bold px-2 py-0.5 rounded-full border"
+                  className="text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0"
                   style={{ 
                     borderColor: previewTheme.colors.accent,
                     color: previewTheme.colors.accent,

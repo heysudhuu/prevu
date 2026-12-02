@@ -69,13 +69,13 @@ export default async function Header() {
 
       {/* 2. MASTER COMPACT HEADER */}
       <header className="border-b border-[#30363d]/70 bg-[#010409]/92 backdrop-blur-2xl sticky top-0 z-50 shadow-xl shadow-black/60">
-        <div className="container mx-auto px-3 sm:px-4 max-w-7xl 2xl:max-w-[1720px] h-14 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="container mx-auto px-2.5 sm:px-4 max-w-7xl 2xl:max-w-[1720px] h-14 flex items-center justify-between gap-1.5 sm:gap-4">
           
           {/* Brand Logo & Compact Semester Compound: [prevu / Sem 1 ▾] */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
             <Link 
               href="/" 
-              className="group font-mono text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2 hover:text-emerald-400 transition-colors shrink-0"
+              className="group font-mono text-base sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5 sm:gap-2 hover:text-emerald-400 transition-colors shrink-0"
               title="Prevu Academic Repository"
             >
               <div className="w-7 h-7 rounded-lg bg-[#238636] flex items-center justify-center text-white shadow-md shadow-[#238636]/40 group-hover:scale-105 transition-transform shrink-0">
@@ -84,7 +84,7 @@ export default async function Header() {
               <span className="font-extrabold tracking-tight">prevu</span>
             </Link>
 
-            <span className="text-[#30363d] font-mono text-xs select-none">/</span>
+            <span className="hidden sm:inline text-[#30363d] font-mono text-xs select-none">/</span>
 
             {/* Compact Semester Selector: Sem 1, Sem 2... */}
             <SemesterSwitcherPill compact />

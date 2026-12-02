@@ -15,7 +15,7 @@ export default async function Home() {
   const homepageData = await getHomepageData()
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#010409] text-[#e6edf3]">
+    <div className="min-h-screen flex flex-col bg-[#010409] text-[#e6edf3] overflow-x-clip">
       <Header />
       
       {/* 1. Master Hero, Connected Git Spine, Live Real Stream & Real Metrics */}

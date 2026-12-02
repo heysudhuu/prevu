@@ -92,7 +92,7 @@ export default async function KarmaAchieversSection() {
               <div className="absolute top-0 right-0 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
               
               <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <span className="px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-widest bg-gradient-to-r from-amber-400 to-yellow-500 text-black shadow-lg shadow-amber-500/30 flex items-center gap-1">
                     <span>👑</span>
                     <span>#1 Campus Leader</span>
@@ -163,41 +163,43 @@ export default async function KarmaAchieversSection() {
                 return (
                   <div
                     key={user.id}
-                    className="p-4 sm:p-5 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 shadow-md hover:shadow-xl transition-all flex items-center justify-between gap-4 group"
+                    className="p-3.5 sm:p-5 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 shadow-md hover:shadow-xl transition-all flex items-center justify-between gap-2.5 sm:gap-4 group overflow-hidden"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="flex items-center justify-center w-8 text-center font-mono font-bold text-sm text-prevu-text-muted group-hover:text-white">
+                    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+                      <div className="flex items-center justify-center w-6 sm:w-8 text-center font-mono font-bold text-xs sm:text-sm text-prevu-text-muted group-hover:text-white shrink-0">
                         #{rankNumber}
                       </div>
 
-                      <CollaboratorAvatar 
-                        name={user.name}
-                        karma={user.karma}
-                        rank={rankNumber}
-                        isVerified={user.cu_verified}
-                        size={46}
-                      />
+                      <div className="shrink-0">
+                        <CollaboratorAvatar 
+                          name={user.name}
+                          karma={user.karma}
+                          rank={rankNumber}
+                          isVerified={user.cu_verified}
+                          size={44}
+                        />
+                      </div>
 
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-sm text-white group-hover:text-prevu-accent transition-colors">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="font-bold text-xs sm:text-sm text-white group-hover:text-prevu-accent transition-colors truncate">
                             @{user.username}
                           </span>
                           {user.cu_verified && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           )}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-prevu-text-muted">{user.name}</span>
-                          <span className="text-prevu-surface-light">•</span>
-                          <span className="text-[11px] font-mono text-purple-300">
-                            {user.approvedUploads} papers shared
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                          <span className="text-[11px] sm:text-xs text-prevu-text-muted truncate max-w-[120px] sm:max-w-none">{user.name}</span>
+                          <span className="hidden sm:inline text-prevu-surface-light">•</span>
+                          <span className="text-[10px] sm:text-[11px] font-mono text-purple-300 whitespace-nowrap">
+                            {user.approvedUploads} papers
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0">
+                    <div className="text-right shrink-0 max-w-[130px] sm:max-w-none">
                       <CollaboratorBadge karma={user.karma} rank={rankNumber} size="sm" />
                       <div className="text-xs font-mono font-bold text-white mt-1">
                         {user.karma} pts

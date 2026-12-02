@@ -94,7 +94,7 @@ export default async function StudentDashboardPage({
     .limit(12)
 
   return (
-    <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col pb-28">
+    <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col pb-28 overflow-x-clip">
       <ScrollProgressBar />
       <Header />
 

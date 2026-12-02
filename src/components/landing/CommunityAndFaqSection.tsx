@@ -167,10 +167,10 @@ export default function CommunityAndFaqSection() {
                   href="https://www.instagram.com/cu.exclusive?igsi=ZDNlZDc0MzIxNw==" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-pink-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between group"
+                  className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-pink-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between gap-1.5 group min-w-0"
                 >
-                  <span className="font-semibold text-[11px]">📸 @cu.exclusive</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:text-pink-400" />
+                  <span className="font-semibold text-[11px] truncate">📸 @cu.exclusive</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 group-hover:text-pink-400" />
                 </a>
               </div>
             </div>

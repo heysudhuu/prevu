@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
+import { motion } from 'framer-motion'
 
 function emptySubscribe() {
   return () => {}
@@ -310,78 +311,99 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
     normalizedType.includes('material') ? 'study-material' : 'stamp'
 
   return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 animate-fade-in"
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
       onClick={onClose}
     >
-      <div 
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.96, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 340, damping: 28 }}
         onClick={e => e.stopPropagation()}
-        className={`bg-prevu-surface border border-prevu-surface-light rounded-3xl flex flex-col shadow-2xl overflow-hidden transition-all duration-300 ${
+        className={`bg-prevu-surface border-0 sm:border border-prevu-surface-light flex flex-col shadow-2xl overflow-hidden transition-all duration-300 ${
           isFullscreen 
             ? 'w-full h-full rounded-none' 
-            : 'w-full max-w-6xl 2xl:max-w-[1720px] h-[92vh]'
+            : 'w-full max-w-6xl 2xl:max-w-[1720px] h-[100dvh] sm:h-[92vh] rounded-none sm:rounded-3xl'
         }`}
       >
         {/* Top Header Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-5 py-3.5 border-b border-prevu-surface-light bg-prevu-bg/90 gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 truncate">
-            <Badge variant={badgeVariant}>
-              {examName}
-            </Badge>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-3 py-2.5 sm:px-5 sm:py-3.5 border-b border-prevu-surface-light bg-prevu-bg/90 gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <Badge variant={badgeVariant} className="shrink-0">
+                {examName}
+              </Badge>
 
-            <div className="truncate">
-              <h2 className="text-sm sm:text-base font-bold text-white truncate flex items-center gap-2">
-                <span>{resource.subjects?.name || 'Question Paper'}</span>
-                <span className="text-xs font-mono font-normal text-prevu-accent bg-prevu-accent/10 px-2 py-0.5 rounded border border-prevu-accent/20">
-                  {resource.subjects?.code}
-                </span>
-              </h2>
-              <p className="text-[11px] text-prevu-text-muted">
-                Year {resource.exam_year} • Sem {resource.subjects?.semester || 1}
-              </p>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xs sm:text-base font-bold text-white flex items-center gap-1.5 min-w-0">
+                  <span className="truncate">{resource.subjects?.name || 'Question Paper'}</span>
+                  {resource.subjects?.code && (
+                    <span className="hidden sm:inline-block text-xs font-mono font-normal text-prevu-accent bg-prevu-accent/10 px-2 py-0.5 rounded border border-prevu-accent/20 shrink-0">
+                      {resource.subjects?.code}
+                    </span>
+                  )}
+                </h2>
+                <p className="text-[10px] sm:text-[11px] text-prevu-text-muted truncate">
+                  Year {resource.exam_year} • Sem {resource.subjects?.semester || 1}
+                </p>
+              </div>
             </div>
+
+            <button
+              onClick={onClose}
+              className="sm:hidden p-1.5 text-prevu-text-muted hover:text-white hover:bg-prevu-surface-light rounded-xl transition-colors shrink-0 cursor-pointer"
+              title="Close (Esc)"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Tab Selection Navigation (Hidden in Focus Mode) */}
           {!focusMode && (
-            <div className="flex items-center bg-prevu-surface border border-prevu-surface-light rounded-xl p-0.5 shrink-0 self-stretch sm:self-auto justify-between">
+            <div className="grid grid-cols-3 sm:flex items-center bg-prevu-surface border border-prevu-surface-light rounded-xl p-0.5 shrink-0">
               <button
                 onClick={() => handleSelectTab('viewer')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === 'viewer'
                     ? 'bg-prevu-accent text-white shadow-sm'
                     : 'text-prevu-text-muted hover:text-white'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5" /> Paper View
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span>Paper</span>
               </button>
 
               <button
                 onClick={() => handleSelectTab('ai')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === 'ai'
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
                     : 'text-prevu-text-muted hover:text-white'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300" /> AI Blueprint
+                <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
+                <span>AI Guide</span>
               </button>
 
               <button
                 onClick={() => handleSelectTab('discussion')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === 'discussion'
                     ? 'bg-prevu-accent text-white shadow-sm'
                     : 'text-prevu-text-muted hover:text-white'
                 }`}
               >
-                <MessageSquare className="w-3.5 h-3.5" /> Doubts ({comments.length})
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                <span>Doubts ({comments.length})</span>
               </button>
             </div>
           )}
 
           {/* Action Toolbar */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto sm:overflow-visible scrollbar-hide pb-0.5 sm:pb-0">
             {/* Focus / Night Before Exam Mode Button */}
             <Button
               variant="outline"
@@ -472,19 +494,21 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
                   </button>
                 </div>
 
-                {/* Zoom Controls */}
-                <div className="hidden lg:flex items-center bg-prevu-surface border border-prevu-surface-light rounded-xl px-1 py-0.5 text-xs mr-1">
+                {/* Zoom Controls (Visible on Mobile & Desktop for Fit-Width control) */}
+                <div className="flex items-center bg-prevu-surface border border-prevu-surface-light rounded-xl px-1 py-0.5 text-xs mr-0.5 shrink-0">
                   <button 
-                    onClick={() => setZoom(prev => Math.max(75, prev - 15))}
-                    className="px-2 py-1 text-prevu-text-muted hover:text-white font-mono"
+                    onClick={() => setZoom(prev => Math.max(60, prev - 10))}
+                    className="px-2 py-1 text-prevu-text-muted hover:text-white font-mono cursor-pointer"
                     title="Zoom Out"
                   >
-                    -
+                    −
                   </button>
-                  <span className="px-1 text-[11px] font-mono text-prevu-text-muted">{zoom}%</span>
+                  <span className="px-1 text-[10px] sm:text-[11px] font-mono text-prevu-text-muted whitespace-nowrap">
+                    {zoom === 100 ? 'Fit (100%)' : `${zoom}%`}
+                  </span>
                   <button 
-                    onClick={() => setZoom(prev => Math.min(150, prev + 15))}
-                    className="px-2 py-1 text-prevu-text-muted hover:text-white font-mono"
+                    onClick={() => setZoom(prev => Math.min(150, prev + 10))}
+                    className="px-2 py-1 text-prevu-text-muted hover:text-white font-mono cursor-pointer"
                     title="Zoom In"
                   >
                     +
@@ -566,7 +590,7 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
 
             <button
               onClick={onClose}
-              className="p-1.5 text-prevu-text-muted hover:text-white hover:bg-prevu-surface-light rounded-xl transition-colors ml-1 cursor-pointer"
+              className="hidden sm:inline-flex p-1.5 text-prevu-text-muted hover:text-white hover:bg-prevu-surface-light rounded-xl transition-colors ml-1 cursor-pointer"
               title="Close (Esc)"
             >
               <X className="w-5 h-5" />
@@ -577,10 +601,10 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
         {/* Modal Main Body */}
         <div className="flex-1 overflow-hidden relative bg-prevu-bg flex flex-col">
           
-          {/* TAB 1: EMBEDDED IN-APP VIEWER */}
+          {/* TAB 1: EMBEDDED IN-APP VIEWER (Matched to Figma 1:149 Fit-Width Canvas) */}
           {activeTab === 'viewer' && (
-            <div className={`w-full h-full flex flex-col items-center justify-center overflow-hidden p-2 transition-colors relative ${
-              pdfTheme === 'amoled' ? 'bg-black' : pdfTheme === 'dark' ? 'bg-[#0f0f15]' : 'bg-[#0d0d12]'
+            <div className={`w-full h-full flex flex-col items-center justify-center overflow-auto p-2.5 sm:p-3 transition-colors relative ${
+              pdfTheme === 'amoled' ? 'bg-black' : pdfTheme === 'dark' ? 'bg-[#0f0f15]' : 'bg-[#0d1117]'
             }`}>
               {/* Loading Skeleton / Spinner Overlay */}
               {isIframeLoading && (
@@ -629,9 +653,9 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
                   src={
                     viewerMode === 'cloud' || isOfficeDoc
                       ? `/api/preview/${resource.id}?viewer=cloud`
-                      : `/api/preview/${resource.id}#toolbar=0`
+                      : `/api/preview/${resource.id}#toolbar=0&view=FitH`
                   }
-                  className="w-full h-full rounded-2xl border border-prevu-surface-light shadow-2xl transition-all duration-300 bg-white"
+                  className="w-full h-full rounded-xl border border-prevu-surface-light shadow-2xl transition-all duration-300 bg-white"
                   style={{
                     transform: zoom !== 100 ? `scale(${zoom / 100})` : undefined,
                     transformOrigin: 'top center',
@@ -654,9 +678,9 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
                 onClose={() => setIsAnnotating(false)}
               />
 
-              {/* Floating Quick Action Bar (Preview First, Download Option Inside) */}
-              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-2 rounded-2xl bg-prevu-surface/95 border border-prevu-surface-light shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="flex items-center gap-2 pr-3 border-r border-prevu-surface-light hidden sm:flex text-xs">
+              {/* Desktop Floating Quick Action Bar */}
+              <div className="hidden sm:flex absolute bottom-5 left-1/2 -translate-x-1/2 z-20 items-center gap-3 px-4 py-2 rounded-2xl bg-prevu-surface/95 border border-prevu-surface-light shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="flex items-center gap-2 pr-3 border-r border-prevu-surface-light text-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="font-semibold text-white truncate max-w-[200px]">
                     {resource.subjects?.name || 'Document Preview'}
@@ -673,6 +697,23 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
                   <Download className="w-3.5 h-3.5 mr-1.5" /> Download Verified PDF
                 </DownloadButtonWithProgress>
               </div>
+            </div>
+          )}
+
+          {/* Mobile Docked Bottom Bar (Prevents floating pill from covering PDF text) */}
+          {activeTab === 'viewer' && (
+            <div className="sm:hidden shrink-0 px-3 py-2.5 border-t border-prevu-surface-light bg-prevu-bg/95 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <SaveOfflineButton paper={resource} variant="icon" />
+                <SharePaperButton resource={resource} />
+              </div>
+              <DownloadButtonWithProgress
+                resourceId={resource.id}
+                size="sm"
+                className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md h-9 px-3 text-xs justify-center"
+              >
+                <Download className="w-3.5 h-3.5 mr-1.5" /> Download Verified PDF
+              </DownloadButtonWithProgress>
             </div>
           )}
 
@@ -965,7 +1006,7 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
           )}
 
         </div>
-      </div>
+      </motion.div>
 
       {/* Mock Exam Simulation Modal */}
       {isMockExamOpen && (
@@ -975,7 +1016,7 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
           resource={resource as any}
         />
       )}
-    </div>,
+    </motion.div>,
     document.body
   )
 }

@@ -374,9 +374,10 @@ export default function DashboardHero({ userProfile, isAdmin, stats }: Dashboard
         initial="hidden"
         animate="show"
       >
-        {statCards.map((stat) => {
+        {statCards.map((stat, idx) => {
           const StatIcon = stat.icon
           const fillPct = stat.value > 0 ? Math.min(100, Math.max(12, Math.round((stat.value / maxBarRef) * 100))) : 0
+          const isLastOdd = idx === statCards.length - 1 && statCards.length % 2 === 1
 
           return (
             <motion.button
@@ -386,7 +387,7 @@ export default function DashboardHero({ userProfile, isAdmin, stats }: Dashboard
               variants={fadeUpItem}
               whileHover={{ y: -3, transition: { type: 'spring', stiffness: 420, damping: 22 } }}
               whileTap={{ scale: 0.98 }}
-              className={`group/stat text-left p-4 rounded-2xl border border-prevu-surface-light/80 bg-prevu-bg/55 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${stat.glowBorder} hover:bg-prevu-surface/80 transition-all cursor-pointer shadow-md hover:shadow-xl`}
+              className={`group/stat text-left p-4 rounded-2xl border border-prevu-surface-light/80 bg-prevu-bg/55 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${stat.glowBorder} hover:bg-prevu-surface/80 transition-all cursor-pointer shadow-md hover:shadow-xl ${isLastOdd ? 'col-span-2 sm:col-span-1' : ''}`}
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-medium text-prevu-text-muted group-hover/stat:text-prevu-text transition-colors">

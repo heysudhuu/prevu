@@ -202,7 +202,7 @@ export default async function BrowsePage({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-prevu-bg">
+    <div className="min-h-screen flex flex-col bg-prevu-bg overflow-x-clip">
       <Header />
       
       <main className="flex-1">

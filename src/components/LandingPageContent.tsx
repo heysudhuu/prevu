@@ -36,6 +36,7 @@ import InteractiveTerminalConsole from '@/components/terminal/InteractiveTermina
 import AcademicCommitSnake from '@/components/landing/AcademicCommitSnake'
 import { RealLiveLog, RealPlatformStats, RealPeerReview } from '@/app/actions/homepage'
 import { LeaderboardUser } from '@/app/leaderboard/actions'
+import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
 
 const PDFViewerModal = dynamic(() => import('@/components/preview/PDFViewerModal'), {
   ssr: false
@@ -255,6 +256,7 @@ export default function LandingPageContent({
   // Interactive Terminal State
   const [activeTab, setActiveTab] = useState(0)
   const [terminalRunning, setTerminalRunning] = useState(false)
+  const [mobileTerminalOpen, setMobileTerminalOpen] = useState(false)
 
   // Trigger command directly in terminal
   const triggerTerminalCmd = (cmd: string) => {
@@ -262,6 +264,14 @@ export default function LandingPageContent({
       window.dispatchEvent(new CustomEvent('terminal-run-cmd', { detail: cmd }))
     }
   }
+
+  const readyCbtSubjects = useMemo(() => CBT_SUBJECTS.filter((s) => s.isReady !== false), [])
+  const cbtSubjectCount = readyCbtSubjects.length
+  const cbtQuestionCount = useMemo(
+    () => readyCbtSubjects.reduce((sum, s) => sum + (s.totalQuestions || 0), 0),
+    [readyCbtSubjects]
+  )
+  const latestLiveLog = recentLogs?.[0]
 
   // Interactive Mascot Eye Tracking
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
@@ -334,7 +344,7 @@ export default function LandingPageContent({
       '$ git commit -m "Academic Ace! 🚀"',
       'origin/main is 100% in sync! ⚡',
       'Vee recommends: Practice CBT tests early! 🎯',
-      '107 papers ready in offline vault! 📦'
+      `${stats?.totalPapers ?? 0} papers ready in offline vault! 📦`
     ]
     const chosen = bubbles[Math.floor(Math.random() * bubbles.length)]
     setMascotBubble(chosen)
@@ -364,14 +374,25 @@ export default function LandingPageContent({
         {/* Ambient Emerald Terminal Ambient Glow */}
         <div className="absolute left-1/2 -top-20 -translate-x-1/2 w-[750px] h-[380px] bg-emerald-500/10 blur-[140px] pointer-events-none" />
 
-        <div className="container mx-auto px-4 relative z-10 max-w-7xl 2xl:max-w-[1720px] flex flex-col items-center text-center">
+        <div className="container mx-auto px-4 relative z-10 max-w-7xl 2xl:max-w-[1720px] flex flex-col items-start text-left md:items-center md:text-center">
           
-          {/* Eyebrow Badge Pill */}
+          {/* Mobile Compact Status Pill (Bento Command Center) */}
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="inline-flex md:hidden items-center gap-2 px-3 py-1 rounded-full border border-[#30363d] bg-[#161b22]/90 text-[11px] font-mono text-emerald-400 mb-3"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="truncate">cu-portal v2.6 • {(stats?.totalPapers ?? 0).toLocaleString()} Verified Papers</span>
+          </motion.div>
+
+          {/* Desktop Eyebrow Badge Pill */}
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#30363d] bg-[#161b22]/90 text-xs text-[#7d8590] mb-4 sm:mb-5 hover:border-[#3fb950]/50 transition-colors cursor-pointer group"
+            className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#30363d] bg-[#161b22]/90 text-xs text-[#7d8590] mb-5 hover:border-[#3fb950]/50 transition-colors cursor-pointer group"
           >
             <span className="w-2 h-2 rounded-full bg-[#238636] animate-pulse" />
             <span className="text-white font-semibold flex items-center gap-1.5">
@@ -382,37 +403,51 @@ export default function LandingPageContent({
             <span className="text-emerald-400">git::branch(main) // cu-portal v2.6.0</span>
           </motion.div>
 
-          {/* Terminal Command Line Header */}
+          {/* Desktop Terminal Command Line Header */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-xs sm:text-sm text-[#7d8590] mb-2 sm:mb-3 flex items-center gap-2"
+            className="hidden md:flex text-sm text-[#7d8590] mb-3 items-center gap-2"
           >
             <span className="text-emerald-400 font-bold">student@prevu-terminal:~$</span>
             <span className="text-white">git checkout -b academic-ace</span>
           </motion.div>
 
-          {/* Master Headline with Blinking Cursor */}
+          {/* Mobile Punchy Headline (Bento Command Center) */}
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.08 }}
+            className="md:hidden text-[28px] font-extrabold tracking-tight text-white mb-4 leading-[1.15] font-sans"
+          >
+            Ace your CU exams,
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+              zero guesswork.
+            </span>
+          </motion.h1>
+
+          {/* Desktop Master Headline with Blinking Cursor */}
           <motion.h1 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="text-3xl sm:text-5xl lg:text-6xl 2xl:text-[68px] font-extrabold tracking-tight text-white mb-4 sm:mb-5 leading-[1.1] max-w-5xl"
+            className="hidden md:block text-5xl lg:text-6xl 2xl:text-[68px] font-extrabold tracking-tight text-white mb-5 leading-[1.1] max-w-5xl"
           >
-            Academic excellence <br className="hidden sm:block" />
+            Academic excellence <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
               still starts with you.
             </span>
-            <span className="inline-block w-2.5 sm:w-3.5 h-7 sm:h-12 bg-emerald-400 ml-2 animate-pulse align-middle" />
+            <span className="inline-block w-3.5 h-12 bg-emerald-400 ml-2 animate-pulse align-middle" />
           </motion.h1>
 
-          {/* Terminal Words Subtitle */}
+          {/* Desktop Terminal Words Subtitle */}
           <motion.p 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-xs sm:text-sm text-[#7d8590] max-w-2xl mb-5 sm:mb-6 leading-relaxed font-mono"
+            className="hidden md:block text-sm text-[#7d8590] max-w-2xl mb-6 leading-relaxed font-mono"
           >
             Open-source university repository for Chandigarh University engineering scholars. Verified question papers, zero-leakage CBT simulators, and collaborative peer git bounties.
           </motion.p>
@@ -424,9 +459,9 @@ export default function LandingPageContent({
             transition={{ duration: 0.5, delay: 0.25 }}
             className="w-full max-w-2xl 2xl:max-w-3xl relative mb-3 sm:mb-4"
           >
-            <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row items-center gap-2 p-1.5 rounded-2xl bg-[#161b22] border border-[#30363d] focus-within:border-[#3fb950] focus-within:ring-2 focus-within:ring-[#3fb950]/20 shadow-2xl transition-all">
-              <div className="flex items-center gap-3 px-3.5 py-2 w-full">
-                <span className="text-emerald-400 font-bold">$</span>
+            <form onSubmit={handleHeroSearch} className="flex flex-row items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#161b22] border border-[#30363d] focus-within:border-[#3fb950] focus-within:ring-2 focus-within:ring-[#3fb950]/20 shadow-2xl transition-all">
+              <div className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex-1 min-w-0">
+                <span className="text-emerald-400 font-bold shrink-0">$</span>
                 <input 
                   type="text"
                   value={heroSearch}
@@ -435,14 +470,14 @@ export default function LandingPageContent({
                     setIsSearchFocused(true)
                   }}
                   onFocus={() => setIsSearchFocused(true)}
-                  placeholder="prevu search course-code (e.g. 23CSH-242, OS, DAA)..."
-                  className="w-full bg-transparent text-xs sm:text-sm text-white placeholder:text-[#7d8590] focus:outline-none font-mono"
+                  placeholder="23CSH-242, OS, DBMS..."
+                  className="w-full min-w-0 bg-transparent text-xs sm:text-sm text-white placeholder:text-[#7d8590] focus:outline-none font-mono"
                 />
                 {heroSearch && (
                   <button
                     type="button"
                     onClick={() => { setHeroSearch(''); setIsSearchFocused(false) }}
-                    className="text-[#7d8590] hover:text-white p-1"
+                    className="text-[#7d8590] hover:text-white p-1 shrink-0"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -459,12 +494,13 @@ export default function LandingPageContent({
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 p-1 sm:p-0">
+              <div className="flex items-center shrink-0">
                 <Button 
                   type="submit" 
-                  className="w-full sm:w-auto px-6 h-10 text-xs font-bold rounded-xl bg-[#238636] hover:bg-[#2ea44f] text-white border border-[#2ea44f]/40 shadow-lg shadow-[#238636]/30 transition-all flex items-center justify-center gap-2 cursor-pointer font-mono"
+                  className="px-3.5 sm:px-6 h-9 sm:h-10 text-xs font-bold rounded-xl bg-[#238636] hover:bg-[#2ea44f] text-white border border-[#2ea44f]/40 shadow-lg shadow-[#238636]/30 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer font-mono"
                 >
-                  <span>Explore Vault</span>
+                  <span className="sm:hidden">Go</span>
+                  <span className="hidden sm:inline">Explore Vault</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </div>
@@ -504,8 +540,8 @@ export default function LandingPageContent({
             )}
           </motion.div>
 
-          {/* Quick Trending Tags */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs mb-5">
+          {/* Desktop Quick Trending Tags */}
+          <div className="hidden md:flex flex-wrap items-center justify-center gap-2 text-xs mb-5">
             <span className="font-mono text-[11px] text-[#7d8590] uppercase font-semibold mr-1 flex items-center gap-1">
               <TrendingUp className="w-3 h-3 text-emerald-400" /> Hot:
             </span>
@@ -521,20 +557,101 @@ export default function LandingPageContent({
             ))}
           </div>
 
-          {/* Mobile/Tablet Live Vault Activity Strip */}
-          <div className="xl:hidden w-full max-w-2xl px-3 py-1.5 rounded-xl bg-[#161b22] border border-[#30363d] text-[11px] font-mono text-[#7d8590] flex items-center justify-between gap-2 mb-6 overflow-hidden">
+          {/* Mobile 2x2 Bento Quick-Launch Grid */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.14 }}
+            className="md:hidden w-full space-y-2.5 mb-4 mt-1"
+          >
+            <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#8b949e]">
+              Quick Launch
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <motion.div whileTap={{ scale: 0.97 }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }}>
+                <Link
+                  href="/browse"
+                  className="p-3 rounded-2xl bg-[#161b22] border border-emerald-500/35 hover:border-emerald-400/60 transition-all flex flex-col gap-1.5 text-left h-full"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[9px] font-mono font-bold">
+                      {(stats?.totalPapers ?? 0).toLocaleString()} PDFs
+                    </span>
+                    <span className="text-emerald-400 text-xs font-bold">↗</span>
+                  </div>
+                  <span className="text-[13px] font-bold text-white font-sans">PYQ Vault</span>
+                  <span className="text-[10px] text-[#8b949e] font-mono">Sem 1–8 Solved</span>
+                </Link>
+              </motion.div>
+
+              <motion.div whileTap={{ scale: 0.97 }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.21 }}>
+                <Link
+                  href="/cbt"
+                  className="p-3 rounded-2xl bg-[#161b22] border border-cyan-500/35 hover:border-cyan-400/60 transition-all flex flex-col gap-1.5 text-left h-full"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 text-[9px] font-mono font-bold">
+                      {cbtSubjectCount} Subjects
+                    </span>
+                    <span className="text-cyan-400 text-xs font-bold">↗</span>
+                  </div>
+                  <span className="text-[13px] font-bold text-white font-sans">CBT Arena</span>
+                  <span className="text-[10px] text-[#8b949e] font-mono">{cbtQuestionCount.toLocaleString()} MCQs</span>
+                </Link>
+              </motion.div>
+
+              <motion.div whileTap={{ scale: 0.97 }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26 }}>
+                <Link
+                  href="/reappear"
+                  className="p-3 rounded-2xl bg-[#161b22] border border-amber-500/35 hover:border-amber-400/60 transition-all flex flex-col gap-1.5 text-left h-full"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[9px] font-mono font-bold">
+                      {stats?.totalReappearPapers ? `${stats.totalReappearPapers} Guides` : '80/20 Guide'}
+                    </span>
+                    <span className="text-amber-400 text-xs font-bold">↗</span>
+                  </div>
+                  <span className="text-[13px] font-bold text-white font-sans">80/20 Rescue</span>
+                  <span className="text-[10px] text-[#8b949e] font-mono">Reappear Crash</span>
+                </Link>
+              </motion.div>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.31 }}
+                onClick={() => setMobileTerminalOpen((prev) => !prev)}
+                className={`p-3 rounded-2xl bg-[#161b22] border transition-all flex flex-col gap-1.5 text-left cursor-pointer h-full ${
+                  mobileTerminalOpen ? 'border-purple-400 ring-1 ring-purple-400/30' : 'border-purple-500/35 hover:border-purple-400/60'
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400 text-[9px] font-mono font-bold">
+                    &gt;_ bash
+                  </span>
+                  <span className="text-purple-400 text-xs font-bold">{mobileTerminalOpen ? '▾' : '↗'}</span>
+                </div>
+                <span className="text-[13px] font-bold text-white font-sans">cu-terminal</span>
+                <span className="text-[10px] text-[#8b949e] font-mono">
+                  {mobileTerminalOpen ? 'Tap to hide CLI' : 'Interactive CLI'}
+                </span>
+              </motion.button>
+            </div>
+          </motion.div>
+
+          {/* Mobile Live Vault Activity Strip */}
+          <div className="xl:hidden w-full max-w-2xl px-3 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-[11px] font-mono text-[#7d8590] flex items-center justify-between gap-2 mb-4 overflow-hidden">
             <div className="flex items-center gap-2 truncate">
               <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
-              <span className="text-white font-bold shrink-0">Live:</span>
-              <span className="truncate text-emerald-400">CSE Sem 4 fetched 23CSH-242 OS Solved EST (2m ago)</span>
+              <span className="truncate text-emerald-400">
+                {latestLiveLog ? `${latestLiveLog.sem}: ${latestLiveLog.title}` : 'Vault Operational'}
+              </span>
             </div>
-            <button 
-              type="button" 
-              onClick={() => triggerTerminalCmd('neofetch')}
-              className="text-[10px] text-cyan-400 hover:underline shrink-0 font-bold"
-            >
-              $ neofetch &rarr;
-            </button>
+            <span className="text-[10px] text-[#7d8590] shrink-0">
+              {latestLiveLog?.time || 'Live'}
+            </span>
           </div>
 
           {/* ============================================================ */}
@@ -544,7 +661,7 @@ export default function LandingPageContent({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.35 }}
-            className="w-full max-w-6xl 2xl:max-w-[1720px] grid grid-cols-1 xl:grid-cols-12 gap-5 items-start mb-6"
+            className={`w-full max-w-6xl 2xl:max-w-[1720px] ${mobileTerminalOpen ? 'grid' : 'hidden md:grid'} grid-cols-1 xl:grid-cols-12 gap-5 items-start mb-6`}
           >
             {/* Left Flank: Live Vault Activity Stream (Fills the Left Red-Mark Void) */}
             <div className="hidden xl:flex xl:col-span-3 flex-col rounded-2xl bg-[#0d1117] border border-[#30363d] p-3.5 shadow-2xl text-left font-mono">
@@ -611,21 +728,21 @@ export default function LandingPageContent({
                 {[
                   {
                     label: 'Vault Papers',
-                    val: `${stats?.totalPapers || 107}+`,
+                    val: `${(stats?.totalPapers ?? 0).toLocaleString()}`,
                     desc: 'Verified past year exam papers',
                     icon: FileText,
                     color: 'text-emerald-400'
                   },
                   {
                     label: 'Campus Scholars',
-                    val: `${stats?.totalContributors || 28}+`,
+                    val: `${(stats?.totalContributors ?? 0).toLocaleString()}`,
                     desc: 'Active student contributors',
                     icon: Check,
                     color: 'text-cyan-400'
                   },
                   {
                     label: 'Vault Downloads',
-                    val: `${(stats?.totalDownloads || 1450).toLocaleString()}+`,
+                    val: `${(stats?.totalDownloads ?? 0).toLocaleString()}`,
                     desc: 'Local IndexedDB offline PWA vault',
                     icon: Zap,
                     color: 'text-amber-400'
@@ -774,19 +891,19 @@ export default function LandingPageContent({
             <div className="p-6 sm:p-8 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(35,134,54,0.15)] transition-all flex flex-col justify-between group">
               <div>
                 {/* Code Window Header */}
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#30363d]">
-                  <div className="flex items-center gap-2">
-                    <div className="flex gap-1.5">
+                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#30363d]">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="flex gap-1.5 shrink-0">
                       <div className="w-3 h-3 rounded-full bg-rose-500/80" />
                       <div className="w-3 h-3 rounded-full bg-amber-500/80" />
                       <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
                     </div>
-                    <span className="font-mono text-xs text-[#7d8590] ml-2 flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-emerald-400" />
-                      23CST-204 // Operating_Systems_EST_2024.pdf
+                    <span className="font-mono text-xs text-[#7d8590] ml-1 flex items-center gap-1.5 min-w-0 truncate">
+                      <FileText className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span className="truncate">23CST-204 // Operating_Systems_EST_2024.pdf</span>
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#238636]/20 text-emerald-300 border border-[#238636]/40">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#238636]/20 text-emerald-300 border border-[#238636]/40 shrink-0">
                     verified_key
                   </span>
                 </div>
@@ -795,9 +912,9 @@ export default function LandingPageContent({
                   <div className="p-3.5 rounded-xl bg-[#0d1117] border border-[#30363d] text-[#e6edf3] leading-relaxed">
                     <span className="text-emerald-400 font-bold">[MST-1 &bull; Q2.b]</span> Calculate turnaround time for SJF non-preemptive with processes P1(6), P2(8), P3(7), P4(3).
                   </div>
-                  <div className="p-3 rounded-xl bg-[#0d1117] border border-[#30363d] text-[#7d8590] flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-[#0d1117] border border-[#30363d] text-[#7d8590] flex flex-wrap items-center justify-between gap-2">
                     <span className="text-emerald-400 flex items-center gap-1.5 font-bold">
-                      <Check className="w-3.5 h-3.5" /> Full handwritten working included
+                      <Check className="w-3.5 h-3.5 shrink-0" /> Full handwritten working included
                     </span>
                     <span className="text-[11px] text-[#7d8590]">42 Upvotes</span>
                   </div>
@@ -807,11 +924,11 @@ export default function LandingPageContent({
                   Academic Paper Vault
                 </h3>
                 <p className="text-xs sm:text-sm text-[#7d8590] leading-relaxed mb-6 font-mono">
-                  Browse over 107+ approved question papers with solved theory solutions, numerical derivations, and senior advice.
+                  Browse {(stats?.totalPapers ?? 0).toLocaleString()} approved question papers with solved theory solutions, numerical derivations, and senior advice.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#30363d] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#30363d] flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setPreviewModalOpen(true)}
@@ -830,14 +947,14 @@ export default function LandingPageContent({
             <div className="p-6 sm:p-8 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all flex flex-col justify-between group">
               <div>
                 {/* Window Header */}
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#30363d]">
-                  <div className="flex items-center gap-2">
-                    <Cpu className="w-4 h-4 text-cyan-400" />
-                    <span className="font-mono text-xs text-[#7d8590]">
+                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#30363d]">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <span className="font-mono text-xs text-[#7d8590] truncate">
                       cbt.simulator // APT 301 Speed Math
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1 shrink-0">
                     <Clock className="w-3 h-3 text-cyan-400" /> 13:13 Left
                   </span>
                 </div>
@@ -882,7 +999,7 @@ export default function LandingPageContent({
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#30363d] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#30363d] flex flex-wrap items-center justify-between gap-3">
                 <Button
                   onClick={handleSimulateCbt}
                   size="sm"
@@ -916,7 +1033,7 @@ export default function LandingPageContent({
             <div className="p-6 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/40 transition-all flex flex-col justify-between text-left">
               <div>
                 <span className="text-xs font-mono uppercase text-emerald-400 font-bold">Verified Past Papers</span>
-                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{stats?.totalPapers || 107}+ Papers</div>
+                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{(stats?.totalPapers ?? 0).toLocaleString()} Papers</div>
                 <p className="text-xs text-[#7d8590] leading-relaxed">
                   Authentic semester end-term (EST) and mid-term (MST-1 &amp; 2) papers with step-by-step solved student keys.
                 </p>
@@ -937,7 +1054,7 @@ export default function LandingPageContent({
             <div className="p-6 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-cyan-500/40 transition-all flex flex-col justify-between text-left">
               <div>
                 <span className="text-xs font-mono uppercase text-cyan-400 font-bold">Campus Contributors</span>
-                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{stats?.totalContributors || 28}+ Scholars</div>
+                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{(stats?.totalContributors ?? 0).toLocaleString()} Scholars</div>
                 <p className="text-xs text-[#7d8590] leading-relaxed">
                   Active BE-CSE students and department toppers uploading papers and earning community karma.
                 </p>
@@ -958,7 +1075,7 @@ export default function LandingPageContent({
             <div className="p-6 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-purple-500/40 transition-all flex flex-col justify-between text-left">
               <div>
                 <span className="text-xs font-mono uppercase text-purple-400 font-bold">Community Solved Doubts</span>
-                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{stats?.totalDoubtsSolved || 86}+ Solved</div>
+                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{(stats?.totalDoubtsSolved ?? 0).toLocaleString()} Solved</div>
                 <p className="text-xs text-[#7d8590] leading-relaxed">
                   Verified derivations, algorithms, and formula proofs vetted by senior scholars and toppers.
                 </p>
@@ -1057,7 +1174,7 @@ export default function LandingPageContent({
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
               <Link 
                 href="/upload"
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#238636] hover:bg-[#2ea44f] text-white font-bold text-xs shadow-md shadow-[#238636]/30 transition-all text-center"

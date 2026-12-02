@@ -26,11 +26,8 @@ export const metadata: Metadata = {
 
 import { Analytics } from "@vercel/analytics/next";
 import { SiteAnalyticsTracker } from "@/components/analytics/SiteAnalyticsTracker";
-import PWAProvider from "@/components/pwa/PWAProvider";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
-import GlobalCommandPalette from "@/components/search/GlobalCommandPalette";
-import GlobalAcademicChatbot from "@/components/ai/GlobalAcademicChatbot";
-import GlobalDownloadFeedbackToast from "@/components/feedback/GlobalDownloadFeedbackToast";
+import RootOverlays from "@/components/RootOverlays";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -48,12 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full flex flex-col font-sans bg-[#010409] text-[#e6edf3] pb-16 md:pb-0 relative">
         {children}
-        <GlobalCommandPalette />
         <MobileBottomNav />
-        <PWAProvider />
+        <RootOverlays />
         <SiteAnalyticsTracker />
-        <GlobalAcademicChatbot />
-        <GlobalDownloadFeedbackToast />
         <AuthListener />
         <Analytics />
       </body>

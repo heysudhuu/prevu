@@ -86,7 +86,7 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     category: 'core',
     categoryLabel: 'Career & Life Skills (CBT)',
     totalQuestions: ENT101_QUESTIONS.length,
-    description: '304 unique practice MCQs across Set 1, Set 2 & Set 3 covering opportunity discovery, personas, digital branding, Canva, pricing, responsible AI, capital structure, labour/factories laws, and 33 case-study passages.',
+    description: `${ENT101_QUESTIONS.length} complete practice MCQs across Set 1, Set 2 & Set 3 covering opportunity discovery, personas, digital branding, Canva, pricing, responsible AI, capital structure, labour/factories laws, and 33 case-study passages.`,
     topics: [
       'Opportunity, Validation & Personas',
       'Digital Branding, Content & Canva',
@@ -103,7 +103,7 @@ export const CBT_SUBJECTS: CbtSubject[] = [
         id: 'all',
         name: 'All Topics & Case Studies (Mix Practice)',
         count: ENT101_QUESTIONS.length,
-        description: 'Complete 304-question deduplicated CBT exam bank across Set 1, Set 2, and Set 3'
+        description: `Complete ${ENT101_QUESTIONS.length}-question CBT exam bank across Set 1, Set 2, and Set 3`
       },
       {
         id: 'opportunity-personas',
@@ -157,7 +157,7 @@ export const CBT_SUBJECTS: CbtSubject[] = [
         id: 'unseen-passages',
         name: 'Case-Study Passages (Set 3 • 17 Passages)',
         count: ENT101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
-        description: '78 scenario & legal case-study MCQs across 17 passages (Shivi, A Ltd., Factories Act cases, Nirma, DonorsChoose, etc.)'
+        description: `${ENT101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length} scenario & legal case-study MCQs across 17 passages (Shivi, A Ltd., Factories Act cases, Nirma, DonorsChoose, etc.)`
       }
     ],
     credits: 2,

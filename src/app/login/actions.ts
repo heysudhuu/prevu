@@ -376,7 +376,7 @@ export async function syncUserToServer(
         }
       }
 
-      await supabase.from('users').insert({
+      const { error: insertError } = await supabase.from('users').insert({
         id: uid,
         name: resolvedName,
         username: resolvedUsername,
@@ -389,14 +389,23 @@ export async function syncUserToServer(
         role: finalRole
       })
 
-      // Send Option A Welcoming Family Notification to the new student
-      await sendStudentNotification({
-        userId: uid,
-        title: '🎓 Welcome to the Prevu Family!',
-        message: `Hey ${resolvedName}! We're thrilled to have you here. Prevu is built by students, for students at Chandigarh University. Explore past papers, share study notes, ask doubts, and let's help each other ace every MST and End-Term exam together! 🚀`,
-        type: 'welcome',
-        link: '/dashboard'
-      })
+      if (insertError) {
+        console.error('Error inserting user into Supabase:', insertError)
+        throw new Error('Could not complete profile setup. Please try signing in again.')
+      }
+
+      // Send Option A Welcoming Family Notification to the new student (non-blocking)
+      try {
+        await sendStudentNotification({
+          userId: uid,
+          title: '🎓 Welcome to the Prevu Family!',
+          message: `Hey ${resolvedName}! We're thrilled to have you here. Prevu is built by students, for students at Chandigarh University. Explore past papers, share study notes, ask doubts, and let's help each other ace every MST and End-Term exam together! 🚀`,
+          type: 'welcome',
+          link: '/dashboard'
+        })
+      } catch (notifErr) {
+        console.warn('Welcome notification failed (non-fatal):', notifErr)
+      }
     } else {
       const updates: { name?: string; username?: string; cu_verified?: boolean; cu_email?: string; role?: string } = {}
       if (isSuperAdmin && existingUser.role !== 'admin') {

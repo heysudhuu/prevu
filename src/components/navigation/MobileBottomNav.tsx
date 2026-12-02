@@ -43,7 +43,7 @@ export default function MobileBottomNav() {
   ]
 
   // Don't render inside admin console or on auth pages where it could interfere
-  if (pathname.startsWith('/admin')) {
+  if (pathname.startsWith('/admin') || pathname.startsWith('/login') || pathname.startsWith('/signup')) {
     return null
   }
 
@@ -64,6 +64,7 @@ export default function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              prefetch={item.href === '/dashboard' ? false : undefined}
               className={`relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-colors duration-200 ${
                 isActive 
                   ? 'text-white font-bold' 

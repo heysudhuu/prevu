@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   signInWithPopup, 
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider, 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword,
@@ -16,6 +18,7 @@ import {
 import { auth } from '@/lib/firebase/client'
 import { 
   syncUserToServer, 
+  refreshAuthCookie,
   resolveEmailFromIdentifier, 
   checkUsernameAvailable,
   checkStudentUidAvailable,
@@ -50,7 +53,6 @@ import SignOutButton from '@/components/auth/SignOutButton'
 type AuthMode = 'login' | 'signup' | 'forgot-password'
 
 export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup' }) {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const urlMode = searchParams.get('mode')
   const redirectTo = searchParams.get('redirect') || '/'
@@ -58,13 +60,61 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
 
-  // Listen for existing client auth state
+  const resolveSafeDestination = (role?: string, isNewUser?: boolean) => {
+    const isValidRelative = redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+    let destination = isValidRelative ? redirectTo : '/'
+    if (!destination || destination === '/' || destination.startsWith('/login') || destination.startsWith('/signup')) {
+      destination = role === 'admin' ? '/admin' : '/dashboard'
+    }
+    if (isNewUser) {
+      destination = `${destination}${destination.includes('?') ? '&' : '?'}welcome=true`
+    }
+    return destination
+  }
+
+  // Handle Google redirect sign-in result (mobile fallback) & sync existing auth session
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    let active = true
+
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (!active || !result?.user) return
+        setLoading(true)
+        try {
+          const idToken = await result.user.getIdToken(true)
+          const syncRes = await syncUserToServer(idToken, result.user.displayName || '')
+          const destination = resolveSafeDestination(syncRes?.role, syncRes?.isNewUser)
+          window.location.assign(destination)
+        } catch (err: unknown) {
+          if (active) {
+            setError(getFriendlyAuthErrorMessage(err))
+            setLoading(false)
+          }
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) setError(getFriendlyAuthErrorMessage(err))
+      })
+
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active) return
       setCurrentUser(user)
-      setCheckingAuth(false)
+      if (user) {
+        try {
+          const token = await user.getIdToken(false)
+          await refreshAuthCookie(token)
+        } catch {
+          // ignore silent cookie sync failure
+        }
+      }
+      if (active) setCheckingAuth(false)
     })
-    return () => unsubscribe()
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const [internalMode, setInternalMode] = useState<AuthMode | null>(null)
@@ -394,17 +444,13 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
 
         // Sign in with Firebase
         const userCredential = await signInWithEmailAndPassword(auth, authEmail, password)
-        const idToken = await userCredential.user.getIdToken()
+        const idToken = await userCredential.user.getIdToken(true)
         
         const syncRes = await syncUserToServer(idToken, userCredential.user.displayName || '')
-        
-        let destination = redirectTo
-        if (!destination || destination === '/') {
-          destination = syncRes?.role === 'admin' ? '/admin' : '/dashboard'
-        }
+        const destination = resolveSafeDestination(syncRes?.role, false)
 
-        router.push(destination)
-        router.refresh()
+        // Full navigation ensures fresh httpOnly cookie + Header SSR state and bypasses stale RSC prefetch caches
+        window.location.assign(destination)
       } catch (err: unknown) {
         setError(getFriendlyAuthErrorMessage(err))
       } finally {
@@ -423,23 +469,26 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       const provider = new GoogleAuthProvider()
       provider.setCustomParameters({ prompt: 'select_account' })
       const userCredential = await signInWithPopup(auth, provider)
-      const idToken = await userCredential.user.getIdToken()
+      const idToken = await userCredential.user.getIdToken(true)
       
       const syncRes = await syncUserToServer(idToken, userCredential.user.displayName || '')
-      
-      let destination = redirectTo
-      if (!destination || destination === '/' || destination === '/login' || destination === '/signup') {
-        destination = syncRes?.role === 'admin' ? '/admin' : '/dashboard'
-      }
+      const destination = resolveSafeDestination(syncRes?.role, syncRes?.isNewUser)
 
-      if (syncRes?.isNewUser) {
-        destination = `${destination}${destination.includes('?') ? '&' : '?'}welcome=true`
-      }
-
-      router.push(destination)
-      router.refresh()
+      window.location.assign(destination)
     } catch (err: unknown) {
-      setError(getFriendlyAuthErrorMessage(err))
+      const code = (err as { code?: string })?.code
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          const provider = new GoogleAuthProvider()
+          provider.setCustomParameters({ prompt: 'select_account' })
+          await signInWithRedirect(auth, provider)
+          return
+        } catch (redirectErr: unknown) {
+          setError(getFriendlyAuthErrorMessage(redirectErr))
+        }
+      } else {
+        setError(getFriendlyAuthErrorMessage(err))
+      }
     } finally {
       setLoading(false)
     }
@@ -498,10 +547,34 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
           </p>
 
           <div className="flex flex-col gap-3">
-            <Button asChild className="w-full py-2.5">
-              <Link href={redirectTo !== '/login' && redirectTo !== '/signup' ? redirectTo : '/'}>
-                Continue to Prevu <ArrowRight className="w-4 h-4 ml-1.5" />
-              </Link>
+            <Button
+              type="button"
+              disabled={loading}
+              onClick={async () => {
+                setLoading(true)
+                clearMessages()
+                try {
+                  const freshToken = await currentUser.getIdToken(true)
+                  await syncUserToServer(freshToken, currentUser.displayName || '')
+                  const destination = resolveSafeDestination(undefined, false)
+                  window.location.assign(destination)
+                } catch (err: unknown) {
+                  setError(getFriendlyAuthErrorMessage(err))
+                  setLoading(false)
+                }
+              }}
+              className="w-full py-2.5"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
+                  Syncing Session...
+                </>
+              ) : (
+                <>
+                  Continue to Prevu <ArrowRight className="w-4 h-4 ml-1.5" />
+                </>
+              )}
             </Button>
             
             <div className="flex justify-center mt-2">
@@ -562,11 +635,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
           <div className="flex flex-col gap-3">
             <Button 
               onClick={() => {
-                const target = redirectTo && redirectTo !== '/' && redirectTo !== '/login' && redirectTo !== '/signup'
-                  ? `${redirectTo}${redirectTo.includes('?') ? '&' : '?'}welcome=true`
-                  : '/dashboard?welcome=true'
-                router.push(target)
-                router.refresh()
+                window.location.assign(resolveSafeDestination(undefined, true))
               }}
               className="w-full py-3 text-base shadow-lg shadow-prevu-accent/25"
             >

@@ -15,6 +15,7 @@ import { SDG101_QUESTIONS } from './questions/sdg101'
 import { ISK101_QUESTIONS } from './questions/isk101'
 import { GPB310_QUESTIONS } from './questions/gpb310'
 import { GPB502_QUESTIONS } from './questions/gpb502'
+import { FIN301_QUESTIONS } from './questions/fin301'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -1217,6 +1218,85 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 2,
     isReady: true,
     badgeColor: 'from-violet-600 to-cyan-600'
+  },
+  {
+    code: 'FIN-301',
+    name: 'Financial Management Specialization',
+    semester: 5,
+    year: 3,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: FIN301_QUESTIONS.length,
+    description: `${FIN301_QUESTIONS.length} verified MCQs (80 graded & concept MCQs across all 7 specialization courses + 10 case-study passages / 50 MCQs) covering Value Creation, Cash Flow & CCC, DuPont ROE, CAPM/WACC, NPV/IRR, Financial Statements, and Business Impact.`,
+    topics: [
+      'Course 1: Business Value Creation',
+      'Course 2: Cash Flow Management',
+      'Course 3: Balance Sheet & Business Cases',
+      'Course 4: Risk Management & Financial Theory',
+      'Course 5: Investment Evaluation (TVM, NPV & IRR)',
+      'Course 6: Financial Statements & Ratio Linkages',
+      'Course 7: Business Impact & Capital Allocation',
+      'Case-Study Passages (Passages 1–10)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All 7 Courses & Case Studies (Mix Practice)',
+        count: FIN301_QUESTIONS.length,
+        description: `Complete ${FIN301_QUESTIONS.length}-question CBT bank across all 7 specialization courses and 10 case-study passages`
+      },
+      {
+        id: 'business-value-creation',
+        name: 'Course 1: Business Value Creation',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'business-value-creation').length,
+        description: 'Four Cornerstones of Value Creation, Positive Spread (ROIC > WACC), Economic Profit (EVA), and Key Value Drivers'
+      },
+      {
+        id: 'cash-flow-management',
+        name: 'Course 2: Cash Flow Management',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'cash-flow-management').length,
+        description: 'NOPAT, Free Cash Flow (FCF), Net Working Capital, DIO/DSO/DPO, and Cash Conversion Cycle (CCC)'
+      },
+      {
+        id: 'balance-sheet-business-cases',
+        name: 'Course 3: Balance Sheet & Business Cases',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'balance-sheet-business-cases').length,
+        description: 'Balance Sheet identity, Invested Capital, Operating Working Capital, DuPont ROE decomposition, sunk costs, opportunity cost, and cannibalization'
+      },
+      {
+        id: 'risk-management-theory',
+        name: 'Course 4: Risk Management & Financial Theory',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'risk-management-theory').length,
+        description: 'Systematic vs. unsystematic risk, CAPM, Beta, after-tax cost of debt, division WACC, FX forwards, credit risk, and scenario/sensitivity analysis'
+      },
+      {
+        id: 'investment-evaluation',
+        name: 'Course 5: Investment Evaluation (TVM, NPV & IRR)',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'investment-evaluation').length,
+        description: 'Time Value of Money, NPV vs. IRR conflicts, Profitability Index, Payback Period, perpetuity/annuity due, and accounting vs. financial breakeven'
+      },
+      {
+        id: 'financial-statements',
+        name: 'Course 6: Financial Statements & Ratio Linkages',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'financial-statements').length,
+        description: 'Income Statement, Balance Sheet & Cash Flow linkages, accrual accounting, indirect OCF, EBITDA, Interest Coverage, and Current vs. Quick ratio'
+      },
+      {
+        id: 'business-impact',
+        name: 'Course 7: Business Impact & Capital Allocation',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'business-impact').length,
+        description: 'Capital allocation under rationing, TSR scorecard, inventory lean impact, SaaS valuation, avoiding short-termism, and post-audits'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Case-Study Passages (10 Cases • 50 MCQs)',
+        count: FIN301_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '10 real-world corporate finance case studies (Apex Precision, NovaRetail, Meridian DuPont, CloudPulse, Helios, EuroMed, Titan Robotics, AeroPack, Beacon, Veloce)'
+      }
+    ],
+    credits: 3,
+    isReady: true,
+    badgeColor: 'from-emerald-600 to-cyan-600'
   }
 ]
 
@@ -1341,6 +1421,12 @@ export function getQuestionsForSubject(
     code.includes('INTRODUCTION TO MANAGEMENT')
   ) {
     pool = [...GPB502_QUESTIONS]
+  } else if (
+    code === 'FIN-301' ||
+    code === 'FIN301' ||
+    code.includes('FINANCIAL MANAGEMENT')
+  ) {
+    pool = [...FIN301_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {

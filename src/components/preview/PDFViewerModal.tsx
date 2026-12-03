@@ -42,6 +42,7 @@ import SaveOfflineButton from '@/components/offline/SaveOfflineButton'
 import SharePaperButton from '@/components/SharePaperButton'
 import PaperAnnotatorOverlay from '@/components/annotator/PaperAnnotatorOverlay'
 import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgress'
+import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 interface PDFViewerModalProps {
   isOpen: boolean
@@ -554,6 +555,12 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
 
             <DownloadButtonWithProgress
               resourceId={resource.id}
+              fileName={formatPrevuDownloadFilename({
+                subjectName: resource.subjects?.name,
+                originalFilename: resource.original_filename,
+                filePath: resource.file_path,
+                fallbackId: resource.id
+              })}
               size="sm"
               variant="outline"
               className="h-8 px-2.5 text-xs border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15 font-semibold"
@@ -691,6 +698,12 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
                 </div>
                 <DownloadButtonWithProgress
                   resourceId={resource.id}
+                  fileName={formatPrevuDownloadFilename({
+                    subjectName: resource.subjects?.name,
+                    originalFilename: resource.original_filename,
+                    filePath: resource.file_path,
+                    fallbackId: resource.id
+                  })}
                   size="sm"
                   className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/30 h-8 px-4 text-xs"
                 >
@@ -709,6 +722,12 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
               </div>
               <DownloadButtonWithProgress
                 resourceId={resource.id}
+                fileName={formatPrevuDownloadFilename({
+                  subjectName: resource.subjects?.name,
+                  originalFilename: resource.original_filename,
+                  filePath: resource.file_path,
+                  fallbackId: resource.id
+                })}
                 size="sm"
                 className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md h-9 px-3 text-xs justify-center"
               >

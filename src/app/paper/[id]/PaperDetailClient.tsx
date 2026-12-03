@@ -26,6 +26,7 @@ import { submitReport } from '@/app/admin/actions'
 import ResourceUpvoteButton from '@/components/ResourceUpvoteButton'
 import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgress'
 import SaveOfflineButton from '@/components/offline/SaveOfflineButton'
+import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 interface PaperDetailClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -230,7 +231,12 @@ export default function PaperDetailClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <DownloadButtonWithProgress
                 resourceId={paper.id}
-                fileName={paper.original_filename}
+                fileName={formatPrevuDownloadFilename({
+                  subjectName: subject?.name,
+                  originalFilename: paper.original_filename,
+                  filePath: paper.file_path,
+                  fallbackId: paper.id
+                })}
                 size="lg"
                 variant="outline"
                 className="w-full border-prevu-surface-light hover:border-prevu-accent/50 font-bold"
@@ -393,7 +399,12 @@ export default function PaperDetailClient({
               <div className="flex items-center gap-2 shrink-0">
                 <DownloadButtonWithProgress
                   resourceId={paper.id}
-                  fileName={paper.original_filename}
+                  fileName={formatPrevuDownloadFilename({
+                    subjectName: subject?.name,
+                    originalFilename: paper.original_filename,
+                    filePath: paper.file_path,
+                    fallbackId: paper.id
+                  })}
                   size="sm"
                   variant="outline"
                   className="h-8 text-xs border-prevu-surface-light"

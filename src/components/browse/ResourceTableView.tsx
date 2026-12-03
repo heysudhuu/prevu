@@ -8,6 +8,7 @@ import PreviewButton from '@/components/PreviewButton'
 import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgress'
 import BookmarkButton from '@/components/BookmarkButton'
 import ResourceUpvoteButton from '@/components/ResourceUpvoteButton'
+import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 interface ResourceTableViewProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,7 +93,12 @@ export default function ResourceTableView({
                   <PreviewButton resource={resource} />
                   <DownloadButtonWithProgress
                     resourceId={resource.id}
-                    fileName={resource.original_filename}
+                    fileName={formatPrevuDownloadFilename({
+                      subjectName: resource.subjects?.name,
+                      originalFilename: resource.original_filename,
+                      filePath: resource.file_path,
+                      fallbackId: resource.id
+                    })}
                     size="sm"
                     className="h-8 px-2.5 text-xs"
                   />
@@ -205,7 +211,12 @@ export default function ResourceTableView({
                     />
                     <DownloadButtonWithProgress
                       resourceId={resource.id}
-                      fileName={resource.original_filename}
+                      fileName={formatPrevuDownloadFilename({
+                        subjectName: resource.subjects?.name,
+                        originalFilename: resource.original_filename,
+                        filePath: resource.file_path,
+                        fallbackId: resource.id
+                      })}
                       variant="outline"
                       size="sm"
                       className="h-7 px-2.5 text-[11px]"

@@ -64,7 +64,10 @@ export default function SubjectBundleDownloadButton({
           if (!res.ok) throw new Error(`Failed to fetch file: ${res.statusText}`)
           const blob = await res.blob()
 
-          const cleanFileName = `${item.exam_year}_${typeName}_${item.original_filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`
+          const extMatch = (item.original_filename || '').match(/\.([a-zA-Z0-9]{2,5})$/)
+          const ext = extMatch ? extMatch[1].toLowerCase() : 'pdf'
+          const cleanSubject = subjectName.trim().replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+          const cleanFileName = `PREVU_${cleanSubject || 'Document'}_${typeName}_${item.exam_year}_${i + 1}.${ext}`
           rootFolder?.folder(subfolder)?.file(cleanFileName, blob)
         } catch (fetchErr) {
           console.warn(`Could not download file ${item.id}, continuing bundle:`, fetchErr)

@@ -3,6 +3,8 @@ import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { cookies } from 'next/headers'
 import { authAdmin } from '@/lib/firebase/server'
 import { generateAcademicDownloadText } from '@/lib/academic-preview/generateAcademicDocument'
+import { enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
+import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
@@ -29,26 +31,37 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     }
   }
 
-  // Fetch resource metadata
+  // Fetch resource metadata including subject name
   const { data: resource, error } = await supabaseAdmin
     .from('resources')
-    .select('file_path, original_filename, status, uploaded_by')
+    .select('file_path, original_filename, status, uploaded_by, subject_id, subjects ( name, code, semester )')
     .eq('id', id)
     .single()
 
   if (error || !resource) {
     // Return generated academic solved document for download
     const textData = generateAcademicDownloadText(id)
-    const cleanId = id.replace(/[^a-zA-Z0-9_-]/g, '_')
+    const fallbackName = formatPrevuDownloadFilename({
+      fallbackId: id,
+      defaultExtension: 'txt'
+    })
     return new NextResponse(textData, {
       status: 200,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${cleanId}_Solved_Paper.txt"`,
+        'Content-Disposition': `attachment; filename="${fallbackName}"`,
         'Cache-Control': 'public, max-age=3600'
       }
     })
   }
+
+  const enrichedResource = enrichResourceWithFallback(resource)
+  const prevuDownloadName = formatPrevuDownloadFilename({
+    subjectName: enrichedResource?.subjects?.name,
+    originalFilename: resource.original_filename,
+    filePath: resource.file_path,
+    fallbackId: id
+  })
 
   // Only admins can download pending/rejected, or the person who uploaded it
   if (resource.status !== 'approved') {
@@ -91,19 +104,25 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     }
   }
 
-  // Generate signed URL
+  // Generate signed URL with branded PREVU_(Subject_name) download filename
   const { data: urlData, error: urlError } = await supabaseAdmin.storage
     .from('resources')
-    .createSignedUrl(resource.file_path, 60)
+    .createSignedUrl(resource.file_path, 60, {
+      download: prevuDownloadName
+    })
 
   if (urlError || !urlData) {
     const textData = generateAcademicDownloadText(id)
-    const cleanId = id.replace(/[^a-zA-Z0-9_-]/g, '_')
+    const fallbackTextName = formatPrevuDownloadFilename({
+      subjectName: enrichedResource?.subjects?.name,
+      fallbackId: id,
+      defaultExtension: 'txt'
+    })
     return new NextResponse(textData, {
       status: 200,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${cleanId}_Solved_Paper.txt"`,
+        'Content-Disposition': `attachment; filename="${fallbackTextName}"`,
         'Cache-Control': 'public, max-age=3600'
       }
     })

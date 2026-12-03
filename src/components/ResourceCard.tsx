@@ -9,6 +9,7 @@ import ResourceUpvoteButton from '@/components/ResourceUpvoteButton'
 import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgress'
 import ExternalResourceButton from '@/components/ExternalResourceButton'
 import Link from 'next/link'
+import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 export function getCleanResourceCardTitle(resource: any): string {
   const subjectName = (resource.subjects?.name || resource.subject_name || '').trim()
@@ -232,7 +233,12 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
             />
             <DownloadButtonWithProgress
               resourceId={resource.id}
-              fileName={resource.original_filename}
+              fileName={formatPrevuDownloadFilename({
+                subjectName: resource.subjects?.name || resource.subject_name,
+                originalFilename: resource.original_filename,
+                filePath: resource.file_path,
+                fallbackId: resource.id
+              })}
               variant="outline"
               size="sm"
               className="flex-1 text-xs border-prevu-surface-light hover:border-prevu-accent/40 font-semibold"

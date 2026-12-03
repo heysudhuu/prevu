@@ -31,7 +31,8 @@ import {
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { toggleRequestUpvote, createCommunityRequest, submitBatchmateHelp, CommunityResponseItem } from './actions'
+import { toggleRequestUpvote, createCommunityRequest, submitBatchmateHelp, prepareHelpUploadUrls, CommunityResponseItem } from './actions'
+import { createClient as createSupabaseBrowserClient } from '@/utils/supabase/client'
 import StudyBuddyModal from '@/components/community/StudyBuddyModal'
 
 export interface CommunityRequestItem {
@@ -283,12 +284,50 @@ export default function RequestsPageClient({
     formData.append('response_type', selectedReqForHelp.request_type || 'pyq')
     formData.append('message', helpMessage)
     formData.append('external_link', helpLink)
-    if (helpFiles.length > 0) {
-      helpFiles.forEach(f => formData.append('files', f))
-      formData.append('file', helpFiles[0]) // compatibility
-    }
 
     try {
+      // Upload files directly to Supabase Storage via signed URLs (bypasses Vercel 4.5MB limit)
+      if (helpResponseType === 'file' && helpFiles.length > 0) {
+        const prep = await prepareHelpUploadUrls(
+          selectedReqForHelp.id,
+          helpFiles.slice(0, 3).map(f => ({ name: f.name, type: f.type, size: f.size }))
+        )
+
+        if (prep.error || !prep.signedUploads) {
+          setHelpError(prep.error || 'Failed to prepare file upload.')
+          return
+        }
+
+        const supabase = createSupabaseBrowserClient()
+        const uploadedMeta: Array<{ path: string; name: string; type: string }> = []
+
+        for (let i = 0; i < prep.signedUploads.length; i++) {
+          const slot = prep.signedUploads[i]
+          const fileObj = helpFiles[i]
+          if (!fileObj) continue
+
+          const { error: storageErr } = await supabase.storage
+            .from('resources')
+            .uploadToSignedUrl(slot.path, slot.token, fileObj, {
+              contentType: fileObj.type || 'application/octet-stream',
+              upsert: true
+            })
+
+          if (storageErr) {
+            setHelpError(`Upload failed for "${fileObj.name}": ${storageErr.message}`)
+            return
+          }
+
+          uploadedMeta.push({
+            path: slot.path,
+            name: slot.name,
+            type: slot.type
+          })
+        }
+
+        formData.append('uploaded_files', JSON.stringify(uploadedMeta))
+      }
+
       const res = await submitBatchmateHelp(formData)
       if (res.success) {
         // Update local request state to show 1 pending response
@@ -315,8 +354,9 @@ export default function RequestsPageClient({
       } else {
         setHelpError(res.error || 'Failed to submit help. Please try again.')
       }
-    } catch {
-      setHelpError('Network error while submitting help. Please try again.')
+    } catch (err: unknown) {
+      const msg = err instanceof Error && err.message ? err.message : ''
+      setHelpError(msg ? `Upload error: ${msg}` : 'Network error while submitting help. Please try again.')
     } finally {
       setHelpSubmitting(false)
     }

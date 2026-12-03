@@ -292,6 +292,73 @@ export async function createCommunityRequest(formData: FormData) {
  * 3. Batchmate is notified: "Thank you for sharing! Wait for admin approval."
  * 4. Requester is notified: "A batchmate helped! Awaiting admin verification."
  */
+const ALLOWED_HELP_EXTS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'zip']
+
+export async function prepareHelpUploadUrls(
+  requestId: number,
+  filesMeta: Array<{ name: string; type: string; size: number }>
+) {
+  const token = (await cookies()).get('firebase-token')?.value
+  if (!token) {
+    return { error: 'Please log in or register on Prevu to help your batchmate.' }
+  }
+
+  try {
+    await authAdmin.verifyIdToken(token)
+  } catch {
+    return { error: 'Session expired. Please log in again.' }
+  }
+
+  if (!Array.isArray(filesMeta) || filesMeta.length === 0) {
+    return { error: 'No files selected for upload.' }
+  }
+
+  const bounded = filesMeta.slice(0, 3)
+  for (const f of bounded) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase()
+    if (!ALLOWED_HELP_EXTS.includes(ext)) {
+      return { error: `Invalid format for "${f.name}". Please upload PDF, JPG, PNG, WEBP, DOCX, or ZIP files.` }
+    }
+    if (f.size > 40 * 1024 * 1024) {
+      return { error: `File "${f.name}" exceeds 40MB limit.` }
+    }
+  }
+
+  const supabase = getSupabaseAdmin()
+
+  try {
+    const { data: buckets } = await supabase.storage.listBuckets()
+    const bucketExists = buckets?.some(b => b.name === 'resources')
+    if (!bucketExists) {
+      await supabase.storage.createBucket('resources', { public: true })
+    }
+  } catch (bErr) {
+    console.warn('Storage bucket check:', bErr)
+  }
+
+  const signedUploads: Array<{ path: string; token: string; name: string; type: string }> = []
+  for (const f of bounded) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase()
+    const storagePath = `community_help/${requestId}/${uuidv4()}.${ext}`
+    const { data: signed, error: signErr } = await supabase.storage
+      .from('resources')
+      .createSignedUploadUrl(storagePath)
+
+    if (signErr || !signed?.token) {
+      return { error: `Could not initialize upload for "${f.name}": ${signErr?.message || 'Storage error'}` }
+    }
+
+    signedUploads.push({
+      path: signed.path || storagePath,
+      token: signed.token,
+      name: f.name,
+      type: f.type || ext
+    })
+  }
+
+  return { signedUploads }
+}
+
 export async function submitBatchmateHelp(formData: FormData) {
   const token = (await cookies()).get('firebase-token')?.value
   if (!token) {
@@ -312,12 +379,26 @@ export async function submitBatchmateHelp(formData: FormData) {
   const message = (formData.get('message') as string)?.trim() || ''
   const externalLink = (formData.get('external_link') as string)?.trim() || ''
   const file = formData.get('file') as File | null
+  const preUploadedRaw = (formData.get('uploaded_files') as string)?.trim() || ''
+  let preUploadedFiles: Array<{ path: string; name: string; type: string }> = []
+  if (preUploadedRaw) {
+    try {
+      const parsed = JSON.parse(preUploadedRaw)
+      if (Array.isArray(parsed)) {
+        preUploadedFiles = parsed
+          .filter(item => item && typeof item.path === 'string' && typeof item.name === 'string')
+          .slice(0, 3)
+      }
+    } catch {
+      preUploadedFiles = []
+    }
+  }
 
   if (isNaN(requestId)) {
     return { error: 'Invalid request specified.' }
   }
 
-  if (!file && !externalLink && !message) {
+  if (!file && preUploadedFiles.length === 0 && !externalLink && !message) {
     return { error: 'Please provide either a file upload, resource link, or written explanation to help.' }
   }
 
@@ -361,8 +442,16 @@ export async function submitBatchmateHelp(formData: FormData) {
   let uploadedFileName: string | null = null
   let uploadedFileType: string | null = null
 
-  // If files are uploaded (supports 1 to 3 files at once), upload to Supabase Storage
-  if (validFiles.length > 0) {
+  // Prefer direct signed-URL uploads (bypasses Vercel 4.5MB serverless payload cap)
+  if (preUploadedFiles.length === 1) {
+    uploadedFilePath = preUploadedFiles[0].path
+    uploadedFileName = preUploadedFiles[0].name
+    uploadedFileType = preUploadedFiles[0].type || 'application/octet-stream'
+  } else if (preUploadedFiles.length > 1) {
+    uploadedFilePath = JSON.stringify(preUploadedFiles)
+    uploadedFileName = `${preUploadedFiles.length} files: ${preUploadedFiles.map(f => f.name).join(', ')}`
+    uploadedFileType = 'multipart/mixed'
+  } else if (validFiles.length > 0) {
     const allowedExts = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'zip']
 
     // Ensure bucket exists

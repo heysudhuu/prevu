@@ -151,8 +151,7 @@ export default function CbtArenaHub({
         const { score } = elasticScore(
           q,
           [
-            { value: s.code, weight: 1.6 },
-            { value: s.name, weight: 1.4 },
+            { value: s.name, weight: 1.6 },
             { value: s.categoryLabel, weight: 0.9 },
             { value: s.topics.join(' '), weight: 0.8 }
           ],
@@ -481,7 +480,7 @@ export default function CbtArenaHub({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search subject, code, or topic..."
+                    placeholder="Search by subject name or topic..."
                     className="w-full h-10 pl-10 pr-9 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs sm:text-sm text-white placeholder:text-prevu-text-muted/60 focus:border-prevu-accent focus:outline-none transition-colors"
                   />
                   {searchQuery && (

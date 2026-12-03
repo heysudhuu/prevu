@@ -448,7 +448,7 @@ export default function LandingPageContent({
               value={heroSearch}
               onValueChange={setHeroSearch}
               onSubmitSearch={handleHeroSearchSubmit}
-              placeholder="23CSH-242, OS, DBMS, FIN-301..."
+              placeholder="Search by subject name (e.g. Computer Org, Biology, Operating System)..."
               showCtrlK
             />
           </motion.div>

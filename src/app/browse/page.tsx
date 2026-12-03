@@ -8,7 +8,7 @@ import CourseWorkspaceDeck from '@/components/browse/CourseWorkspaceDeck'
 import BrowseResourceList from '@/components/browse/BrowseResourceList'
 import { Sparkles, MessageSquarePlus, FileQuestion, ChevronLeft, ChevronRight } from 'lucide-react'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
-import { elasticScore, compactAlnum } from '@/lib/search/elasticSearch'
+import { elasticScore } from '@/lib/search/elasticSearch'
 import { FALLBACK_SUBJECTS_LIST, FALLBACK_EXAM_TYPES, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 
 export const dynamic = 'force-dynamic'
@@ -73,30 +73,25 @@ export default async function BrowsePage({
   // Resolve search keywords, acronyms, and aliases
   const resolved = resolveSearchKeywords(searchFilter)
   
-  // Find matching subject IDs using elastic fuzzy & alias matching across all database subjects
+  // Find matching subject IDs using elastic fuzzy & alias matching on subject title/name
   let matchingSubjectIds: number[] = []
   if (resolved.normalized) {
-    const compactQ = compactAlnum(resolved.normalized)
     const matched = subjects.filter((s) => {
       const sName = s.name.toLowerCase()
-      const sCode = s.code.toLowerCase()
 
       // Exact or partial canonical match
       if (resolved.canonicalNames.some((c) => sName.includes(c.toLowerCase()) || c.toLowerCase().includes(sName))) {
         return true
       }
 
-      // Hyphenless code or pattern match
-      if (
-        resolved.searchPatterns.some((p) => sName.includes(p) || sCode.includes(p) || (compactQ.length >= 4 && compactAlnum(sCode).includes(compactQ)))
-      ) {
+      // Pattern match against subject title
+      if (resolved.searchPatterns.some((p) => sName.includes(p))) {
         return true
       }
 
-      // Elastic fuzzy typo-tolerant match
+      // Elastic fuzzy typo-tolerant match against subject title
       const { score } = elasticScore(resolved.normalized, [
-        { value: s.code, weight: 1.5 },
-        { value: s.name, weight: 1.3 }
+        { value: s.name, weight: 1.5 }
       ], resolved.searchPatterns)
 
       return score >= 40

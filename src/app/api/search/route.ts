@@ -66,11 +66,10 @@ export async function GET(request: NextRequest) {
   const resolved = resolveSearchKeywords(q)
   const resources = await getApprovedResourcesIndex()
 
-  // 1. Score Papers / Study Materials
+  // 1. Score Papers / Study Materials by subject name & title
   const scoredPapers = resources
     .map(r => {
       const subjName = r.subjects?.name || ''
-      const subjCode = r.subjects?.code || ''
       const examType = r.exam_types?.name || ''
       const filename = r.original_filename || ''
       const yearStr = r.exam_year ? String(r.exam_year) : ''
@@ -79,11 +78,10 @@ export async function GET(request: NextRequest) {
       const { score, matchedTokens } = elasticScore(
         q,
         [
-          { value: subjCode, weight: 1.5 },
-          { value: subjName, weight: 1.35 },
-          { value: filename, weight: 1.25 },
-          { value: examType, weight: 1.0 },
-          { value: `${yearStr} ${semStr}`, weight: 0.7 }
+          { value: subjName, weight: 1.6 },
+          { value: filename, weight: 1.35 },
+          { value: examType, weight: 0.9 },
+          { value: `${yearStr} ${semStr}`, weight: 0.6 }
         ],
         resolved.searchPatterns
       )
@@ -111,16 +109,15 @@ export async function GET(request: NextRequest) {
       href: `/paper/${resource.id}`
     }))
 
-  // 2. Score CBT Subjects
+  // 2. Score CBT Subjects by title & topics
   const scoredCbt = CBT_SUBJECTS.filter(s => s.isReady !== false)
     .map(s => {
       const { score } = elasticScore(
         q,
         [
-          { value: s.code, weight: 1.6 },
-          { value: s.name, weight: 1.4 },
+          { value: s.name, weight: 1.6 },
           { value: s.categoryLabel, weight: 0.9 },
-          { value: s.topics.join(' '), weight: 0.7 }
+          { value: s.topics.join(' '), weight: 0.8 }
         ],
         resolved.searchPatterns
       )
@@ -153,9 +150,8 @@ export async function GET(request: NextRequest) {
       const { score } = elasticScore(
         q,
         [
-          { value: c.code, weight: 1.6 },
-          { value: c.name, weight: 1.4 },
-          { value: `sem ${c.semester}`, weight: 0.6 }
+          { value: c.name, weight: 1.6 },
+          { value: `sem ${c.semester}`, weight: 0.5 }
         ],
         resolved.searchPatterns
       )
@@ -170,7 +166,7 @@ export async function GET(request: NextRequest) {
       name: course.name,
       semester: course.semester,
       score,
-      href: `/browse?search=${encodeURIComponent(course.code || course.name)}`
+      href: `/browse?search=${encodeURIComponent(course.name)}`
     }))
 
   const tookMs = Math.max(1, Math.round(performance.now() - startedAt))

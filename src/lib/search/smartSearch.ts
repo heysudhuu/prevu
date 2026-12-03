@@ -215,9 +215,6 @@ export function resolveSearchKeywords(query: string): {
     if (isExactMatch || isCodeMatch || isSubstringMatch || isFuzzyMatch) {
       matchedCanonicals.add(item.canonical)
       searchPatterns.add(item.canonical.toLowerCase())
-      for (const code of item.subjectCodes) {
-        searchPatterns.add(code.toLowerCase())
-      }
       if (!suggestedSemester && item.defaultSemester) {
         suggestedSemester = item.defaultSemester
       }

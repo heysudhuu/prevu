@@ -87,7 +87,7 @@ export default function BrowseFilterBar({
             onValueChange={setSearchTerm}
             onSubmitSearch={handleSearchSubmit}
             onClearSearch={() => updateFilters({ search: undefined })}
-            placeholder="Elastic search: subject, code (23CST201), OS, DBMS..."
+            placeholder="Search by subject name (e.g. Computer Org, Biology, OS)..."
           />
         </div>
 

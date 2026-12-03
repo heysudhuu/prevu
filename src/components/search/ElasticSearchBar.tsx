@@ -115,10 +115,9 @@ export default function ElasticSearchBar({
         const { score } = elasticScore(
           trimmed,
           [
-            { value: s.code, weight: 1.6 },
-            { value: s.name, weight: 1.4 },
+            { value: s.name, weight: 1.6 },
             { value: s.categoryLabel, weight: 0.9 },
-            { value: s.topics.join(' '), weight: 0.7 }
+            { value: s.topics.join(' '), weight: 0.8 }
           ],
           resolved.searchPatterns
         )
@@ -146,9 +145,8 @@ export default function ElasticSearchBar({
       const { score } = elasticScore(
         trimmed,
         [
-          { value: c.code, weight: 1.6 },
-          { value: c.name, weight: 1.4 },
-          { value: `sem ${c.semester}`, weight: 0.6 }
+          { value: c.name, weight: 1.6 },
+          { value: `sem ${c.semester}`, weight: 0.5 }
         ],
         resolved.searchPatterns
       )
@@ -159,7 +157,7 @@ export default function ElasticSearchBar({
           name: c.name,
           semester: c.semester,
           score,
-          href: `/browse?search=${encodeURIComponent(c.code || c.name)}`
+          href: `/browse?search=${encodeURIComponent(c.name)}`
         })
       }
     }
@@ -281,7 +279,7 @@ export default function ElasticSearchBar({
               }}
               onFocus={() => setIsOpen(true)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder || '23CSH-242, OS, DBMS, FIN-301...'}
+              placeholder={placeholder || 'Search by subject name (e.g. Computer Org, Biology, OS)...'}
               aria-label="Elastic academic search"
               autoComplete="off"
               className="w-full min-w-0 bg-transparent text-xs sm:text-sm text-white placeholder:text-[#7d8590] focus:outline-none font-mono"
@@ -337,7 +335,7 @@ export default function ElasticSearchBar({
             }}
             onFocus={() => setIsOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder={placeholder || 'Elastic search: subject, code (23CSH242), OS, DBMS...'}
+            placeholder={placeholder || 'Search by subject name (e.g. Computer Org, Biology, Operating System)...'}
             aria-label="Elastic vault search"
             autoComplete="off"
             className="w-full pl-9 sm:pl-11 pr-20 sm:pr-24 py-2.5 sm:py-3 bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 focus:border-prevu-accent rounded-2xl text-xs sm:text-sm text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none transition-all shadow-lg"

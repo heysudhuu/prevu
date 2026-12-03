@@ -7,7 +7,8 @@ import { authAdmin } from '@/lib/firebase/server'
 import { isSuperAdminEmail } from '@/lib/auth/admin-check'
 import { logAdminAction } from '@/lib/admin/audit'
 import { OFFICIAL_CU_CALENDAR_2026 } from '@/lib/data/academicCalendar'
-import { getLiveTrafficAnalyticsData } from '@/lib/analytics/tracker'
+import { getLiveTrafficAnalyticsData, getUserRecentPageViews } from '@/lib/analytics/tracker'
+import { getUserCbtAttempts } from '@/lib/cbt/actions'
 import { sendStudentNotification } from '@/lib/notifications'
 import {
   isMissingSchemaObjectError,
@@ -559,18 +560,90 @@ export async function getUserManagementDetails(userId: string) {
   const [
     { data: user },
     { data: uploads, count: uploadCount },
-    { count: bookmarkCount }
+    { data: bookmarks, count: bookmarkCount },
+    cbtAttempts,
+    requestsRes,
+    helpRes
   ] = await Promise.all([
     supabase.from('users').select('*').eq('id', userId).single(),
-    supabase.from('resources').select('id, subjects(name, code), exam_year, status, created_at', { count: 'exact' }).eq('uploaded_by', userId),
-    supabase.from('bookmarks').select('*', { count: 'exact', head: true }).eq('user_id', userId)
+    supabase
+      .from('resources')
+      .select('id, subjects(name, code), exam_year, status, created_at', { count: 'exact' })
+      .eq('uploaded_by', userId)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('bookmarks')
+      .select('id, resource_id, created_at, resources(id, exam_year, original_filename, subjects(name, code), exam_types(name))', { count: 'exact' })
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(15),
+    getUserCbtAttempts(userId).catch(() => []),
+    supabase
+      .from('paper_requests')
+      .select('id, subject_name, exam_type, exam_year, status, created_at')
+      .eq('requested_by', userId)
+      .order('created_at', { ascending: false })
+      .limit(10),
+    supabase
+      .from('request_responses')
+      .select('id, request_id, response_type, status, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(10)
   ])
+
+  const rawPageViews = getUserRecentPageViews(userId, 20)
+  const openedPaperIds = Array.from(
+    new Set(
+      rawPageViews
+        .map(v => v.path.match(/^\/paper\/([^/?#]+)/)?.[1])
+        .filter((id): id is string => Boolean(id))
+    )
+  )
+
+  const paperLookup = new Map<string, { title: string; subtitle: string }>()
+  if (openedPaperIds.length > 0) {
+    try {
+      const { data: openedPapers } = await supabase
+        .from('resources')
+        .select('id, exam_year, subjects(name, code), exam_types(name)')
+        .in('id', openedPaperIds)
+      for (const p of openedPapers || []) {
+        const subj = (p as { subjects?: { name?: string; code?: string } | null }).subjects
+        const examType = (p as { exam_types?: { name?: string } | null }).exam_types
+        const year = (p as { exam_year?: number | null }).exam_year
+        paperLookup.set(String(p.id), {
+          title: subj?.name || 'Opened Document',
+          subtitle: [examType?.name, year, subj?.code].filter(Boolean).join(' • ')
+        })
+      }
+    } catch {
+      // ignore lookup errors
+    }
+  }
+
+  const recentViews = rawPageViews.map(v => {
+    const paperId = v.path.match(/^\/paper\/([^/?#]+)/)?.[1]
+    const paperMeta = paperId ? paperLookup.get(paperId) : undefined
+    return {
+      path: v.path,
+      label: paperMeta ? `Opened: ${paperMeta.title}` : v.path === '/' ? 'Home Terminal' : `Viewed ${v.path}`,
+      subtitle: paperMeta?.subtitle || (v.deviceType ? `${v.deviceType} session` : 'Web session'),
+      deviceType: v.deviceType || 'desktop',
+      timestamp: v.timestamp
+    }
+  })
 
   return {
     user,
     uploads: uploads || [],
     uploadCount: uploadCount || 0,
-    bookmarkCount: bookmarkCount || 0
+    bookmarks: bookmarks || [],
+    bookmarkCount: bookmarkCount || 0,
+    cbtAttempts: cbtAttempts || [],
+    recentViews,
+    recentRequests: requestsRes.error ? [] : requestsRes.data || [],
+    recentHelp: helpRes.error ? [] : helpRes.data || []
   }
 }
 

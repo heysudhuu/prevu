@@ -8,7 +8,12 @@ import {
   Eye,
   Calendar,
   Mail,
-  GraduationCap
+  GraduationCap,
+  Trophy,
+  Clock,
+  Activity,
+  Bookmark,
+  ExternalLink
 } from 'lucide-react'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
@@ -365,6 +370,20 @@ export default function UsersClient({
                   {isLoadingDetails ? '...' : userDetails?.bookmarkCount ?? 0}
                 </div>
               </div>
+
+              <div className="p-3.5 rounded-xl bg-prevu-bg border border-prevu-surface-light space-y-1">
+                <div className="text-[10px] text-prevu-text-muted uppercase font-mono">CBT Tests Taken</div>
+                <div className="text-xl font-bold font-mono text-emerald-400">
+                  {isLoadingDetails ? '...' : userDetails?.cbtAttempts?.length ?? 0}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-prevu-bg border border-prevu-surface-light space-y-1">
+                <div className="text-[10px] text-prevu-text-muted uppercase font-mono">Recent Views</div>
+                <div className="text-xl font-bold font-mono text-cyan-400">
+                  {isLoadingDetails ? '...' : userDetails?.recentViews?.length ?? 0}
+                </div>
+              </div>
             </div>
 
             {/* Profile Fields */}
@@ -413,6 +432,174 @@ export default function UsersClient({
                 </div>
               </div>
             </div>
+
+            {/* Recently Active — Opened & Viewed Pages / Materials */}
+            <div className="space-y-3">
+              <h4 className="text-[11px] font-semibold text-prevu-text-muted uppercase tracking-wider flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                Recently Active — Opened &amp; Viewed ({userDetails?.recentViews?.length || 0})
+              </h4>
+
+              {isLoadingDetails ? (
+                <div className="py-4 text-center text-prevu-text-muted">Loading recent activity...</div>
+              ) : !userDetails?.recentViews || userDetails.recentViews.length === 0 ? (
+                <div className="p-4 rounded-xl bg-prevu-bg/40 border border-prevu-surface-light text-center text-prevu-text-muted">
+                  No recent page or document views recorded yet for this session.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  {userDetails.recentViews.map(
+                    (
+                      view: {
+                        path: string
+                        label: string
+                        subtitle: string
+                        deviceType: string
+                        timestamp: number
+                      },
+                      idx: number
+                    ) => (
+                      <div
+                        key={`${view.path}-${view.timestamp}-${idx}`}
+                        className="p-3 rounded-xl bg-prevu-bg border border-prevu-surface-light flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="font-semibold text-prevu-text truncate">{view.label}</div>
+                          <div className="text-[11px] font-mono text-prevu-text-muted truncate">
+                            {view.subtitle} • {view.deviceType}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[10px] font-mono text-prevu-text-muted">
+                            {new Date(view.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                          <a
+                            href={view.path}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`Open ${view.path}`}
+                            className="p-1.5 rounded-lg bg-prevu-surface border border-prevu-surface-light text-cyan-400 hover:text-white"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* CBT Arena Activity */}
+            <div className="space-y-3">
+              <h4 className="text-[11px] font-semibold text-prevu-text-muted uppercase tracking-wider flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                CBT Arena Activity ({userDetails?.cbtAttempts?.length || 0})
+              </h4>
+
+              {isLoadingDetails ? (
+                <div className="py-4 text-center text-prevu-text-muted">Loading CBT history...</div>
+              ) : !userDetails?.cbtAttempts || userDetails.cbtAttempts.length === 0 ? (
+                <div className="p-4 rounded-xl bg-prevu-bg/40 border border-prevu-surface-light text-center text-prevu-text-muted">
+                  No CBT mock tests attempted by this student yet.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  {userDetails.cbtAttempts.map(
+                    (cbt: {
+                      id: string
+                      subjectCode: string
+                      subjectName: string
+                      score: number
+                      totalQuestions: number
+                      percentage: number
+                      timeSpentSeconds: number
+                      attemptsCount: number
+                      updatedAt: string
+                    }) => {
+                      const mins = Math.floor((cbt.timeSpentSeconds || 0) / 60)
+                      const secs = (cbt.timeSpentSeconds || 0) % 60
+                      const pctColor =
+                        cbt.percentage >= 75
+                          ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+                          : cbt.percentage >= 50
+                            ? 'text-amber-400 bg-amber-500/10 border-amber-500/30'
+                            : 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+                      return (
+                        <div
+                          key={cbt.id}
+                          className="p-3 rounded-xl bg-prevu-bg border border-prevu-surface-light flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="font-semibold text-prevu-text truncate">{cbt.subjectName}</div>
+                            <div className="text-[11px] font-mono text-prevu-text-muted flex items-center gap-2">
+                              <span className="text-cyan-400">{cbt.subjectCode}</span>
+                              <span>• {cbt.score}/{cbt.totalQuestions}</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3" /> {mins}m {secs}s
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0 space-y-0.5">
+                            <span className={`inline-block px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold ${pctColor}`}>
+                              {cbt.percentage}%
+                            </span>
+                            <div className="text-[10px] font-mono text-prevu-text-muted">
+                              {cbt.attemptsCount || 1}x • {new Date(cbt.updatedAt).toLocaleDateString()}
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    }
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Saved Bookmarks Preview */}
+            {userDetails?.bookmarks && userDetails.bookmarks.length > 0 && (
+              <div className="space-y-3">
+                <h4 className="text-[11px] font-semibold text-prevu-text-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <Bookmark className="w-3.5 h-3.5 text-purple-400" />
+                  Bookmarked Materials ({userDetails.bookmarks.length})
+                </h4>
+                <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                  {userDetails.bookmarks.map(
+                    (bm: {
+                      id: string
+                      resource_id: string
+                      resources?: {
+                        exam_year?: number
+                        subjects?: { name?: string; code?: string } | null
+                        exam_types?: { name?: string } | null
+                      } | null
+                    }) => (
+                      <div
+                        key={bm.id}
+                        className="p-3 rounded-xl bg-prevu-bg border border-prevu-surface-light flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-prevu-text truncate">
+                            {bm.resources?.subjects?.name || 'Saved Paper'}
+                          </div>
+                          <div className="text-[11px] font-mono text-prevu-text-muted">
+                            {bm.resources?.exam_types?.name || 'PYQ'} • {bm.resources?.exam_year || ''}
+                          </div>
+                        </div>
+                        <a
+                          href={`/paper/${bm.resource_id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-1.5 rounded-lg bg-prevu-surface border border-prevu-surface-light text-purple-400 hover:text-white shrink-0"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Recent Uploads by this user */}
             <div className="space-y-3">

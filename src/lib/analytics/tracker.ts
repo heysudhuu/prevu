@@ -4,10 +4,18 @@ import path from 'path'
 
 export interface AnalyticsEvent {
   visitorId: string
+  userId?: string
   path: string
   referrer?: string
   deviceType?: string
   action: 'pageview' | 'heartbeat' | 'leave'
+}
+
+export interface UserPageViewRecord {
+  userId: string
+  path: string
+  deviceType?: string
+  timestamp: number
 }
 
 export interface LiveAnalyticsSummary {
@@ -80,19 +88,24 @@ function toLocalDateKey(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
-function loadPersistedFallback(): { pageViews: MemoryView[]; searchQueries: MemorySearchQuery[] } {
+function loadPersistedFallback(): {
+  pageViews: MemoryView[]
+  searchQueries: MemorySearchQuery[]
+  userViews: UserPageViewRecord[]
+} {
   try {
     if (!fs.existsSync(STORE_FILE)) {
-      return { pageViews: [], searchQueries: [] }
+      return { pageViews: [], searchQueries: [], userViews: [] }
     }
     const raw = fs.readFileSync(STORE_FILE, 'utf-8')
     const parsed = JSON.parse(raw)
     return {
       pageViews: Array.isArray(parsed.pageViews) ? parsed.pageViews : [],
-      searchQueries: Array.isArray(parsed.searchQueries) ? parsed.searchQueries : []
+      searchQueries: Array.isArray(parsed.searchQueries) ? parsed.searchQueries : [],
+      userViews: Array.isArray(parsed.userViews) ? parsed.userViews : []
     }
   } catch {
-    return { pageViews: [], searchQueries: [] }
+    return { pageViews: [], searchQueries: [], userViews: [] }
   }
 }
 
@@ -108,9 +121,10 @@ function persistFallbackToDisk(force = false) {
     const cutoff = now - 14 * 24 * 60 * 60 * 1000
     const cleanViews = memoryStore.pageViews.filter(v => v.timestamp > cutoff).slice(-25000)
     const cleanSearches = memoryStore.searchQueries.filter(q => q.timestamp > cutoff).slice(0, 2000)
+    const cleanUserViews = memoryStore.userViews.filter(u => u.timestamp > cutoff).slice(-10000)
     fs.writeFileSync(
       STORE_FILE,
-      JSON.stringify({ pageViews: cleanViews, searchQueries: cleanSearches }),
+      JSON.stringify({ pageViews: cleanViews, searchQueries: cleanSearches, userViews: cleanUserViews }),
       'utf-8'
     )
   } catch {
@@ -124,6 +138,7 @@ const memoryStore = {
   activeVisitors: new Map<string, MemoryVisitor>(),
   pageViews: initialDisk.pageViews as MemoryView[],
   searchQueries: initialDisk.searchQueries as MemorySearchQuery[],
+  userViews: initialDisk.userViews as UserPageViewRecord[],
   tableCheckAt: 0,
   tablesExist: false,
   inFlightTableCheck: null as Promise<boolean> | null
@@ -199,6 +214,17 @@ async function checkTablesExist(): Promise<boolean> {
 }
 
 /**
+ * Retrieve recent page & material views for a specific signed-in user
+ */
+export function getUserRecentPageViews(userId: string, limit: number = 25): UserPageViewRecord[] {
+  if (!userId) return []
+  return memoryStore.userViews
+    .filter(v => v.userId === userId)
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, limit)
+}
+
+/**
  * Record a visitor pageview, heartbeat, or leave event.
  */
 export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ success: boolean }> {
@@ -231,6 +257,14 @@ export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ succe
         path: sanitizedPath,
         timestamp: now
       })
+      if (event.userId) {
+        memoryStore.userViews.push({
+          userId: event.userId,
+          path: sanitizedPath,
+          deviceType,
+          timestamp: now
+        })
+      }
       pruneMemoryStore()
       persistFallbackToDisk()
     }

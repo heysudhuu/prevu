@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { recordVisitorEvent } from '@/lib/analytics/tracker'
+import { authAdmin } from '@/lib/firebase/server'
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,9 +27,23 @@ export async function POST(request: NextRequest) {
 
     const validAction = action === 'heartbeat' || action === 'leave' ? action : 'pageview'
 
+    let userId: string | undefined
+    if (validAction === 'pageview') {
+      const token = request.cookies.get('firebase-token')?.value
+      if (token) {
+        try {
+          const decoded = await authAdmin.verifyIdToken(token)
+          userId = decoded.uid
+        } catch {
+          // Invalid/expired token, treat as anonymous
+        }
+      }
+    }
+
     // Fire and record asynchronously
     await recordVisitorEvent({
       visitorId,
+      userId,
       path: typeof path === 'string' ? path : '/',
       referrer: typeof referrer === 'string' ? referrer : undefined,
       deviceType: typeof deviceType === 'string' ? deviceType : 'desktop',

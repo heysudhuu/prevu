@@ -4,6 +4,8 @@ import React, { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { generateTestQuestions, mergeSubjectsWithOverrides } from '@/lib/cbt/cbtRegistry'
+import { resolveSearchKeywords } from '@/lib/search/smartSearch'
+import { elasticScore } from '@/lib/search/elasticSearch'
 import { CbtSubject, CbtExamConfig, CbtLeaderboardEntry, CbtSubjectOverride, CbtQuestionOverride } from '@/lib/cbt/types'
 import {
   Play,
@@ -137,17 +139,30 @@ export default function CbtArenaHub({
   )
 
   const liveFilteredSubjects = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return readySubjectsList.filter(s => {
-      const matchesCat = selectedCategory === 'all' || s.category === selectedCategory
-      const matchesQuery =
-        !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.code.toLowerCase().includes(q) ||
-        s.categoryLabel.toLowerCase().includes(q) ||
-        s.topics.some(t => t.toLowerCase().includes(q))
-      return matchesCat && matchesQuery
-    })
+    const q = searchQuery.trim()
+    const categoryList = readySubjectsList.filter(
+      s => selectedCategory === 'all' || s.category === selectedCategory
+    )
+    if (!q) return categoryList
+
+    const resolved = resolveSearchKeywords(q)
+    return categoryList
+      .map(s => {
+        const { score } = elasticScore(
+          q,
+          [
+            { value: s.code, weight: 1.6 },
+            { value: s.name, weight: 1.4 },
+            { value: s.categoryLabel, weight: 0.9 },
+            { value: s.topics.join(' '), weight: 0.8 }
+          ],
+          resolved.searchPatterns
+        )
+        return { subject: s, score }
+      })
+      .filter(x => x.score >= 28)
+      .sort((a, b) => b.score - a.score)
+      .map(x => x.subject)
   }, [readySubjectsList, selectedCategory, searchQuery])
 
   const drawerSubject = useMemo(

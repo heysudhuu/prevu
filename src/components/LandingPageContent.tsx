@@ -33,6 +33,7 @@ import {
   Activity
 } from 'lucide-react'
 import InteractiveTerminalConsole from '@/components/terminal/InteractiveTerminalConsole'
+import ElasticSearchBar from '@/components/search/ElasticSearchBar'
 import AcademicCommitSnake from '@/components/landing/AcademicCommitSnake'
 import { RealLiveLog, RealPlatformStats, RealPeerReview } from '@/app/actions/homepage'
 import { LeaderboardUser } from '@/app/leaderboard/actions'
@@ -249,7 +250,6 @@ export default function LandingPageContent({
   const [heroSearch, setHeroSearch] = useState('')
   const [selectedSem, setSelectedSem] = useState<number>(3)
   const [previewModalOpen, setPreviewModalOpen] = useState(false)
-  const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [cbtOption, setCbtOption] = useState<string | null>('B')
   const [simulatedScore, setSimulatedScore] = useState<number | null>(null)
   
@@ -298,24 +298,9 @@ export default function LandingPageContent({
     users: { name: 'Prevu Academic Team', username: 'prevu_official', cu_verified: true, role: 'admin' },
   }
 
-  const allCourses = useMemo(() => 
-    Object.entries(SEMESTER_COURSES).flatMap(([sem, list]) => 
-      list.map(c => ({ ...c, sem: parseInt(sem) }))
-    ), []
-  )
-
-  const matchingCourses = heroSearch.trim().length >= 1
-    ? allCourses.filter(c => 
-        c.name.toLowerCase().includes(heroSearch.trim().toLowerCase()) ||
-        c.code.toLowerCase().includes(heroSearch.trim().toLowerCase())
-      ).slice(0, 5)
-    : []
-
-  const handleHeroSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSearchFocused(false)
-    if (heroSearch.trim()) {
-      router.push(`/browse?search=${encodeURIComponent(heroSearch.trim())}`)
+  const handleHeroSearchSubmit = (q: string) => {
+    if (q.trim()) {
+      router.push(`/browse?search=${encodeURIComponent(q.trim())}`)
     } else {
       router.push('/browse')
     }
@@ -323,7 +308,6 @@ export default function LandingPageContent({
 
   const handleQuickSearch = (term: string) => {
     setHeroSearch(term)
-    setIsSearchFocused(false)
     router.push(`/browse?search=${encodeURIComponent(term)}`)
   }
 
@@ -452,92 +436,21 @@ export default function LandingPageContent({
             Open-source university repository for Chandigarh University engineering scholars. Verified question papers, zero-leakage CBT simulators, and collaborative peer git bounties.
           </motion.p>
 
-          {/* Search CTA Box */}
+          {/* Elastic Search CTA Box */}
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.25 }}
-            className="w-full max-w-2xl 2xl:max-w-3xl relative mb-3 sm:mb-4"
+            className="w-full max-w-2xl 2xl:max-w-3xl relative z-30 mb-3 sm:mb-4"
           >
-            <form onSubmit={handleHeroSearch} className="flex flex-row items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#161b22] border border-[#30363d] focus-within:border-[#3fb950] focus-within:ring-2 focus-within:ring-[#3fb950]/20 shadow-2xl transition-all">
-              <div className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex-1 min-w-0">
-                <span className="text-emerald-400 font-bold shrink-0">$</span>
-                <input 
-                  type="text"
-                  value={heroSearch}
-                  onChange={e => {
-                    setHeroSearch(e.target.value)
-                    setIsSearchFocused(true)
-                  }}
-                  onFocus={() => setIsSearchFocused(true)}
-                  placeholder="23CSH-242, OS, DBMS..."
-                  className="w-full min-w-0 bg-transparent text-xs sm:text-sm text-white placeholder:text-[#7d8590] focus:outline-none font-mono"
-                />
-                {heroSearch && (
-                  <button
-                    type="button"
-                    onClick={() => { setHeroSearch(''); setIsSearchFocused(false) }}
-                    className="text-[#7d8590] hover:text-white p-1 shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-                  className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#21262d] hover:bg-[#30363d] text-[#7d8590] hover:text-white border border-[#30363d] text-[10px] font-mono shrink-0 transition-all cursor-pointer"
-                  title="Open Command Palette (Ctrl+K)"
-                >
-                  <Command className="w-3 h-3 text-emerald-400" />
-                  <span>Ctrl+K</span>
-                </button>
-              </div>
-
-              <div className="flex items-center shrink-0">
-                <Button 
-                  type="submit" 
-                  className="px-3.5 sm:px-6 h-9 sm:h-10 text-xs font-bold rounded-xl bg-[#238636] hover:bg-[#2ea44f] text-white border border-[#2ea44f]/40 shadow-lg shadow-[#238636]/30 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer font-mono"
-                >
-                  <span className="sm:hidden">Go</span>
-                  <span className="hidden sm:inline">Explore Vault</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
-              </div>
-            </form>
-
-            {/* Autocomplete Dropdown */}
-            {isSearchFocused && matchingCourses.length > 0 && (
-              <motion.div 
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="absolute left-0 right-0 top-full mt-2 bg-[#161b22] border border-[#30363d] rounded-2xl p-2 shadow-2xl z-40 text-left divide-y divide-[#30363d]/50"
-              >
-                <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold flex items-center justify-between">
-                  <span>Matched Courses</span>
-                  <span className="text-[#7d8590]">Press Enter</span>
-                </div>
-                {matchingCourses.map((c) => (
-                  <button
-                    key={c.code + c.name}
-                    type="button"
-                    onClick={() => {
-                      setIsSearchFocused(false)
-                      router.push(`/browse?course=${encodeURIComponent(c.code)}`)
-                    }}
-                    className="w-full px-3 py-2.5 rounded-xl hover:bg-[#21262d] flex items-center justify-between text-xs transition-all cursor-pointer text-left group"
-                  >
-                    <div>
-                      <span className="font-bold text-white block group-hover:text-emerald-400 transition-colors font-mono">{c.name}</span>
-                      <span className="text-[11px] font-mono text-[#7d8590]">{c.code}</span>
-                    </div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#21262d] text-emerald-400 border border-[#30363d]">
-                      Sem {c.sem}
-                    </span>
-                  </button>
-                ))}
-              </motion.div>
-            )}
+            <ElasticSearchBar
+              variant="hero"
+              value={heroSearch}
+              onValueChange={setHeroSearch}
+              onSubmitSearch={handleHeroSearchSubmit}
+              placeholder="23CSH-242, OS, DBMS, FIN-301..."
+              showCtrlK
+            />
           </motion.div>
 
           {/* Desktop Quick Trending Tags */}

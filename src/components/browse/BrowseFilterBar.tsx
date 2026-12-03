@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Search, X, Filter, BookOpen } from 'lucide-react'
+import { Filter, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import ElasticSearchBar from '@/components/search/ElasticSearchBar'
 
 interface BrowseFilterBarProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,9 +62,8 @@ export default function BrowseFilterBar({
     })
   }
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    updateFilters({ search: searchTerm.trim() || undefined })
+  const handleSearchSubmit = (q: string) => {
+    updateFilters({ search: q.trim() || undefined })
   }
 
   const handleClear = () => {
@@ -78,40 +78,18 @@ export default function BrowseFilterBar({
   return (
     <div className="space-y-4 mb-8">
       
-      {/* Top Main Search Bar */}
+      {/* Top Main Elastic Search Bar */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0 group">
-          <Search className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted group-focus-within:text-prevu-accent transition-colors" />
-          <input
-            type="text"
+        <div className="flex-1 min-w-0">
+          <ElasticSearchBar
+            variant="browse"
             value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Search subject, code (e.g. 23CST-201)..."
-            className="w-full pl-9 sm:pl-11 pr-20 sm:pr-24 py-2.5 sm:py-3 bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 focus:border-prevu-accent rounded-2xl text-xs sm:text-sm text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none transition-all shadow-lg"
+            onValueChange={setSearchTerm}
+            onSubmitSearch={handleSearchSubmit}
+            onClearSearch={() => updateFilters({ search: undefined })}
+            placeholder="Elastic search: subject, code (23CST201), OS, DBMS..."
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('')
-                  updateFilters({ search: undefined })
-                }}
-                className="p-1 text-prevu-text-muted hover:text-prevu-text"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-            <Button 
-              type="submit" 
-              size="sm" 
-              className="h-7.5 sm:h-8 px-2.5 sm:px-3.5 text-xs font-semibold rounded-xl"
-            >
-              <span className="hidden sm:inline">Search</span>
-              <span className="sm:hidden">Go</span>
-            </Button>
-          </div>
-        </form>
+        </div>
 
         <Button
           type="button"

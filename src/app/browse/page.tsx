@@ -8,6 +8,7 @@ import CourseWorkspaceDeck from '@/components/browse/CourseWorkspaceDeck'
 import BrowseResourceList from '@/components/browse/BrowseResourceList'
 import { Sparkles, MessageSquarePlus, FileQuestion, ChevronLeft, ChevronRight } from 'lucide-react'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
+import { elasticScore, compactAlnum } from '@/lib/search/elasticSearch'
 import { FALLBACK_SUBJECTS_LIST, FALLBACK_EXAM_TYPES, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 
 export const dynamic = 'force-dynamic'
@@ -24,6 +25,7 @@ export default async function BrowsePage({
     type?: string
     branch?: string
     search?: string
+    course?: string
     page?: string
   }>
 }) {
@@ -41,7 +43,7 @@ export default async function BrowsePage({
   const subjectFilter = params.subject ? parseInt(params.subject) : undefined
   const typeFilter = params.type ? parseInt(params.type) : undefined
   const branchFilter = params.branch ? parseInt(params.branch) : undefined
-  const searchFilter = params.search?.trim() || ''
+  const searchFilter = params.search?.trim() || params.course?.trim() || ''
   const currentPage = Math.max(1, parseInt(params.page || '1') || 1)
 
   // Fetch branches, subjects, and exam types
@@ -71,9 +73,10 @@ export default async function BrowsePage({
   // Resolve search keywords, acronyms, and aliases
   const resolved = resolveSearchKeywords(searchFilter)
   
-  // Find matching subject IDs using smart search logic across all database subjects
+  // Find matching subject IDs using elastic fuzzy & alias matching across all database subjects
   let matchingSubjectIds: number[] = []
   if (resolved.normalized) {
+    const compactQ = compactAlnum(resolved.normalized)
     const matched = subjects.filter((s) => {
       const sName = s.name.toLowerCase()
       const sCode = s.code.toLowerCase()
@@ -83,12 +86,20 @@ export default async function BrowsePage({
         return true
       }
 
-      // Any pattern match
-      if (resolved.searchPatterns.some((p) => sName.includes(p) || sCode.includes(p))) {
+      // Hyphenless code or pattern match
+      if (
+        resolved.searchPatterns.some((p) => sName.includes(p) || sCode.includes(p) || (compactQ.length >= 4 && compactAlnum(sCode).includes(compactQ)))
+      ) {
         return true
       }
 
-      return false
+      // Elastic fuzzy typo-tolerant match
+      const { score } = elasticScore(resolved.normalized, [
+        { value: s.code, weight: 1.5 },
+        { value: s.name, weight: 1.3 }
+      ], resolved.searchPatterns)
+
+      return score >= 40
     })
     matchingSubjectIds = matched.map((s) => s.id)
   }
@@ -162,15 +173,29 @@ export default async function BrowsePage({
   if (subjectFilter) query = query.eq('subject_id', subjectFilter)
   if (typeFilter) query = query.eq('exam_type_id', typeFilter)
 
-  // Server-side keyword search (sanitized against PostgREST injection)
+  // Server-side elastic keyword search (sanitized against PostgREST injection)
   if (searchFilter) {
     const sanitizedSearch = searchFilter.replace(/[,()]/g, '').trim()
+    const patternFilters = resolved.searchPatterns
+      .map(p => p.replace(/[,()%]/g, '').trim())
+      .filter(p => p.length >= 3)
+      .slice(0, 4)
+      .map(p => `original_filename.ilike.%${p}%`)
+
     if (matchingSubjectIds.length > 0) {
-      query = query.or(`subject_id.in.(${matchingSubjectIds.join(',')}),original_filename.ilike.%${sanitizedSearch}%`)
+      const orClauses = [
+        `subject_id.in.(${matchingSubjectIds.join(',')})`,
+        `original_filename.ilike.%${sanitizedSearch}%`,
+        ...patternFilters
+      ]
+      query = query.or(Array.from(new Set(orClauses)).join(','))
     } else {
       const isYear = !isNaN(parseInt(sanitizedSearch)) && parseInt(sanitizedSearch) > 2000
       if (isYear) {
         query = query.eq('exam_year', parseInt(sanitizedSearch))
+      } else if (patternFilters.length > 0) {
+        const orClauses = [`original_filename.ilike.%${sanitizedSearch}%`, ...patternFilters]
+        query = query.or(Array.from(new Set(orClauses)).join(','))
       } else {
         query = query.ilike('original_filename', `%${sanitizedSearch}%`)
       }

@@ -1,3 +1,5 @@
+import { boundedEditDistance, compactAlnum, tokenizeElasticQuery } from './elasticSearch'
+
 /**
  * Smart Search & Course Aliases Resolver for Prevu
  * Maps student queries, abbreviations, topic names, and common typos
@@ -128,9 +130,27 @@ export const COURSE_ALIASES: CourseAlias[] = [
   },
   {
     canonical: 'Cyber Security Essentials for Forensics',
-    aliases: ['cyber', 'forensics', 'cyber security', 'mobile security'],
+    aliases: ['cyber', 'forensics', 'cyber security', 'mobile security', 'fso'],
     defaultSemester: 7,
     subjectCodes: ['FSO-307']
+  },
+  {
+    canonical: 'Financial Management Specialization',
+    aliases: ['financial management', 'finance', 'fin', 'wacc', 'capm', 'npv', 'irr', 'roic', 'dupont', 'cash flow'],
+    defaultSemester: 5,
+    subjectCodes: ['FIN-301']
+  },
+  {
+    canonical: 'Entrepreneurship Mindset',
+    aliases: ['entrepreneurship', 'ent', 'entrepreneur', 'factories act', 'bonus act', 'wages act'],
+    defaultSemester: 1,
+    subjectCodes: ['ENT-101']
+  },
+  {
+    canonical: 'Cleaner Production & Circular Economy',
+    aliases: ['cleaner production', 'circular economy', 'cpe', 'sustainability', 'lca'],
+    defaultSemester: 7,
+    subjectCodes: ['CPE-301']
   }
 ]
 
@@ -161,15 +181,38 @@ export function resolveSearchKeywords(query: string): {
     searchPatterns.add(clean.slice(0, -2))
   }
 
-  // 2. Check against alias dictionary
+  // 2. Check against alias dictionary (exact, substring, hyphenless code, and typo-tolerant fuzzy match)
+  const tokens = tokenizeElasticQuery(clean)
+  const compactQuery = compactAlnum(clean)
+
   for (const item of COURSE_ALIASES) {
     const isExactMatch = item.aliases.some(alias => clean === alias)
-    // For short queries (<= 3 chars like 'os', 'ds', 'cn'), require exact match or word match
-    const isSubstringMatch = clean.length > 3 
-      ? item.aliases.some(alias => clean.includes(alias) || alias.includes(clean))
-      : item.aliases.some(alias => alias === clean)
+    const isCodeMatch =
+      compactQuery.length >= 4 &&
+      item.subjectCodes.some(c => {
+        const cc = compactAlnum(c)
+        return cc === compactQuery || cc.includes(compactQuery) || compactQuery.includes(cc)
+      })
 
-    if (isExactMatch || isSubstringMatch) {
+    // For short queries (<= 3 chars like 'os', 'ds', 'cn'), require exact match or token match
+    const isSubstringMatch =
+      clean.length > 3
+        ? item.aliases.some(alias => clean.includes(alias) || alias.includes(clean))
+        : item.aliases.some(alias => alias === clean)
+
+    // Typo-tolerant match for tokens >= 5 chars (e.g., "operatng", "datbase", "finacial", "entreprenur")
+    const isFuzzyMatch =
+      !isExactMatch &&
+      !isSubstringMatch &&
+      tokens.some(tok =>
+        tok.length >= 5 &&
+        item.aliases.some(alias => {
+          const aliasWords = alias.split(/\s+/)
+          return aliasWords.some(aw => aw.length >= 5 && boundedEditDistance(tok, aw, tok.length >= 7 ? 2 : 1) <= (tok.length >= 7 ? 2 : 1))
+        })
+      )
+
+    if (isExactMatch || isCodeMatch || isSubstringMatch || isFuzzyMatch) {
       matchedCanonicals.add(item.canonical)
       searchPatterns.add(item.canonical.toLowerCase())
       for (const code of item.subjectCodes) {
@@ -181,12 +224,16 @@ export function resolveSearchKeywords(query: string): {
     }
   }
 
-  // 3. Add token words for broad coverage if multi-word query
-  const tokens = clean.split(/\s+/).filter(t => t.length >= 3 && !['and', 'for', 'the', 'with', 'unit'].includes(t))
+  // 3. Add token words & compact hyphenless code for broad coverage
+  if (compactQuery.length >= 4) {
+    searchPatterns.add(compactQuery)
+  }
   for (const token of tokens) {
-    searchPatterns.add(token)
-    if (token.endsWith('s')) {
-      searchPatterns.add(token.slice(0, -1))
+    if (token.length >= 3) {
+      searchPatterns.add(token)
+      if (token.endsWith('s') && token.length > 3) {
+        searchPatterns.add(token.slice(0, -1))
+      }
     }
   }
 

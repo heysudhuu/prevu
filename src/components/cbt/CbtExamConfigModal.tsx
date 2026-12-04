@@ -68,13 +68,13 @@ export default function CbtExamConfigModal({
     return subject.totalQuestions || 20
   }, [activeTopicObj, subject.totalQuestions])
 
-  const [questionCount, setQuestionCount] = useState<number>(Math.min(25, maxAvailable))
+  const [questionCount, setQuestionCount] = useState<number>(maxAvailable)
   const [customInput, setCustomInput] = useState<string>('')
   const [shuffleQuestions, setShuffleQuestions] = useState<boolean>(true)
   const [exceededNotice, setExceededNotice] = useState<string | null>(null)
 
   useEffect(() => {
-    setQuestionCount(prev => Math.min(prev, maxAvailable))
+    setQuestionCount(maxAvailable)
     setCustomInput('')
   }, [maxAvailable])
 
@@ -121,7 +121,7 @@ export default function CbtExamConfigModal({
       topicId === 'all'
         ? subject.totalQuestions || 20
         : topicsOnly.find(t => t.id === topicId)?.count || 5
-    setQuestionCount(Math.min(25, topicCount))
+    setQuestionCount(topicCount)
   }
 
   const handleSelectCount = (count: number) => {

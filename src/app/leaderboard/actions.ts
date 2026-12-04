@@ -192,8 +192,21 @@ export async function getLeaderboard(): Promise<LeaderboardUser[]> {
       ...Object.keys(KNOWN_CONTRIBUTOR_PROFILES)
     ]))
 
-    // 3. Assemble full contributor profile and score
-    const scoredUsers: LeaderboardUser[] = allUserIds.map(uid => {
+    // 3. Assemble full student contributor profiles and score (exclude admins/moderators so Karma stays fair)
+    const scoredUsers: LeaderboardUser[] = allUserIds
+      .filter(uid => {
+        const dbUser = userMap.get(uid)
+        const fallback = KNOWN_CONTRIBUTOR_PROFILES[uid]
+        const roleLower = (dbUser?.role || fallback?.role || 'student').toLowerCase()
+        if (roleLower === 'admin' || roleLower === 'super_admin' || roleLower === 'moderator') {
+          return false
+        }
+        if (isSuperAdminEmail(dbUser?.email)) {
+          return false
+        }
+        return true
+      })
+      .map(uid => {
       const dbUser = userMap.get(uid)
       const fallback = KNOWN_CONTRIBUTOR_PROFILES[uid]
 

@@ -75,8 +75,26 @@
       "totalQuestions": 15,
       "percentage": 66.7,
       "timeSpentSeconds": 74,
-      "attemptsCount": 1,
-      "updatedAt": "2026-11-23T02:02:38.033Z"
+      "attemptsCount": 2,
+      "updatedAt": "2026-12-02T16:28:11.652Z",
+      "history": [
+        {
+          "score": 2,
+          "totalQuestions": 25,
+          "percentage": 8,
+          "timeSpentSeconds": 28,
+          "arenaScore": 0.2,
+          "attemptedAt": "2026-12-02T16:28:11.652Z"
+        },
+        {
+          "score": 10,
+          "totalQuestions": 15,
+          "percentage": 66.7,
+          "timeSpentSeconds": 74,
+          "arenaScore": 7.2,
+          "attemptedAt": "2026-11-23T02:02:38.033Z"
+        }
+      ]
     },
     {
       "userId": "S7sgqv015IaN2qhouAooasVugq23",

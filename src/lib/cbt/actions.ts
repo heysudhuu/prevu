@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { authAdmin } from '@/lib/firebase/server'
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
-import { CbtLeaderboardEntry, CbtUserAnswer, CbtQuestionReport, CbtSubjectOverride, CbtQuestionOverride } from './types'
+import { CbtAttemptHistoryRecord, CbtLeaderboardEntry, CbtUserAnswer, CbtQuestionReport, CbtSubjectOverride, CbtQuestionOverride } from './types'
 import { CBT_SUBJECTS } from './cbtRegistry'
 import { calculateArenaScore, sortLeaderboardEntries } from './ranking'
 import {
@@ -122,7 +122,7 @@ export async function recordCbtAttempt(payload: {
     const supabase = getSupabaseAdmin()
     const { data: existing, error: selectErr } = await supabase
       .from('cbt_attempts')
-      .select('id, attempts_count, score, total_questions, percentage, time_spent_seconds')
+      .select('id, attempts_count, score, total_questions, percentage, time_spent_seconds, updated_at, answers_json')
       .eq('user_id', userId)
       .eq('subject_code', payload.subjectCode)
       .maybeSingle()
@@ -132,6 +132,7 @@ export async function recordCbtAttempt(payload: {
     }
 
     const attemptsCount = (existing?.attempts_count || 0) + 1
+    const nowIso = new Date().toISOString()
     const newArenaScore = calculateArenaScore({
       score: payload.score,
       totalQuestions: effectiveTotal,
@@ -147,14 +148,59 @@ export async function recordCbtAttempt(payload: {
         })
       : -1
 
+    // Build full per-attempt history inside answers_json (backwards compatible with legacy array answers_json)
+    const rawExistingAnswersJson = existing?.answers_json
+    let prevHistory: CbtAttemptHistoryRecord[] = []
+    let prevLatestAnswers: CbtUserAnswer[] = []
+
+    if (rawExistingAnswersJson && !Array.isArray(rawExistingAnswersJson) && typeof rawExistingAnswersJson === 'object') {
+      if (Array.isArray(rawExistingAnswersJson.history)) {
+        prevHistory = rawExistingAnswersJson.history as CbtAttemptHistoryRecord[]
+      }
+      if (Array.isArray(rawExistingAnswersJson.latestAnswers)) {
+        prevLatestAnswers = rawExistingAnswersJson.latestAnswers as CbtUserAnswer[]
+      }
+    } else if (Array.isArray(rawExistingAnswersJson)) {
+      prevLatestAnswers = rawExistingAnswersJson as CbtUserAnswer[]
+    }
+
+    // Seed existing Personal Best into history if no history array existed yet
+    if (existing && prevHistory.length === 0) {
+      prevHistory = [
+        {
+          score: existing.score || 0,
+          totalQuestions: existing.total_questions || 1,
+          percentage: Number(existing.percentage) || 0,
+          timeSpentSeconds: existing.time_spent_seconds || 0,
+          arenaScore: existingArenaScore,
+          attemptedAt: existing.updated_at || nowIso
+        }
+      ]
+    }
+
+    const newHistoryRecord: CbtAttemptHistoryRecord = {
+      score: payload.score,
+      totalQuestions: effectiveTotal,
+      percentage,
+      timeSpentSeconds: payload.timeSpentSeconds,
+      arenaScore: newArenaScore,
+      attemptedAt: nowIso
+    }
+
+    const nextHistory = [newHistoryRecord, ...prevHistory].slice(0, 50)
+
     let upsertErr: { message: string } | null = null
     if (existing && existingArenaScore > newArenaScore) {
-      // Personal Best protection: keep existing higher Arena Score on leaderboard, only increment attempts_count
+      // Personal Best protection: keep existing higher Arena Score on leaderboard, while appending new attempt to history
       const { error: updateErr } = await supabase
         .from('cbt_attempts')
         .update({
           attempts_count: attemptsCount,
-          updated_at: new Date().toISOString()
+          answers_json: {
+            latestAnswers: prevLatestAnswers.length > 0 ? prevLatestAnswers : payload.answers,
+            history: nextHistory
+          },
+          updated_at: nowIso
         })
         .eq('id', existing.id)
       upsertErr = updateErr
@@ -165,13 +211,16 @@ export async function recordCbtAttempt(payload: {
           user_id: userId,
           subject_code: payload.subjectCode,
           score: payload.score,
-          total_questions: payload.totalQuestions,
+          total_questions: effectiveTotal,
           percentage,
           time_spent_seconds: payload.timeSpentSeconds,
           allotted_minutes: payload.allottedMinutes,
           attempts_count: attemptsCount,
-          answers_json: payload.answers,
-          updated_at: new Date().toISOString()
+          answers_json: {
+            latestAnswers: payload.answers,
+            history: nextHistory
+          },
+          updated_at: nowIso
         }, {
           onConflict: 'user_id,subject_code'
         })
@@ -210,7 +259,7 @@ async function fetchAttemptsWithProfiles(subjectCode?: string): Promise<CbtLeade
     const supabase = getSupabaseAdmin()
     let query = supabase
       .from('cbt_attempts')
-      .select('score, total_questions, percentage, time_spent_seconds, attempts_count, updated_at, subject_code, user_id')
+      .select('score, total_questions, percentage, time_spent_seconds, attempts_count, updated_at, subject_code, user_id, answers_json')
       .order('score', { ascending: false })
       .order('percentage', { ascending: false })
       .order('time_spent_seconds', { ascending: true })
@@ -254,6 +303,21 @@ async function fetchAttemptsWithProfiles(subjectCode?: string): Promise<CbtLeade
 
     const mapped: CbtLeaderboardEntry[] = attempts.map((row: any) => {
       const user = userMap.get(row.user_id)
+      const rawJson = row.answers_json
+      const dbHistory: CbtAttemptHistoryRecord[] | undefined =
+        rawJson && !Array.isArray(rawJson) && Array.isArray(rawJson.history) && rawJson.history.length > 0
+          ? rawJson.history
+          : undefined
+
+      // Also merge any local cbtStore history if present on this server instance
+      let mergedHistory = dbHistory
+      if (!mergedHistory && row.subject_code) {
+        const localMatch = getStoredLeaderboard(row.subject_code).find(e => e.userId === row.user_id)
+        if (localMatch?.history && localMatch.history.length > 0) {
+          mergedHistory = localMatch.history
+        }
+      }
+
       return {
         userId: row.user_id || '',
         username: user?.username || 'scholar',
@@ -265,7 +329,8 @@ async function fetchAttemptsWithProfiles(subjectCode?: string): Promise<CbtLeade
         percentage: Number(row.percentage),
         timeSpentSeconds: row.time_spent_seconds,
         attemptsCount: row.attempts_count,
-        updatedAt: row.updated_at
+        updatedAt: row.updated_at,
+        history: mergedHistory
       }
     })
 

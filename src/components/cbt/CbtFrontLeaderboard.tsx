@@ -807,7 +807,10 @@ export default function CbtFrontLeaderboard({
                         }`}
                       >
                         <div className="space-y-0.5">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-mono text-prevu-text-muted px-1.5 py-0.5 rounded bg-prevu-surface border border-prevu-surface-light">
+                              #{arr.length - i}
+                            </span>
                             <span className="text-xs font-bold text-white font-mono">
                               {rec.score} / {rec.totalQuestions}
                             </span>
@@ -838,11 +841,17 @@ export default function CbtFrontLeaderboard({
                       </div>
                     )
                   })}
-                  {(!selectedHistoryEntry.history || selectedHistoryEntry.history.length === 0) && selectedHistoryEntry.attemptsCount > 1 && (
-                    <p className="text-[11px] text-prevu-text-muted/80 leading-relaxed pt-1">
-                      Showing current Personal Best record across {selectedHistoryEntry.attemptsCount} total attempts.
-                    </p>
-                  )}
+                  {(() => {
+                    const loggedCount = selectedHistoryEntry.history?.length || 1
+                    if (selectedHistoryEntry.attemptsCount > loggedCount) {
+                      return (
+                        <p className="text-[11px] text-prevu-text-muted/80 leading-relaxed pt-1">
+                          Showing {loggedCount === 1 ? 'current Personal Best record' : `${loggedCount} recorded attempts`} across {selectedHistoryEntry.attemptsCount} total attempts (earlier attempts predate per-attempt history logging).
+                        </p>
+                      )
+                    }
+                    return null
+                  })()}
                 </div>
               </div>
             </motion.div>

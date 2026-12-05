@@ -56,6 +56,30 @@ export default async function StudentDashboardPage({
     .eq('id', decoded.uid)
     .maybeSingle()
 
+  if (userProfile?.status === 'suspended') {
+    const isExpired =
+      userProfile.suspended_until && new Date(userProfile.suspended_until) <= new Date()
+    if (isExpired) {
+      await supabase
+        .from('users')
+        .update({
+          status: 'active',
+          suspended_until: null,
+          suspended_reason: null,
+          suspended_at: null,
+          suspended_by: null,
+        })
+        .eq('id', decoded.uid)
+      try {
+        await authAdmin.updateUser(decoded.uid, { disabled: false })
+      } catch {
+        // ignore
+      }
+    } else {
+      redirect('/login?error=suspended')
+    }
+  }
+
   const isAdmin = userProfile?.role === 'admin' || userProfile?.role === 'super_admin' || isSuperAdminEmail(decoded.email)
 
   if (userProfile && !userProfile.student_uid && !isAdmin) {

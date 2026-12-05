@@ -13,7 +13,12 @@ import {
   Clock,
   Activity,
   Bookmark,
-  ExternalLink
+  ExternalLink,
+  UserX,
+  RotateCcw,
+  ShieldAlert,
+  Timer,
+  X
 } from 'lucide-react'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
@@ -22,9 +27,22 @@ import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
 import {
   updateUserRole,
-  toggleUserSuspension,
+  suspendUserAccount,
+  reviveUserAccount,
+  updateSuspensionDuration,
+  temporaryRemoveUserAccount,
   getUserManagementDetails
 } from '../actions'
+
+type DurationOption = '24' | '72' | '168' | '720' | 'permanent'
+
+const DURATION_OPTIONS: { value: DurationOption; label: string; hours: number | null }[] = [
+  { value: '24', label: '24 Hours', hours: 24 },
+  { value: '72', label: '3 Days', hours: 72 },
+  { value: '168', label: '7 Days', hours: 168 },
+  { value: '720', label: '30 Days', hours: 720 },
+  { value: 'permanent', label: 'Permanent', hours: null },
+]
 
 interface UserItem {
   id: string
@@ -39,6 +57,10 @@ interface UserItem {
   cu_verified?: boolean
   role: string
   status?: string
+  suspended_until?: string | null
+  suspended_reason?: string | null
+  suspended_at?: string | null
+  suspended_by?: string | null
   created_at: string
 }
 
@@ -54,6 +76,7 @@ export default function UsersClient({
   currentAdminId
 }: UsersClientProps) {
   const [users, setUsers] = useState<UserItem[]>(initialUsers)
+  const [activeTab, setActiveTab] = useState<'all' | 'suspended'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
@@ -64,13 +87,27 @@ export default function UsersClient({
   const [userDetails, setUserDetails] = useState<any | null>(null)
   const [isLoadingDetails, setIsLoadingDetails] = useState(false)
 
-  // Suspension confirmation
+  // Moderation modals & states
   const [suspendingUser, setSuspendingUser] = useState<UserItem | null>(null)
+  const [suspendDuration, setSuspendDuration] = useState<DurationOption>('168')
+  const [suspendReason, setSuspendReason] = useState('')
+  const [editingDurationUser, setEditingDurationUser] = useState<UserItem | null>(null)
+  const [editDurationValue, setEditDurationValue] = useState<DurationOption>('168')
+  const [revivingUser, setRevivingUser] = useState<UserItem | null>(null)
+  const [tempRemovingUser, setTempRemovingUser] = useState<UserItem | null>(null)
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
+
+  const suspendedUsers = useMemo(
+    () => users.filter(u => u.status === 'suspended'),
+    [users]
+  )
 
   // Filtered dataset
   const filteredUsers = useMemo(() => {
     return users.filter(u => {
+      if (activeTab === 'suspended' && u.status !== 'suspended') return false
+
       const term = searchQuery.toLowerCase().trim()
       const matchesSearch =
         !term ||
@@ -88,7 +125,7 @@ export default function UsersClient({
 
       return matchesSearch && matchesRole && matchesStatus
     })
-  }, [users, searchQuery, roleFilter, statusFilter])
+  }, [users, activeTab, searchQuery, roleFilter, statusFilter])
 
   // Open user drawer and load detailed contributions
   const handleOpenUserDrawer = async (user: UserItem) => {
@@ -115,22 +152,154 @@ export default function UsersClient({
     setActionLoading(false)
   }
 
-  // Toggle suspension
+  // Suspend account with duration + reason
   const handleConfirmSuspension = async () => {
     if (!suspendingUser) return
     setActionLoading(true)
-    const res = await toggleUserSuspension(suspendingUser.id, suspendingUser.status)
+    setFeedback(null)
+    const hours = DURATION_OPTIONS.find(d => d.value === suspendDuration)?.hours ?? null
+    const res = await suspendUserAccount({
+      userId: suspendingUser.id,
+      reason: suspendReason,
+      durationHours: hours,
+    })
     if (res.success) {
       setUsers(prev =>
-        prev.map(u => (u.id === suspendingUser.id ? { ...u, status: res.status } : u))
+        prev.map(u =>
+          u.id === suspendingUser.id
+            ? {
+                ...u,
+                status: 'suspended',
+                suspended_until: res.suspended_until ?? null,
+                suspended_reason: res.suspended_reason ?? null,
+                suspended_at: res.suspended_at ?? null,
+                suspended_by: res.suspended_by ?? null,
+              }
+            : u
+        )
       )
       if (selectedUser?.id === suspendingUser.id) {
-        setSelectedUser(prev => prev ? { ...prev, status: res.status } : null)
+        setSelectedUser(prev =>
+          prev
+            ? {
+                ...prev,
+                status: 'suspended',
+                suspended_until: res.suspended_until ?? null,
+                suspended_reason: res.suspended_reason ?? null,
+              }
+            : null
+        )
       }
+      setFeedback({
+        type: 'success',
+        message: `Suspended ${suspendingUser.name}. ${
+          res.emailSent
+            ? 'Email notification sent.'
+            : res.emailDevMode
+              ? 'SMTP not configured (logged in dev mode).'
+              : 'No email sent.'
+        }`,
+      })
+      setSuspendingUser(null)
+      setSuspendReason('')
+      setSuspendDuration('168')
     } else {
-      alert(res.error || 'Failed to update status')
+      setFeedback({ type: 'error', message: res.error || 'Failed to suspend account' })
     }
-    setSuspendingUser(null)
+    setActionLoading(false)
+  }
+
+  // Revive suspended account
+  const handleConfirmRevive = async () => {
+    if (!revivingUser) return
+    setActionLoading(true)
+    setFeedback(null)
+    const res = await reviveUserAccount(revivingUser.id)
+    if (res.success) {
+      setUsers(prev =>
+        prev.map(u =>
+          u.id === revivingUser.id
+            ? {
+                ...u,
+                status: 'active',
+                suspended_until: null,
+                suspended_reason: null,
+                suspended_at: null,
+                suspended_by: null,
+              }
+            : u
+        )
+      )
+      if (selectedUser?.id === revivingUser.id) {
+        setSelectedUser(prev =>
+          prev
+            ? {
+                ...prev,
+                status: 'active',
+                suspended_until: null,
+                suspended_reason: null,
+              }
+            : null
+        )
+      }
+      setFeedback({
+        type: 'success',
+        message: `Revived ${revivingUser.name}'s account.${res.emailSent ? ' Restoration email sent.' : ''}`,
+      })
+      setRevivingUser(null)
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Failed to revive account' })
+    }
+    setActionLoading(false)
+  }
+
+  // Update suspension duration
+  const handleConfirmEditDuration = async () => {
+    if (!editingDurationUser) return
+    setActionLoading(true)
+    setFeedback(null)
+    const hours = DURATION_OPTIONS.find(d => d.value === editDurationValue)?.hours ?? null
+    const res = await updateSuspensionDuration(editingDurationUser.id, hours)
+    if (res.success) {
+      setUsers(prev =>
+        prev.map(u =>
+          u.id === editingDurationUser.id
+            ? { ...u, suspended_until: res.suspended_until ?? null }
+            : u
+        )
+      )
+      setFeedback({
+        type: 'success',
+        message: `Updated suspension duration for ${editingDurationUser.name}.${
+          res.emailSent ? ' Email notification sent.' : ''
+        }`,
+      })
+      setEditingDurationUser(null)
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Failed to update duration' })
+    }
+    setActionLoading(false)
+  }
+
+  // Temporary remove (allows user to rebuild account)
+  const handleConfirmTempRemove = async () => {
+    if (!tempRemovingUser) return
+    setActionLoading(true)
+    setFeedback(null)
+    const res = await temporaryRemoveUserAccount(tempRemovingUser.id)
+    if (res.success) {
+      setUsers(prev => prev.filter(u => u.id !== tempRemovingUser.id))
+      if (selectedUser?.id === tempRemovingUser.id) {
+        setSelectedUser(null)
+      }
+      setFeedback({
+        type: 'success',
+        message: `Temporarily removed ${tempRemovingUser.name}. Their email, username, and UID are now freed to rebuild an account.`,
+      })
+      setTempRemovingUser(null)
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Failed to remove account' })
+    }
     setActionLoading(false)
   }
 
@@ -222,19 +391,39 @@ export default function UsersClient({
           </Button>
 
           {isSuperAdmin && u.id !== currentAdminId && (
-            <button
-              onClick={() => setSuspendingUser(u)}
-              className={`h-7 px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 ${
-                u.status === 'suspended'
-                  ? 'text-emerald-400 hover:bg-emerald-500/10'
-                  : 'text-red-400 hover:bg-red-500/10'
-              }`}
-            >
-              <Ban className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">
-                {u.status === 'suspended' ? 'Activate' : 'Suspend'}
-              </span>
-            </button>
+            <>
+              {u.status === 'suspended' ? (
+                <button
+                  onClick={() => setRevivingUser(u)}
+                  className="h-7 px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 text-emerald-400 hover:bg-emerald-500/10"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Revive</span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      setSuspendingUser(u)
+                      setSuspendDuration('168')
+                      setSuspendReason('')
+                    }}
+                    className="h-7 px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 text-red-400 hover:bg-red-500/10"
+                  >
+                    <Ban className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Suspend</span>
+                  </button>
+                  <button
+                    onClick={() => setTempRemovingUser(u)}
+                    title="Temporary Remove (user can rebuild account)"
+                    className="h-7 px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 text-amber-400 hover:bg-amber-500/10"
+                  >
+                    <UserX className="w-3.5 h-3.5" />
+                    <span className="hidden lg:inline">Temp Remove</span>
+                  </button>
+                </>
+              )}
+            </>
           )}
         </div>
       )
@@ -255,10 +444,51 @@ export default function UsersClient({
             </span>
           </div>
           <p className="text-xs text-prevu-text-muted mt-1">
-            Browse registered university students, manage roles (Super Admin, Admin, Moderator, Student), and inspect contributions.
+            Browse registered university students, manage roles, suspend accounts with email notices, or temporarily remove accounts so users can rebuild.
           </p>
         </div>
+
+        {/* Section Tabs */}
+        <div className="inline-flex p-1 rounded-xl bg-prevu-surface border border-prevu-surface-light self-start">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === 'all'
+                ? 'bg-purple-500/20 text-purple-200 border border-purple-500/30'
+                : 'text-prevu-text-muted hover:text-prevu-text'
+            }`}
+          >
+            All Accounts ({users.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('suspended')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+              activeTab === 'suspended'
+                ? 'bg-red-500/20 text-red-300 border border-red-500/30'
+                : 'text-prevu-text-muted hover:text-prevu-text'
+            }`}
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            Suspended Accounts ({suspendedUsers.length})
+          </button>
+        </div>
       </div>
+
+      {/* Feedback Banner */}
+      {feedback && (
+        <div
+          className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs font-medium ${
+            feedback.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-red-500/10 border-red-500/30 text-red-300'
+          }`}
+        >
+          <span>{feedback.message}</span>
+          <button onClick={() => setFeedback(null)} className="opacity-70 hover:opacity-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="p-4 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light shadow-xl space-y-3">
@@ -287,28 +517,133 @@ export default function UsersClient({
               <option value="super_admin">Super Admin</option>
             </select>
 
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="active">Active Accounts</option>
-              <option value="suspended">Suspended Accounts</option>
-            </select>
+            {activeTab === 'all' && (
+              <select
+                value={statusFilter}
+                onChange={e => setStatusFilter(e.target.value)}
+                className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="active">Active Accounts</option>
+                <option value="suspended">Suspended Accounts</option>
+              </select>
+            )}
           </div>
         </div>
       </div>
 
-      {/* DataTable */}
-      <DataTable
-        data={filteredUsers}
-        columns={columns}
-        keyExtractor={u => u.id}
-        pageSize={15}
-        emptyTitle="No accounts found"
-        emptyDescription="No student or staff accounts match your current filter query."
-      />
+      {/* Dedicated Suspended Accounts Section or All Users Table */}
+      {activeTab === 'suspended' ? (
+        <div className="space-y-3">
+          {filteredUsers.length === 0 ? (
+            <div className="p-10 rounded-2xl bg-prevu-surface/60 border border-prevu-surface-light text-center">
+              <ShieldAlert className="w-8 h-8 text-prevu-text-muted mx-auto mb-2 opacity-60" />
+              <p className="text-sm font-semibold text-prevu-text">No suspended accounts</p>
+              <p className="text-xs text-prevu-text-muted mt-1">
+                Suspended accounts will appear here with reason, duration, and revive controls.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {filteredUsers.map(u => {
+                const isPermanent = !u.suspended_until
+                const expiryDate = u.suspended_until ? new Date(u.suspended_until) : null
+                const isExpired = expiryDate ? expiryDate <= new Date() : false
+                return (
+                  <div
+                    key={u.id}
+                    className="p-4 rounded-2xl bg-prevu-surface/80 border border-red-500/25 shadow-lg space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-prevu-text">{u.name}</span>
+                          {u.username && (
+                            <span className="text-xs font-mono text-prevu-text-muted">
+                              @{u.username}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-prevu-text-muted mt-0.5">
+                          {u.email || u.cu_email || 'No email'}
+                          {u.student_uid ? ` • ${u.student_uid}` : ''}
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                          isPermanent
+                            ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                            : isExpired
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+                        }`}
+                      >
+                        {isPermanent
+                          ? 'Permanent'
+                          : isExpired
+                            ? 'Expired (Auto-revives on login)'
+                            : `Until ${expiryDate?.toLocaleString('en-IN', {
+                                dateStyle: 'medium',
+                                timeStyle: 'short',
+                              })}`}
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-prevu-bg/80 border border-prevu-surface-light text-xs space-y-1">
+                      <p className="text-prevu-text">
+                        <span className="text-prevu-text-muted font-semibold">Reason: </span>
+                        {u.suspended_reason || 'No reason recorded'}
+                      </p>
+                      <p className="text-[11px] text-prevu-text-muted">
+                        Suspended {u.suspended_at ? new Date(u.suspended_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'recently'}
+                        {u.suspended_by ? ` by ${u.suspended_by}` : ''}
+                      </p>
+                    </div>
+
+                    {isSuperAdmin && u.id !== currentAdminId && (
+                      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                        <button
+                          onClick={() => handleOpenUserDrawer(u)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light flex items-center gap-1"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Details
+                        </button>
+                        <button
+                          onClick={() => {
+                            setEditingDurationUser(u)
+                            setEditDurationValue(u.suspended_until ? '168' : 'permanent')
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 flex items-center gap-1"
+                        >
+                          <Timer className="w-3.5 h-3.5" />
+                          Edit Duration
+                        </button>
+                        <button
+                          onClick={() => setRevivingUser(u)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 flex items-center gap-1"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Revive Account
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <DataTable
+          data={filteredUsers}
+          columns={columns}
+          keyExtractor={u => u.id}
+          pageSize={15}
+          emptyTitle="No accounts found"
+          emptyDescription="No student or staff accounts match your current filter query."
+        />
+      )}
 
       {/* User Detail Slide-out Drawer */}
       <DetailDrawer
@@ -636,24 +971,175 @@ export default function UsersClient({
         )}
       </DetailDrawer>
 
-      {/* Suspend / Activate Account Confirmation Dialog */}
+      {/* Suspend Account Modal (Duration + Reason + Email Notification) */}
+      {suspendingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-prevu-surface border border-prevu-surface-light shadow-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-red-500/15 text-red-400">
+                  <Ban className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-prevu-text">
+                    Suspend Account
+                  </h3>
+                  <p className="text-xs text-prevu-text-muted">
+                    {suspendingUser.name} ({suspendingUser.email || suspendingUser.student_uid})
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSuspendingUser(null)}
+                className="text-prevu-text-muted hover:text-prevu-text"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-prevu-text-muted leading-relaxed">
+              Suspending revokes active sessions, blocks login &amp; account recreation with this email/Google/UID, and sends an email notice to the user.
+            </p>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-prevu-text block">
+                Suspension Duration
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {DURATION_OPTIONS.map(opt => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setSuspendDuration(opt.value)}
+                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                      suspendDuration === opt.value
+                        ? 'bg-red-500/20 text-red-200 border-red-500/50'
+                        : 'bg-prevu-bg/80 text-prevu-text-muted border-prevu-surface-light hover:text-prevu-text'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-prevu-text block">
+                Reason (sent in user email)
+              </label>
+              <textarea
+                rows={3}
+                value={suspendReason}
+                onChange={e => setSuspendReason(e.target.value)}
+                placeholder="e.g. Repeated spam uploads / academic integrity violation"
+                className="w-full px-3 py-2 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-red-500/50"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSuspendingUser(null)}
+                disabled={actionLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleConfirmSuspension}
+                disabled={actionLoading}
+              >
+                {actionLoading ? 'Suspending...' : 'Suspend & Notify'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Suspension Duration Modal */}
+      {editingDurationUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-prevu-surface border border-prevu-surface-light shadow-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-prevu-text">
+                  Edit Suspension Duration
+                </h3>
+                <p className="text-xs text-prevu-text-muted">
+                  {editingDurationUser.name}
+                </p>
+              </div>
+              <button
+                onClick={() => setEditingDurationUser(null)}
+                className="text-prevu-text-muted hover:text-prevu-text"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {DURATION_OPTIONS.map(opt => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setEditDurationValue(opt.value)}
+                  className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                    editDurationValue === opt.value
+                      ? 'bg-amber-500/20 text-amber-200 border-amber-500/50'
+                      : 'bg-prevu-bg/80 text-prevu-text-muted border-prevu-surface-light hover:text-prevu-text'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setEditingDurationUser(null)}
+                disabled={actionLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleConfirmEditDuration}
+                disabled={actionLoading}
+              >
+                {actionLoading ? 'Updating...' : 'Update Duration'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Revive Account Confirmation Dialog */}
       <ConfirmDialog
-        isOpen={!!suspendingUser}
-        title={
-          suspendingUser?.status === 'suspended'
-            ? 'Reactivate Student Account?'
-            : 'Suspend Student Account?'
-        }
-        description={
-          suspendingUser?.status === 'suspended'
-            ? `Reactivating @${suspendingUser?.username || 'this user'} will restore their upload, download, and login capabilities.`
-            : `Suspending @${suspendingUser?.username || 'this user'} will immediately prevent them from accessing administrative actions or submitting uploads.`
-        }
-        confirmText={suspendingUser?.status === 'suspended' ? 'Activate Account' : 'Suspend Account'}
-        variant={suspendingUser?.status === 'suspended' ? 'primary' : 'danger'}
+        isOpen={!!revivingUser}
+        title="Revive Suspended Account?"
+        description={`Reviving ${revivingUser?.name || 'this user'} will lift their suspension, re-enable Firebase sign-in, and send them a restoration email.`}
+        confirmText="Revive Account"
+        variant="primary"
         isLoading={actionLoading}
-        onConfirm={handleConfirmSuspension}
-        onCancel={() => setSuspendingUser(null)}
+        onConfirm={handleConfirmRevive}
+        onCancel={() => setRevivingUser(null)}
+      />
+
+      {/* Temporary Remove Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={!!tempRemovingUser}
+        title="Temporarily Remove Account?"
+        description={`This deletes ${tempRemovingUser?.name || 'this user'}'s profile and Firebase Auth login so their email, username, and Student UID are freed. Unlike a suspension, they CAN rebuild a fresh account from scratch.`}
+        confirmText="Temporary Remove"
+        variant="danger"
+        isLoading={actionLoading}
+        onConfirm={handleConfirmTempRemove}
+        onCancel={() => setTempRemovingUser(null)}
       />
     </div>
   )

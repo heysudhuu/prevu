@@ -32,6 +32,18 @@ interface VerifiedEmailCookie {
   exp: number
 }
 
+function formatSuspendedMessage(reason?: string | null, suspendedUntil?: string | null) {
+  const expiry = suspendedUntil
+    ? `until ${new Date(suspendedUntil).toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Kolkata',
+      })} IST`
+    : 'permanently'
+  const reasonPart = reason?.trim() ? ` Reason: ${reason.trim()}` : ''
+  return `This account is suspended ${expiry}.${reasonPart} You cannot sign in or recreate an account while suspended.`
+}
+
 /**
  * Step 1a: Send a 6-digit OTP verification code to the student's email before account creation.
  */
@@ -61,12 +73,23 @@ export async function sendSignupOtp(rawEmail: string): Promise<{ success?: boole
     const supabase = getSupabaseAdmin()
     const { data: existingDbUser } = await supabase
       .from('users')
-      .select('id')
+      .select('*')
       .or(`email.ilike.${email},cu_email.ilike.${email}`)
       .limit(1)
       .maybeSingle()
 
     if (existingDbUser) {
+      if (
+        existingDbUser.status === 'suspended' &&
+        (!existingDbUser.suspended_until || new Date(existingDbUser.suspended_until) > new Date())
+      ) {
+        return {
+          error: formatSuspendedMessage(
+            existingDbUser.suspended_reason,
+            existingDbUser.suspended_until
+          ),
+        }
+      }
       return { error: 'An account with this email already exists. Please sign in instead.' }
     }
 
@@ -316,9 +339,61 @@ export async function syncUserToServer(
     // Check if user exists
     const { data: existingUser } = await supabase
       .from('users')
-      .select('id, name, username, role, student_uid')
+      .select('*')
       .eq('id', uid)
       .maybeSingle()
+
+    // Enforce suspension check (auto-revive if temporary suspension has expired)
+    if (existingUser?.status === 'suspended') {
+      const isExpired =
+        existingUser.suspended_until && new Date(existingUser.suspended_until) <= new Date()
+      if (isExpired) {
+        await supabase
+          .from('users')
+          .update({
+            status: 'active',
+            suspended_until: null,
+            suspended_reason: null,
+            suspended_at: null,
+            suspended_by: null,
+          })
+          .eq('id', uid)
+        try {
+          await authAdmin.updateUser(uid, { disabled: false })
+        } catch {
+          // ignore
+        }
+      } else {
+        cookieStore.delete('firebase-token')
+        throw new Error(
+          formatSuspendedMessage(existingUser.suspended_reason, existingUser.suspended_until)
+        )
+      }
+    }
+
+    // Block recreating an account with an email that belongs to a suspended user
+    if (!existingUser && email) {
+      const { data: suspendedEmailMatch } = await supabase
+        .from('users')
+        .select('*')
+        .or(`email.ilike.${email},cu_email.ilike.${email}`)
+        .limit(1)
+        .maybeSingle()
+
+      if (
+        suspendedEmailMatch?.status === 'suspended' &&
+        (!suspendedEmailMatch.suspended_until ||
+          new Date(suspendedEmailMatch.suspended_until) > new Date())
+      ) {
+        cookieStore.delete('firebase-token')
+        throw new Error(
+          formatSuspendedMessage(
+            suspendedEmailMatch.suspended_reason,
+            suspendedEmailMatch.suspended_until
+          )
+        )
+      }
+    }
 
     // Enforce email verification for new email/password signups
     if (!existingUser && !decodedToken.email_verified) {
@@ -368,10 +443,19 @@ export async function syncUserToServer(
       if (cleanUid) {
         const { data: uidConflict } = await supabase
           .from('users')
-          .select('id')
+          .select('*')
           .ilike('student_uid', cleanUid)
           .limit(1)
         if (uidConflict && uidConflict.length > 0) {
+          const conflictUser = uidConflict[0]
+          if (
+            conflictUser.status === 'suspended' &&
+            (!conflictUser.suspended_until || new Date(conflictUser.suspended_until) > new Date())
+          ) {
+            throw new Error(
+              'This Student UID is associated with a suspended account and cannot be used to create a new account.'
+            )
+          }
           throw new Error('This Student UID is already registered to another account.')
         }
       }

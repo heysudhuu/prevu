@@ -78,5 +78,27 @@ export const authAdmin = {
       console.warn("Firebase deleteUser failed:", err)
       return false
     }
+  },
+  async updateUser(uid: string, properties: { disabled?: boolean }) {
+    try {
+      const app = getFirebaseAdminApp()
+      const auth = getAuth(app)
+      await auth.updateUser(uid, properties)
+      return true
+    } catch (err) {
+      console.warn("Firebase updateUser failed:", err)
+      return false
+    }
+  },
+  async revokeRefreshTokens(uid: string) {
+    try {
+      const app = getFirebaseAdminApp()
+      const auth = getAuth(app)
+      await auth.revokeRefreshTokens(uid)
+      return true
+    } catch (err) {
+      console.warn("Firebase revokeRefreshTokens failed:", err)
+      return false
+    }
   }
 }

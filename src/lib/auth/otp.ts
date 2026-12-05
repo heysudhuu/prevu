@@ -132,3 +132,118 @@ export async function sendOtpEmail(toEmail: string, otp: string): Promise<{ devM
 
   return {}
 }
+
+export async function sendAccountModerationEmail(params: {
+  toEmail: string
+  name?: string | null
+  action: 'suspended' | 'revived' | 'duration_updated'
+  reason?: string | null
+  suspendedUntil?: string | null
+  adminEmail?: string | null
+}): Promise<{ sent: boolean; devMode?: boolean; error?: string }> {
+  const { toEmail, name, action, reason, suspendedUntil } = params
+  if (!toEmail) {
+    return { sent: false, error: 'Missing recipient email' }
+  }
+
+  const smtpUser = process.env.SMTP_USER
+  const smtpPass = process.env.SMTP_PASS
+  const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com'
+  const smtpPort = Number(process.env.SMTP_PORT || '465')
+  const fromEmail = process.env.SMTP_FROM || smtpUser || 'Prevu <noreply@prevu.app>'
+
+  if (!smtpUser || !smtpPass) {
+    console.log(
+      `[DEV MODERATION EMAIL] Action=${action} To=${toEmail} Until=${suspendedUntil || 'permanent'} Reason=${reason || 'N/A'}`
+    )
+    return { sent: false, devMode: true }
+  }
+
+  const displayName = name?.trim() || 'Student'
+  const expiryText = suspendedUntil
+    ? new Date(suspendedUntil).toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Kolkata',
+      }) + ' IST'
+    : 'Permanent (Indefinite)'
+
+  let subject = 'Prevu Account Notice'
+  let headline = 'Account Status Update'
+  let badgeColor = '#ef4444'
+  let bodyMessage = ''
+
+  if (action === 'suspended') {
+    subject = 'Important: Your Prevu Account Has Been Suspended'
+    headline = 'Account Suspended'
+    badgeColor = '#ef4444'
+    bodyMessage = `
+      <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+        Hi ${displayName}, your Prevu account has been suspended by an administrator. During this period you will not be able to sign in or recreate an account using this email, Google account, or University UID.
+      </p>
+      <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:16px;margin:16px 0;">
+        <p style="margin:0 0 8px;font-size:13px;color:#a1a1aa;"><strong style="color:#f4f4f5;">Duration / Expires:</strong> ${expiryText}</p>
+        <p style="margin:0;font-size:13px;color:#a1a1aa;"><strong style="color:#f4f4f5;">Reason:</strong> ${reason?.trim() || 'Policy or academic integrity violation'}</p>
+      </div>
+      <p style="margin:14px 0 0;color:#94a3b8;font-size:12px;line-height:1.5;">
+        If you believe this was a mistake, please contact the Prevu Admin Team to request a review.
+      </p>
+    `
+  } else if (action === 'duration_updated') {
+    subject = 'Prevu Account Suspension Duration Updated'
+    headline = 'Suspension Duration Updated'
+    badgeColor = '#f59e0b'
+    bodyMessage = `
+      <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+        Hi ${displayName}, an administrator has updated the suspension duration on your Prevu account.
+      </p>
+      <div style="background:#18181b;border:1px solid #27272a;border-radius:10px;padding:16px;margin:16px 0;">
+        <p style="margin:0 0 8px;font-size:13px;color:#a1a1aa;"><strong style="color:#f4f4f5;">New Duration / Expires:</strong> ${expiryText}</p>
+        <p style="margin:0;font-size:13px;color:#a1a1aa;"><strong style="color:#f4f4f5;">Reason:</strong> ${reason?.trim() || 'Policy or academic integrity violation'}</p>
+      </div>
+    `
+  } else {
+    subject = 'Good News: Your Prevu Account Has Been Revived'
+    headline = 'Account Restored'
+    badgeColor = '#22c55e'
+    bodyMessage = `
+      <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+        Hi ${displayName}, your Prevu account suspension has been lifted and your account is now active again. You can sign in normally.
+      </p>
+    `
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    })
+
+    await transporter.sendMail({
+      from: fromEmail,
+      to: toEmail,
+      subject,
+      html: `
+        <div style="font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#09090b;color:#f4f4f5;border-radius:14px;border:1px solid #27272a;">
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:${badgeColor}20;color:${badgeColor};font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+            Prevu Security Notice
+          </div>
+          <h2 style="margin:0 0 14px;font-size:20px;color:#ffffff;">${headline}</h2>
+          ${bodyMessage}
+          <hr style="border:none;border-top:1px solid #27272a;margin:20px 0 12px;" />
+          <p style="margin:0;color:#71717a;font-size:11px;">Prevu Platform • Chandigarh University</p>
+        </div>
+      `,
+    })
+
+    return { sent: true }
+  } catch (err) {
+    console.error('[MODERATION EMAIL ERROR]', err)
+    return { sent: false, error: err instanceof Error ? err.message : 'Failed to send email' }
+  }
+}

@@ -10,6 +10,7 @@ import { OFFICIAL_CU_CALENDAR_2026 } from '@/lib/data/academicCalendar'
 import { getLiveTrafficAnalyticsData, getUserRecentPageViews } from '@/lib/analytics/tracker'
 import { getUserCbtAttempts } from '@/lib/cbt/actions'
 import { sendStudentNotification } from '@/lib/notifications'
+import { sendAccountModerationEmail } from '@/lib/auth/otp'
 import {
   isMissingSchemaObjectError,
   isSchemaMarkedMissing,
@@ -677,34 +678,304 @@ export async function updateUserRole(userId: string, newRole: string) {
   return { success: true }
 }
 
+function formatMissingUsersModerationSchemaError(message: string) {
+  if (
+    message.includes('status') ||
+    message.includes('suspended_until') ||
+    message.includes('suspended_reason') ||
+    message.includes('suspended_at') ||
+    message.includes('suspended_by')
+  ) {
+    return 'Database columns for suspension are not added yet. Run supabase_users_suspension_migration.sql in your Supabase SQL Editor first.'
+  }
+  return message
+}
+
 /**
- * Toggles suspension on a user
+ * Suspends a user account (temporary or permanent), revokes Firebase tokens,
+ * disables Firebase login, and sends an email notification.
  */
-export async function toggleUserSuspension(userId: string, currentStatus?: string) {
+export async function suspendUserAccount(params: {
+  userId: string
+  reason: string
+  durationHours: number | null // null = permanent
+}) {
   const session = await getAdminSession()
   if (!session) return { error: 'Unauthorized' }
 
-  const nextStatus = currentStatus === 'suspended' ? 'active' : 'suspended'
+  const { userId, reason, durationHours } = params
+  if (!userId) return { error: 'User ID is required' }
+  if (userId === session.uid) {
+    return { error: 'You cannot suspend your own account.' }
+  }
+
+  const cleanReason = reason.trim() || 'Policy or academic integrity violation'
+  const nowIso = new Date().toISOString()
+  const suspendedUntil =
+    durationHours && durationHours > 0
+      ? new Date(Date.now() + durationHours * 60 * 60 * 1000).toISOString()
+      : null
+
   const supabase = await getAdminDb()
+  const { data: targetUser } = await supabase
+    .from('users')
+    .select('id, email, cu_email, name')
+    .eq('id', userId)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('users')
-    .update({ status: nextStatus })
+    .update({
+      status: 'suspended',
+      suspended_until: suspendedUntil,
+      suspended_reason: cleanReason,
+      suspended_at: nowIso,
+      suspended_by: session.email,
+    })
     .eq('id', userId)
 
-  if (error) return { error: error.message }
+  if (error) {
+    return { error: formatMissingUsersModerationSchemaError(error.message) }
+  }
+
+  // Revoke active Firebase refresh tokens and disable Firebase Auth login
+  try {
+    await authAdmin.revokeRefreshTokens(userId)
+    await authAdmin.updateUser(userId, { disabled: true })
+  } catch (fbErr) {
+    console.warn('[SUSPEND FIREBASE SYNC WARN]', fbErr)
+  }
+
+  const recipientEmail = targetUser?.email || targetUser?.cu_email
+  let emailResult: { sent: boolean; devMode?: boolean; error?: string } = { sent: false }
+  if (recipientEmail) {
+    emailResult = await sendAccountModerationEmail({
+      toEmail: recipientEmail,
+      name: targetUser?.name,
+      action: 'suspended',
+      reason: cleanReason,
+      suspendedUntil,
+      adminEmail: session.email,
+    })
+  }
 
   await logAdminAction({
     adminEmail: session.email,
     adminId: session.uid,
-    action: nextStatus === 'suspended' ? 'SUSPEND_USER' : 'ACTIVATE_USER',
+    action: 'SUSPEND_USER',
     targetType: 'user',
     targetId: userId,
-    details: { newStatus: nextStatus }
+    details: {
+      newStatus: 'suspended',
+      reason: cleanReason,
+      durationHours,
+      suspendedUntil,
+      emailSent: emailResult.sent,
+    },
   })
 
   revalidatePath('/admin/users')
-  return { success: true, status: nextStatus }
+  return {
+    success: true,
+    status: 'suspended',
+    suspended_until: suspendedUntil,
+    suspended_reason: cleanReason,
+    suspended_at: nowIso,
+    suspended_by: session.email,
+    emailSent: emailResult.sent,
+    emailDevMode: emailResult.devMode,
+  }
+}
+
+/**
+ * Revives a suspended user account, re-enables Firebase Auth, and sends a restoration email.
+ */
+export async function reviveUserAccount(userId: string) {
+  const session = await getAdminSession()
+  if (!session) return { error: 'Unauthorized' }
+  if (!userId) return { error: 'User ID is required' }
+
+  const supabase = await getAdminDb()
+  const { data: targetUser } = await supabase
+    .from('users')
+    .select('id, email, cu_email, name')
+    .eq('id', userId)
+    .maybeSingle()
+
+  const { error } = await supabase
+    .from('users')
+    .update({
+      status: 'active',
+      suspended_until: null,
+      suspended_reason: null,
+      suspended_at: null,
+      suspended_by: null,
+    })
+    .eq('id', userId)
+
+  if (error) {
+    return { error: formatMissingUsersModerationSchemaError(error.message) }
+  }
+
+  try {
+    await authAdmin.updateUser(userId, { disabled: false })
+  } catch (fbErr) {
+    console.warn('[REVIVE FIREBASE SYNC WARN]', fbErr)
+  }
+
+  const recipientEmail = targetUser?.email || targetUser?.cu_email
+  let emailResult: { sent: boolean; devMode?: boolean; error?: string } = { sent: false }
+  if (recipientEmail) {
+    emailResult = await sendAccountModerationEmail({
+      toEmail: recipientEmail,
+      name: targetUser?.name,
+      action: 'revived',
+      adminEmail: session.email,
+    })
+  }
+
+  await logAdminAction({
+    adminEmail: session.email,
+    adminId: session.uid,
+    action: 'ACTIVATE_USER',
+    targetType: 'user',
+    targetId: userId,
+    details: { newStatus: 'active', emailSent: emailResult.sent },
+  })
+
+  revalidatePath('/admin/users')
+  return {
+    success: true,
+    status: 'active',
+    emailSent: emailResult.sent,
+    emailDevMode: emailResult.devMode,
+  }
+}
+
+/**
+ * Updates the suspension duration of an already-suspended user and notifies them by email.
+ */
+export async function updateSuspensionDuration(userId: string, durationHours: number | null) {
+  const session = await getAdminSession()
+  if (!session) return { error: 'Unauthorized' }
+  if (!userId) return { error: 'User ID is required' }
+
+  const suspendedUntil =
+    durationHours && durationHours > 0
+      ? new Date(Date.now() + durationHours * 60 * 60 * 1000).toISOString()
+      : null
+
+  const supabase = await getAdminDb()
+  const { data: targetUser } = await supabase
+    .from('users')
+    .select('id, email, cu_email, name, suspended_reason')
+    .eq('id', userId)
+    .maybeSingle()
+
+  const { error } = await supabase
+    .from('users')
+    .update({
+      status: 'suspended',
+      suspended_until: suspendedUntil,
+    })
+    .eq('id', userId)
+
+  if (error) {
+    return { error: formatMissingUsersModerationSchemaError(error.message) }
+  }
+
+  const recipientEmail = targetUser?.email || targetUser?.cu_email
+  let emailResult: { sent: boolean; devMode?: boolean; error?: string } = { sent: false }
+  if (recipientEmail) {
+    emailResult = await sendAccountModerationEmail({
+      toEmail: recipientEmail,
+      name: targetUser?.name,
+      action: 'duration_updated',
+      reason: targetUser?.suspended_reason,
+      suspendedUntil,
+      adminEmail: session.email,
+    })
+  }
+
+  await logAdminAction({
+    adminEmail: session.email,
+    adminId: session.uid,
+    action: 'UPDATE_SUSPENSION_DURATION',
+    targetType: 'user',
+    targetId: userId,
+    details: { durationHours, suspendedUntil, emailSent: emailResult.sent },
+  })
+
+  revalidatePath('/admin/users')
+  return {
+    success: true,
+    suspended_until: suspendedUntil,
+    emailSent: emailResult.sent,
+    emailDevMode: emailResult.devMode,
+  }
+}
+
+/**
+ * Temporarily removes a user account (deletes Supabase profile row & Firebase Auth user)
+ * so the user's email, username, and UID are freed and they can rebuild their account from scratch.
+ */
+export async function temporaryRemoveUserAccount(userId: string) {
+  const session = await getAdminSession()
+  if (!session) return { error: 'Unauthorized' }
+  if (!userId) return { error: 'User ID is required' }
+  if (userId === session.uid) {
+    return { error: 'You cannot remove your own account.' }
+  }
+
+  const supabase = await getAdminDb()
+  const { data: targetUser } = await supabase
+    .from('users')
+    .select('id, email, cu_email, name, username, student_uid')
+    .eq('id', userId)
+    .maybeSingle()
+
+  const { error } = await supabase.from('users').delete().eq('id', userId)
+  if (error) return { error: error.message }
+
+  try {
+    await authAdmin.deleteUser(userId)
+  } catch (fbErr: unknown) {
+    const code = (fbErr as { code?: string })?.code
+    if (code !== 'auth/user-not-found') {
+      console.warn('[TEMP REMOVE FIREBASE WARN]', fbErr)
+    }
+  }
+
+  await logAdminAction({
+    adminEmail: session.email,
+    adminId: session.uid,
+    action: 'TEMP_REMOVE_USER',
+    targetType: 'user',
+    targetId: userId,
+    details: {
+      email: targetUser?.email || targetUser?.cu_email || null,
+      username: targetUser?.username || null,
+      student_uid: targetUser?.student_uid || null,
+      rebuildable: true,
+    },
+  })
+
+  revalidatePath('/admin/users')
+  return { success: true }
+}
+
+/**
+ * Toggles suspension on a user (backward-compatible wrapper)
+ */
+export async function toggleUserSuspension(userId: string, currentStatus?: string) {
+  if (currentStatus === 'suspended') {
+    return reviveUserAccount(userId)
+  }
+  return suspendUserAccount({
+    userId,
+    reason: 'Suspended by administrator',
+    durationHours: null,
+  })
 }
 
 function extractYouTubeId(url: string): string | null {

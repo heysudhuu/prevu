@@ -5,6 +5,7 @@ import { authAdmin } from '@/lib/firebase/server'
 import { generateAcademicDownloadText } from '@/lib/academic-preview/generateAcademicDocument'
 import { enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
+import { recordDownloadEvent } from '@/lib/analytics/tracker'
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
@@ -103,6 +104,16 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         .eq('id', id)
     }
   }
+
+  const ua = request.headers.get('user-agent')?.toLowerCase() || ''
+  const deviceType: 'mobile' | 'desktop' = ua.includes('mobile') ? 'mobile' : 'desktop'
+  await recordDownloadEvent({
+    visitorId: decoded?.uid ? `user_${decoded.uid}` : 'dl_anon',
+    userId: decoded?.uid,
+    resourceId: id,
+    subjectName: enrichedResource?.subjects?.name,
+    deviceType
+  })
 
   // Generate signed URL with branded PREVU_(Subject_name) download filename
   const { data: urlData, error: urlError } = await supabaseAdmin.storage

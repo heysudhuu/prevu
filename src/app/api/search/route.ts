@@ -4,6 +4,7 @@ import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
 import { FALLBACK_SUBJECTS_LIST, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
 import { elasticScore } from '@/lib/search/elasticSearch'
+import { recordSearchQueryEvent } from '@/lib/analytics/tracker'
 
 export const dynamic = 'force-dynamic'
 
@@ -170,6 +171,8 @@ export async function GET(request: NextRequest) {
     }))
 
   const tookMs = Math.max(1, Math.round(performance.now() - startedAt))
+
+  void recordSearchQueryEvent(q, scoredPapers.length + scoredCbt.length + scoredCourses.length)
 
   return NextResponse.json({
     query: q,

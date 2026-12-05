@@ -21,7 +21,9 @@ import {
   ArrowUpRight,
   Search,
   AlertTriangle,
-  Plus
+  Plus,
+  Brain,
+  Bookmark
 } from 'lucide-react'
 import Link from 'next/link'
 import { StatCard } from '@/components/admin/ui/StatCard'
@@ -51,6 +53,24 @@ export default function AnalyticsClient({
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [copiedSql, setCopiedSql] = useState(false)
+  const [activityFilter, setActivityFilter] = useState<'all' | 'view' | 'download' | 'cbt'>('all')
+
+  const recentUserActivity = useMemo(() => {
+    const items = traffic?.recentUserActivity || []
+    if (activityFilter === 'all') return items
+    return items.filter(item => item.type === activityFilter)
+  }, [traffic?.recentUserActivity, activityFilter])
+
+  const formatTimeAgo = (iso: string) => {
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))
+    if (diffSec < 15) return 'just now'
+    if (diffSec < 60) return `${diffSec}s ago`
+    const diffMin = Math.floor(diffSec / 60)
+    if (diffMin < 60) return `${diffMin}m ago`
+    const diffHr = Math.floor(diffMin / 60)
+    if (diffHr < 24) return `${diffHr}h ago`
+    return `${Math.floor(diffHr / 24)}d ago`
+  }
 
   // Polling function for live metrics
   const refreshTraffic = useCallback(async () => {
@@ -195,6 +215,31 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
           </Button>
         </div>
       </div>
+
+      {traffic?.isFallback && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-bold text-amber-200">
+                Analytics database tables are not initialized in Supabase
+              </p>
+              <p className="text-[11px] text-amber-200/80 mt-0.5">
+                Live visitors, page views, and download tracking are running in per-instance fallback mode. Run the SQL migration in Supabase SQL Editor to enable cross-user live telemetry.
+              </p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={copySqlMigration}
+            className="h-8 px-3 text-xs border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 rounded-xl flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+          >
+            {copiedSql ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedSql ? 'Copied SQL!' : 'Copy Analytics SQL'}</span>
+          </Button>
+        </div>
+      )}
 
       {/* ============================================================ */}
       {/* 1. HERO METRICS: LIVE VIEWERS & TODAY'S TRAFFIC */}
@@ -457,6 +502,128 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
               ))
             )}
           </div>
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* 2.5 ALL USERS RECENT ACTIVITY — VIEWS & DOWNLOADS */}
+      {/* ============================================================ */}
+      <div className="p-6 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light shadow-xl space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-prevu-surface-light/60 pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <Users className="w-4 h-4" />
+              </div>
+              <h2 className="text-sm font-bold text-prevu-text">
+                All Users Recent Activity
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                Views &amp; Downloads
+              </span>
+            </div>
+            <p className="text-xs text-prevu-text-muted mt-1">
+              Live feed of what students are viewing, downloading, and practicing across Prevu.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([
+              { id: 'all', label: 'All' },
+              { id: 'view', label: 'Views' },
+              { id: 'download', label: 'Downloads' },
+              { id: 'cbt', label: 'CBT' }
+            ] as const).map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActivityFilter(tab.id)}
+                className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-all border ${
+                  activityFilter === tab.id
+                    ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-200'
+                    : 'bg-prevu-bg/60 border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {recentUserActivity.length === 0 ? (
+            <div className="py-10 text-center text-xs text-prevu-text-muted bg-prevu-bg/40 rounded-xl border border-dashed border-prevu-surface-light">
+              No {activityFilter === 'all' ? 'recent user activity' : `${activityFilter} events`} recorded yet.
+            </div>
+          ) : (
+            recentUserActivity.map(item => {
+              const badgeStyles =
+                item.type === 'download'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  : item.type === 'cbt'
+                  ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                  : item.type === 'bookmark'
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                  : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+
+              const ActionIcon =
+                item.type === 'download'
+                  ? Download
+                  : item.type === 'cbt'
+                  ? Brain
+                  : item.type === 'bookmark'
+                  ? Bookmark
+                  : Eye
+
+              return (
+                <Link
+                  key={item.id}
+                  href={item.path || '/'}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-prevu-bg/60 hover:bg-prevu-bg border border-prevu-surface-light/60 hover:border-prevu-surface-light transition-colors group text-xs"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${badgeStyles}`}>
+                      <ActionIcon className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-prevu-text truncate">
+                          {item.userName}
+                        </span>
+                        <span className="text-[10px] font-mono text-prevu-text-muted">
+                          @{item.username}
+                        </span>
+                        <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase border ${badgeStyles}`}>
+                          {item.type}
+                        </span>
+                      </div>
+                      <p className="text-xs text-prevu-text/90 truncate mt-0.5">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-prevu-text-muted truncate">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {item.deviceType && (
+                      <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-prevu-text-muted">
+                        {item.deviceType === 'mobile' ? (
+                          <Smartphone className="w-3 h-3 text-cyan-400" />
+                        ) : (
+                          <Monitor className="w-3 h-3 text-purple-400" />
+                        )}
+                      </span>
+                    )}
+                    <span className="text-[11px] font-mono text-prevu-text-muted whitespace-nowrap">
+                      {formatTimeAgo(item.timestamp)}
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-prevu-text-muted group-hover:text-prevu-text transition-colors" />
+                  </div>
+                </Link>
+              )
+            })
+          )}
         </div>
       </div>
 

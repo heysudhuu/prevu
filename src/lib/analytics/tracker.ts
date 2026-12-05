@@ -18,6 +18,19 @@ export interface UserPageViewRecord {
   timestamp: number
 }
 
+export interface AllUserActivityItem {
+  id: string
+  type: 'view' | 'download' | 'cbt' | 'bookmark'
+  userName: string
+  username: string
+  userId?: string
+  title: string
+  subtitle: string
+  path: string
+  deviceType?: string
+  timestamp: string
+}
+
 export interface LiveAnalyticsSummary {
   liveVisitorsCount: number
   todayTotalViews: number
@@ -54,6 +67,7 @@ export interface LiveAnalyticsSummary {
       avgResults: number
     }>
   }
+  recentUserActivity: AllUserActivityItem[]
   isFallback: boolean
   lastUpdated: string
 }
@@ -144,10 +158,11 @@ const memoryStore = {
   inFlightTableCheck: null as Promise<boolean> | null
 }
 
-export function recordSearchQueryEvent(query: string, resultCount: number = 0) {
+export async function recordSearchQueryEvent(query: string, resultCount: number = 0) {
   if (!query || query.trim().length < 2) return
+  const cleanQuery = query.trim().slice(0, 100)
   memoryStore.searchQueries.unshift({
-    query: query.trim(),
+    query: cleanQuery,
     resultCount,
     timestamp: Date.now()
   })
@@ -155,6 +170,56 @@ export function recordSearchQueryEvent(query: string, resultCount: number = 0) {
     memoryStore.searchQueries = memoryStore.searchQueries.slice(0, 5000)
   }
   persistFallbackToDisk(true)
+
+  try {
+    const hasTables = await checkTablesExist()
+    if (hasTables) {
+      const supabase = getSupabaseAdmin()
+      await supabase.from('site_page_views').insert({
+        visitor_id: 'search_radar',
+        path: `/search?q=${encodeURIComponent(cleanQuery)}`.slice(0, 150),
+        referrer: `results:${resultCount}`,
+        device_type: 'search',
+        created_at: new Date().toISOString()
+      })
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
+export async function recordDownloadEvent(params: {
+  visitorId: string
+  userId?: string
+  resourceId: string
+  subjectName?: string | null
+  deviceType?: string
+}) {
+  const now = Date.now()
+  const dlPath = `/download/${params.resourceId}`.slice(0, 150)
+  memoryStore.userViews.push({
+    userId: params.userId || params.visitorId,
+    path: dlPath,
+    deviceType: params.deviceType || 'desktop',
+    timestamp: now
+  })
+  persistFallbackToDisk()
+
+  try {
+    const hasTables = await checkTablesExist()
+    if (hasTables) {
+      const supabase = getSupabaseAdmin()
+      await supabase.from('site_page_views').insert({
+        visitor_id: params.visitorId.slice(0, 64),
+        path: dlPath,
+        referrer: params.userId ? `uid:${params.userId}` : 'guest',
+        device_type: params.deviceType || 'desktop',
+        created_at: new Date(now).toISOString()
+      })
+    }
+  } catch {
+    // non-fatal
+  }
 }
 
 function pruneMemoryStore() {
@@ -284,23 +349,31 @@ export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ succe
       return { success: true }
     }
 
-    // Fixed column name: device_type (matches 00010_live_traffic_analytics.sql)
-    await supabase.from('active_visitors').upsert({
-      visitor_id: sanitizedVisitorId,
-      last_path: sanitizedPath,
-      referrer: event.referrer?.slice(0, 200) || null,
-      device_type: deviceType,
-      last_seen_at: new Date().toISOString()
-    })
+    const { error: upsertErr } = await supabase.from('active_visitors').upsert(
+      {
+        visitor_id: sanitizedVisitorId,
+        last_path: sanitizedPath,
+        referrer: event.userId ? `uid:${event.userId}` : event.referrer?.slice(0, 200) || null,
+        device_type: deviceType,
+        last_seen_at: new Date().toISOString()
+      },
+      { onConflict: 'visitor_id' }
+    )
+    if (upsertErr) {
+      console.warn('active_visitors upsert warning:', upsertErr.message)
+    }
 
     if (event.action === 'pageview') {
-      await supabase.from('site_page_views').insert({
+      const { error: insertErr } = await supabase.from('site_page_views').insert({
         visitor_id: sanitizedVisitorId,
         path: sanitizedPath,
-        referrer: event.referrer?.slice(0, 200) || null,
+        referrer: event.userId ? `uid:${event.userId}` : event.referrer?.slice(0, 200) || null,
         device_type: deviceType,
         created_at: new Date().toISOString()
       })
+      if (insertErr) {
+        console.warn('site_page_views insert warning:', insertErr.message)
+      }
     }
   } catch (err) {
     // Reset table cache if table was dropped/unavailable so fallback takes over cleanly
@@ -391,10 +464,14 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
 
       const { data: todayViewsData } = await supabase
         .from('site_page_views')
-        .select('visitor_id, path, created_at')
+        .select('visitor_id, path, referrer, device_type, created_at')
         .gte('created_at', todayStartIso)
+        .order('created_at', { ascending: false })
 
-      const todayViews = (todayViewsData || []).filter(v => !v.path?.startsWith('/admin'))
+      const todaySearchRows = (todayViewsData || []).filter(v => v.path?.startsWith('/search?q='))
+      const todayViews = (todayViewsData || []).filter(
+        v => !v.path?.startsWith('/admin') && !v.path?.startsWith('/search?q=') && !v.path?.startsWith('/download/')
+      )
       const todayTotalViews = todayViews.length
       const uniqueVisitorsSet = new Set(todayViews.map(v => v.visitor_id))
       const todayUniqueVisitors = uniqueVisitorsSet.size
@@ -460,6 +537,58 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
         }
       })
 
+      const dbSearchQueries = todaySearchRows.map(r => {
+        let qStr = ''
+        try {
+          qStr = decodeURIComponent((r.path || '').replace('/search?q=', ''))
+        } catch {
+          qStr = (r.path || '').replace('/search?q=', '')
+        }
+        const resCount = Number((r.referrer || '').replace('results:', '')) || 0
+        return { query: qStr, resultCount: resCount, timestamp: new Date(r.created_at).getTime() }
+      }).filter(q => q.query)
+
+      const searchRadar = (() => {
+        const merged = dbSearchQueries.length > 0 ? dbSearchQueries : memoryStore.searchQueries.filter(q => q.timestamp >= todayStartTs)
+        const zeroResultQueries = merged.filter(q => q.resultCount === 0)
+        const zeroMap: Record<string, { count: number; lastSearchedTs: number }> = {}
+        for (const q of zeroResultQueries) {
+          if (!zeroMap[q.query]) zeroMap[q.query] = { count: 0, lastSearchedTs: q.timestamp }
+          zeroMap[q.query].count++
+          if (q.timestamp > zeroMap[q.query].lastSearchedTs) zeroMap[q.query].lastSearchedTs = q.timestamp
+        }
+        const topZeroResultQueries = Object.entries(zeroMap)
+          .sort((a, b) => b[1].count - a[1].count)
+          .slice(0, 8)
+          .map(([query, data]) => {
+            const diffMin = Math.round((now - data.lastSearchedTs) / 60000)
+            const lastSearched = diffMin < 1 ? 'Just now' : diffMin < 60 ? `${diffMin}m ago` : `${Math.round(diffMin / 60)}h ago`
+            return { query, attempts: data.count, lastSearched }
+          })
+        const queryMap: Record<string, { count: number; totalResults: number }> = {}
+        for (const q of merged) {
+          if (!queryMap[q.query]) queryMap[q.query] = { count: 0, totalResults: 0 }
+          queryMap[q.query].count++
+          queryMap[q.query].totalResults += q.resultCount
+        }
+        const popularQueries = Object.entries(queryMap)
+          .sort((a, b) => b[1].count - a[1].count)
+          .slice(0, 6)
+          .map(([query, data]) => ({
+            query,
+            count: data.count,
+            avgResults: Math.round(data.totalResults / data.count)
+          }))
+        return {
+          totalQueriesToday: merged.length,
+          zeroResultCount: zeroResultQueries.length,
+          topZeroResultQueries,
+          popularQueries
+        }
+      })()
+
+      const recentUserActivity = await getAllUsersRecentActivity(35, todayViewsData || [])
+
       return {
         liveVisitorsCount,
         todayTotalViews,
@@ -468,7 +597,8 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
         dailyHistory,
         topPagesToday,
         activeSessions,
-        searchRadar: computeSearchRadar(),
+        searchRadar,
+        recentUserActivity,
         isFallback: false,
         lastUpdated: new Date().toISOString()
       }
@@ -540,6 +670,8 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
     })
   }
 
+  const recentUserActivity = await getAllUsersRecentActivity(35)
+
   return {
     liveVisitorsCount: memoryLiveCount,
     todayTotalViews,
@@ -549,7 +681,169 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
     topPagesToday,
     activeSessions: activeSessions.slice(0, 10),
     searchRadar: computeSearchRadar(),
+    recentUserActivity,
     isFallback: true,
     lastUpdated: new Date().toISOString()
   }
+}
+
+/**
+ * Aggregates recent user views, downloads, CBT attempts, and bookmarks across all users
+ */
+export async function getAllUsersRecentActivity(
+  limit: number = 35,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  preloadedPageViews?: any[]
+): Promise<AllUserActivityItem[]> {
+  const events: AllUserActivityItem[] = []
+  const userIds = new Set<string>()
+  const paperIds = new Set<string>()
+
+  try {
+    const supabase = getSupabaseAdmin()
+
+    // 1. Recent CBT Attempts + Recent Bookmarks (always available in Supabase)
+    const [{ data: recentCbt }, { data: recentBookmarks }, dbViewsRes] = await Promise.all([
+      supabase
+        .from('cbt_attempts')
+        .select('id, user_id, subject_code, score, total_questions, percentage, updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(15),
+      supabase
+        .from('bookmarks')
+        .select('id, user_id, resource_id, created_at, resources(id, exam_year, subjects(name), exam_types(name))')
+        .order('created_at', { ascending: false })
+        .limit(15),
+      preloadedPageViews
+        ? Promise.resolve({ data: preloadedPageViews })
+        : (await checkTablesExist())
+          ? supabase
+              .from('site_page_views')
+              .select('visitor_id, path, referrer, device_type, created_at')
+              .order('created_at', { ascending: false })
+              .limit(60)
+          : Promise.resolve({ data: [] })
+    ])
+
+    const rawViews = dbViewsRes?.data && dbViewsRes.data.length > 0
+      ? dbViewsRes.data
+      : memoryStore.userViews.slice(-40).reverse().map(v => ({
+          visitor_id: v.userId,
+          path: v.path,
+          referrer: v.userId && !v.userId.startsWith('pv_') ? `uid:${v.userId}` : null,
+          device_type: v.deviceType || 'desktop',
+          created_at: new Date(v.timestamp).toISOString()
+        }))
+
+    for (const v of rawViews) {
+      if (!v.path || v.path.startsWith('/admin') || v.path.startsWith('/search?q=')) continue
+      const uid = typeof v.referrer === 'string' && v.referrer.startsWith('uid:') ? v.referrer.slice(4) : undefined
+      if (uid) userIds.add(uid)
+      const paperMatch = v.path.match(/^\/(?:paper|download)\/([^/?#]+)/)
+      if (paperMatch?.[1]) paperIds.add(paperMatch[1])
+    }
+
+    for (const c of recentCbt || []) {
+      if (c.user_id) userIds.add(c.user_id)
+    }
+    for (const b of recentBookmarks || []) {
+      if (b.user_id) userIds.add(b.user_id)
+    }
+
+    const userMap = new Map<string, { name: string; username: string }>()
+    if (userIds.size > 0) {
+      const { data: profiles } = await supabase
+        .from('users')
+        .select('id, name, username')
+        .in('id', Array.from(userIds))
+      for (const u of profiles || []) {
+        userMap.set(u.id, { name: u.name || 'Student', username: u.username || 'scholar' })
+      }
+    }
+
+    const paperMap = new Map<string, { title: string; subtitle: string }>()
+    if (paperIds.size > 0) {
+      const { data: papers } = await supabase
+        .from('resources')
+        .select('id, exam_year, subjects(name, code), exam_types(name)')
+        .in('id', Array.from(paperIds))
+      for (const p of papers || []) {
+        const subj = (p as { subjects?: { name?: string; code?: string } | null }).subjects
+        const examType = (p as { exam_types?: { name?: string } | null }).exam_types
+        const year = (p as { exam_year?: number | null }).exam_year
+        paperMap.set(String(p.id), {
+          title: subj?.name || 'Academic Document',
+          subtitle: [examType?.name, year, subj?.code].filter(Boolean).join(' • ')
+        })
+      }
+    }
+
+    for (const v of rawViews) {
+      if (!v.path || v.path.startsWith('/admin') || v.path.startsWith('/search?q=')) continue
+      const isDownload = v.path.startsWith('/download/')
+      const paperMatch = v.path.match(/^\/(?:paper|download)\/([^/?#]+)/)
+      const paperMeta = paperMatch?.[1] ? paperMap.get(paperMatch[1]) : undefined
+      const uid = typeof v.referrer === 'string' && v.referrer.startsWith('uid:') ? v.referrer.slice(4) : undefined
+      const profile = uid ? userMap.get(uid) : undefined
+      const maskedVisitor = v.visitor_id ? `${String(v.visitor_id).slice(0, 6)}...` : 'Visitor'
+
+      events.push({
+        id: `${isDownload ? 'dl' : 'vw'}-${v.visitor_id}-${v.created_at}-${v.path}`,
+        type: isDownload ? 'download' : 'view',
+        userName: profile?.name || (uid ? 'Registered Student' : 'Guest Visitor'),
+        username: profile?.username || maskedVisitor,
+        userId: uid,
+        title: isDownload
+          ? `Downloaded: ${paperMeta?.title || 'Study Paper'}`
+          : paperMeta
+            ? `Viewed: ${paperMeta.title}`
+            : v.path === '/'
+              ? 'Opened Home Terminal'
+              : `Visited ${v.path}`,
+        subtitle: paperMeta?.subtitle || v.path,
+        path: isDownload && paperMatch?.[1] ? `/paper/${paperMatch[1]}` : v.path,
+        deviceType: v.device_type || 'desktop',
+        timestamp: v.created_at
+      })
+    }
+
+    for (const c of recentCbt || []) {
+      const profile = c.user_id ? userMap.get(c.user_id) : undefined
+      events.push({
+        id: `cbt-${c.id}`,
+        type: 'cbt',
+        userName: profile?.name || 'Student',
+        username: profile?.username || 'scholar',
+        userId: c.user_id,
+        title: `Completed CBT: ${c.subject_code}`,
+        subtitle: `Score ${c.score}/${c.total_questions} (${c.percentage}%)`,
+        path: `/cbt?subject=${encodeURIComponent(c.subject_code)}`,
+        deviceType: 'web',
+        timestamp: c.updated_at
+      })
+    }
+
+    for (const b of recentBookmarks || []) {
+      const profile = b.user_id ? userMap.get(b.user_id) : undefined
+      const res = (b as { resources?: { exam_year?: number; subjects?: { name?: string } | null; exam_types?: { name?: string } | null } | null }).resources
+      events.push({
+        id: `bm-${b.id}`,
+        type: 'bookmark',
+        userName: profile?.name || 'Student',
+        username: profile?.username || 'scholar',
+        userId: b.user_id,
+        title: `Saved: ${res?.subjects?.name || 'Study Paper'}`,
+        subtitle: [res?.exam_types?.name || 'PYQ', res?.exam_year].filter(Boolean).join(' • '),
+        path: `/paper/${b.resource_id}`,
+        deviceType: 'web',
+        timestamp: b.created_at
+      })
+    }
+  } catch (err) {
+    console.warn('Error assembling all-users activity:', err)
+  }
+
+  return events
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, limit)
 }

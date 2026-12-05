@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, BookOpen, MessageSquare, Shield, User, Sparkles } from 'lucide-react'
+import { Home, BookOpen, Brain, MessageSquare, User } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 
 export default function MobileBottomNav() {
@@ -23,15 +23,15 @@ export default function MobileBottomNav() {
       exact: false,
     },
     {
-      href: '/requests',
-      label: 'Community',
-      icon: MessageSquare,
+      href: '/cbt',
+      label: 'CBT Arena',
+      icon: Brain,
       exact: false,
     },
     {
-      href: '/vault',
-      label: 'Vault',
-      icon: Shield,
+      href: '/requests',
+      label: 'Community',
+      icon: MessageSquare,
       exact: false,
     },
     {

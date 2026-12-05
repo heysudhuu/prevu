@@ -9,7 +9,6 @@ import {
   TrendingUp,
   Activity,
   RefreshCw,
-  Clock,
   Eye,
   Globe,
   Radio,
@@ -54,6 +53,7 @@ export default function AnalyticsClient({
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [copiedSql, setCopiedSql] = useState(false)
   const [activityFilter, setActivityFilter] = useState<'all' | 'view' | 'download' | 'cbt'>('all')
+  const [nowMs, setNowMs] = useState<number>(() => Date.now())
 
   const recentUserActivity = useMemo(() => {
     const items = traffic?.recentUserActivity || []
@@ -62,7 +62,7 @@ export default function AnalyticsClient({
   }, [traffic?.recentUserActivity, activityFilter])
 
   const formatTimeAgo = (iso: string) => {
-    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))
+    const diffSec = Math.max(0, Math.floor((nowMs - new Date(iso).getTime()) / 1000))
     if (diffSec < 15) return 'just now'
     if (diffSec < 60) return `${diffSec}s ago`
     const diffMin = Math.floor(diffSec / 60)
@@ -80,6 +80,7 @@ export default function AnalyticsClient({
       if (res.ok) {
         const data = await res.json()
         setTraffic(data)
+        setNowMs(Date.now())
       } else if (res.status === 401) {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('auth-refresh-needed'))

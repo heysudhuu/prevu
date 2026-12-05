@@ -6,14 +6,11 @@ import { submitStudentSuggestion } from '@/app/suggestions/actions'
 import { 
   HelpCircle, 
   ChevronDown, 
-  MessageSquare, 
   Send, 
   Check, 
   Lightbulb, 
-  Sparkles, 
   Users, 
-  ArrowUpRight,
-  ShieldCheck
+  ArrowUpRight
 } from 'lucide-react'
 
 export default function CommunityAndFaqSection() {
@@ -194,15 +191,15 @@ export default function CommunityAndFaqSection() {
                 <form onSubmit={handleSuggestionSubmit} className="space-y-2.5 font-mono text-xs">
                   {/* Category Pills */}
                   <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
-                    {[
+                    {([
                       { id: 'idea', label: '💡 Idea' },
                       { id: 'subject', label: '📚 Missing Subject' },
                       { id: 'bug', label: '🐛 Bug' }
-                    ].map(c => (
+                    ] as const).map(c => (
                       <button
                         key={c.id}
                         type="button"
-                        onClick={() => setCategory(c.id as any)}
+                        onClick={() => setCategory(c.id)}
                         className={`px-2 py-0.5 rounded-md text-[10px] border transition-all shrink-0 ${
                           category === c.id
                             ? 'bg-[#21262d] text-emerald-400 border-emerald-500/40 font-bold'

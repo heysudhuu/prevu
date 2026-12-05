@@ -37,6 +37,7 @@ const QUICK_PROMPTS = [
 export default function GlobalAcademicChatbot() {
   const [isOpen, setIsOpen] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
+  const [isHiddenOnMobileScroll, setIsHiddenOnMobileScroll] = useState(false)
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -51,6 +52,31 @@ export default function GlobalAcademicChatbot() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  // Auto-hide mobile floating trigger when scrolling down or near bottom pagination
+  useEffect(() => {
+    let lastY = window.scrollY
+    const handleScroll = () => {
+      const currentY = window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      const winHeight = window.innerHeight
+      const nearBottom = docHeight > winHeight + 120 && winHeight + currentY >= docHeight - 220
+
+      if (nearBottom) {
+        setIsHiddenOnMobileScroll(true)
+      } else if (currentY < 80) {
+        setIsHiddenOnMobileScroll(false)
+      } else if (currentY > lastY + 12) {
+        setIsHiddenOnMobileScroll(true)
+      } else if (currentY < lastY - 12) {
+        setIsHiddenOnMobileScroll(false)
+      }
+      lastY = currentY
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   // Listen for custom trigger events from anywhere in the app (e.g. mascot or buttons)
   useEffect(() => {
@@ -233,17 +259,24 @@ export default function GlobalAcademicChatbot() {
   return (
     <>
       {/* Floating Trigger Pill */}
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-28 z-40">
+      <div
+        className={`fixed bottom-20 right-3 sm:bottom-6 sm:right-28 z-40 transition-all duration-200 ${
+          isHiddenOnMobileScroll && !isOpen
+            ? 'translate-y-4 opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto'
+            : 'translate-y-0 opacity-100'
+        }`}
+      >
         <motion.button
           onClick={() => setIsOpen(prev => !prev)}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0d1117] hover:bg-[#161b22] border-2 border-[#238636] shadow-xl shadow-[#238636]/20 text-[#e6edf3] font-mono text-xs transition-colors backdrop-blur-md group"
+          className="flex items-center gap-1.5 sm:gap-2.5 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#0d1117]/95 hover:bg-[#161b22] border-2 border-[#238636] shadow-xl shadow-[#238636]/20 text-[#e6edf3] font-mono text-xs transition-colors backdrop-blur-md group"
           title="Open Vee AI Academic Chatbot"
         >
           <VeeMascotIcon size="sm" showStatusDot animated />
           <span className="font-semibold tracking-wide flex items-center gap-1.5">
-            Ask Vee AI
+            <span className="sm:hidden">Vee</span>
+            <span className="hidden sm:inline">Ask Vee AI</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#238636]/20 text-[#3fb950] border border-[#238636]/40 hidden sm:inline-block">
               gpt-4o-mini
             </span>

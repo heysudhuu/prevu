@@ -32,6 +32,21 @@ CREATE INDEX IF NOT EXISTS idx_site_page_views_created_at ON site_page_views (cr
 CREATE INDEX IF NOT EXISTS idx_site_page_views_visitor_created ON site_page_views (visitor_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_site_page_views_path ON site_page_views (path);
 
+-- Ensure columns exist if tables were created by an earlier schema
+ALTER TABLE IF EXISTS active_visitors
+    ADD COLUMN IF NOT EXISTS last_path TEXT NOT NULL DEFAULT '/',
+    ADD COLUMN IF NOT EXISTS referrer TEXT,
+    ADD COLUMN IF NOT EXISTS device_type TEXT DEFAULT 'desktop',
+    ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL;
+
+ALTER TABLE IF EXISTS site_page_views
+    ADD COLUMN IF NOT EXISTS visitor_id TEXT,
+    ADD COLUMN IF NOT EXISTS path TEXT,
+    ADD COLUMN IF NOT EXISTS referrer TEXT,
+    ADD COLUMN IF NOT EXISTS device_type TEXT DEFAULT 'desktop',
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL;
+
 -- 3. Disable RLS or grant open write access for anonymous visitor telemetry
 ALTER TABLE IF EXISTS active_visitors DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;

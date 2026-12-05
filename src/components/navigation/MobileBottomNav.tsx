@@ -50,9 +50,9 @@ export default function MobileBottomNav() {
   return (
     <nav 
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090d]/92 backdrop-blur-2xl border-t border-prevu-surface-light/80 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] px-2 py-1 safe-area-pb"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090d]/92 backdrop-blur-2xl border-t border-prevu-surface-light/80 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] px-2 py-1 safe-area-pb [perspective:800px]"
     >
-      <div className="flex items-center justify-around max-w-md mx-auto">
+      <div className="flex items-center justify-around max-w-md mx-auto [transform-style:preserve-3d]">
         {navItems.map((item) => {
           const isActive = item.exact 
             ? pathname === item.href 
@@ -65,7 +65,13 @@ export default function MobileBottomNav() {
               key={item.href}
               href={item.href}
               prefetch={item.href === '/dashboard' ? false : undefined}
-              className={`relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-colors duration-200 ${
+              className={`relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all duration-200 [transform-style:preserve-3d] ${
+                shouldReduceMotion
+                  ? ''
+                  : isActive
+                    ? '[transform:translateZ(18px)_translateY(-2px)] hover:[transform:perspective(500px)_rotateX(10deg)_translateZ(18px)]'
+                    : 'hover:[transform:perspective(500px)_rotateX(10deg)_translateZ(10px)] active:[transform:perspective(500px)_rotateX(14deg)_translateZ(6px)]'
+              } ${
                 isActive 
                   ? 'text-white font-bold' 
                   : 'text-prevu-text-muted hover:text-white font-medium'

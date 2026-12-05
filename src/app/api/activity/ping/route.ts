@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { recordVisitorEvent } from '@/lib/analytics/tracker'
+import { recordSearchQueryEvent, recordVisitorEvent } from '@/lib/analytics/tracker'
 import { authAdmin } from '@/lib/firebase/server'
 
 export async function POST(request: NextRequest) {
@@ -18,13 +18,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { visitorId, path, referrer, deviceType, action } = body || {}
+    const { visitorId, path, referrer, deviceType, action, query, resultCount } = body || {}
 
     if (!visitorId || typeof visitorId !== 'string') {
       return NextResponse.json({ ok: false }, { status: 400 })
     }
 
-    const validAction = action === 'heartbeat' || action === 'leave' ? action : 'pageview'
+    const validAction =
+      action === 'heartbeat' || action === 'leave' || action === 'search'
+        ? action
+        : 'pageview'
 
     let userId: string | undefined
     if (validAction !== 'leave') {
@@ -37,6 +40,18 @@ export async function POST(request: NextRequest) {
           // Invalid/expired token, treat as anonymous
         }
       }
+    }
+
+    if (validAction === 'search') {
+      if (typeof query === 'string' && query.trim().length >= 2) {
+        await recordSearchQueryEvent(
+          query,
+          typeof resultCount === 'number' ? resultCount : 0,
+          visitorId,
+          userId
+        )
+      }
+      return NextResponse.json({ ok: true })
     }
 
     await recordVisitorEvent({

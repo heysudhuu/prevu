@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
 import { 
   BookOpen, 
   Sparkles, 
@@ -182,6 +183,8 @@ export default function StudyMaterialClient({
       return true
     })
   }, [initialMaterials, allResources, viewMode, selectedYear, selectedSem, selectedBranch, selectedCategory, searchQuery])
+
+  useDebouncedSearchTelemetry(searchQuery, filteredMaterials.length)
 
   const handleResetFilters = () => {
     setSelectedYear(0)

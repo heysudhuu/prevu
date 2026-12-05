@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
 import { 
   GraduationCap, 
   Search, 
@@ -44,6 +45,8 @@ export default function SubjectsClient({ initialSubjects }: SubjectsClientProps)
       return matchesSem && matchesQuery
     })
   }, [initialSubjects, selectedSem, searchQuery])
+
+  useDebouncedSearchTelemetry(searchQuery, filteredSubjects.length)
 
   // Group by semester for 'ALL' view
   const groupedBySemester = useMemo(() => {

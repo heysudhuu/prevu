@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import SignOutButton from '@/components/auth/SignOutButton'
 import ThemeSwitcherDropdown from '@/components/theme/ThemeSwitcherDropdown'
+import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
 import {
   ShieldCheck,
   ShieldAlert,
@@ -227,6 +228,8 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
     if (!q) return true
     return s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
   })
+
+  useDebouncedSearchTelemetry(cbtSearchQuery, filteredCbtSubjects.length)
 
   const currentSemCbt = filteredCbtSubjects.filter(s => s.semester === activeSem)
   const otherSemCbt = filteredCbtSubjects.filter(s => s.semester !== activeSem)

@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { generateTestQuestions, mergeSubjectsWithOverrides } from '@/lib/cbt/cbtRegistry'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
 import { elasticScore } from '@/lib/search/elasticSearch'
+import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
 import { CbtSubject, CbtExamConfig, CbtLeaderboardEntry, CbtSubjectOverride, CbtQuestionOverride } from '@/lib/cbt/types'
 import {
   Play,
@@ -163,6 +164,8 @@ export default function CbtArenaHub({
       .sort((a, b) => b.score - a.score)
       .map(x => x.subject)
   }, [readySubjectsList, selectedCategory, searchQuery])
+
+  useDebouncedSearchTelemetry(searchQuery, liveFilteredSubjects.length)
 
   const drawerSubject = useMemo(
     () => (drawerSubjectCode ? subjects.find(s => s.code === drawerSubjectCode) || null : null),

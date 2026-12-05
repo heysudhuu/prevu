@@ -17,6 +17,7 @@ import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
 import { FALLBACK_SUBJECTS_LIST } from '@/lib/constants/fallbackSubjects'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
 import { elasticScore } from '@/lib/search/elasticSearch'
+import { trackSearchQueryClient } from '@/lib/analytics/trackSearchClient'
 
 interface ElasticPaperHit {
   id: string
@@ -242,7 +243,11 @@ export default function ElasticSearchBar({
       return
     }
     setIsOpen(false)
-    onSubmitSearch(query.trim())
+    const trimmed = query.trim()
+    if (trimmed.length >= 2) {
+      trackSearchQueryClient(trimmed, flatItems.length)
+    }
+    onSubmitSearch(trimmed)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

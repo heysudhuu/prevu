@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PREVU_THEMES } from '@/lib/constants/themes'
+import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
 import {
   Search,
   BookOpen,
@@ -206,6 +207,8 @@ export default function GlobalCommandPalette() {
         item.subtitle.toLowerCase().includes(query.toLowerCase()) ||
         item.category.toLowerCase().includes(query.toLowerCase())
       )
+
+  useDebouncedSearchTelemetry(query, filteredItems.length)
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {

@@ -68,6 +68,7 @@ export interface LiveAnalyticsSummary {
     }>
   }
   recentUserActivity: AllUserActivityItem[]
+  dbWriteError?: string | null
   isFallback: boolean
   lastUpdated: string
 }
@@ -155,12 +156,26 @@ const memoryStore = {
   userViews: initialDisk.userViews as UserPageViewRecord[],
   tableCheckAt: 0,
   tablesExist: false,
-  inFlightTableCheck: null as Promise<boolean> | null
+  inFlightTableCheck: null as Promise<boolean> | null,
+  dbWriteError: null as string | null
 }
 
-export async function recordSearchQueryEvent(query: string, resultCount: number = 0) {
+function formatAnonHandle(visitorId?: string | null): string {
+  const raw = String(visitorId || 'guest').replace(/[^a-zA-Z0-9]/g, '')
+  const suffix = raw.slice(-6).toLowerCase() || 'guest'
+  return `anon_${suffix}`
+}
+
+export async function recordSearchQueryEvent(
+  query: string,
+  resultCount: number = 0,
+  visitorId?: string,
+  userId?: string
+) {
   if (!query || query.trim().length < 2) return
   const cleanQuery = query.trim().slice(0, 100)
+  const searchPath = `/search?q=${encodeURIComponent(cleanQuery)}`.slice(0, 150)
+  const cleanVisitor = (visitorId || (userId ? `user_${userId}` : 'search_anon')).slice(0, 64)
   memoryStore.searchQueries.unshift({
     query: cleanQuery,
     resultCount,
@@ -169,19 +184,29 @@ export async function recordSearchQueryEvent(query: string, resultCount: number 
   if (memoryStore.searchQueries.length > 5000) {
     memoryStore.searchQueries = memoryStore.searchQueries.slice(0, 5000)
   }
+  memoryStore.userViews.push({
+    userId: userId || cleanVisitor,
+    path: searchPath,
+    deviceType: 'web',
+    timestamp: Date.now()
+  })
   persistFallbackToDisk(true)
 
   try {
     const hasTables = await checkTablesExist()
     if (hasTables) {
       const supabase = getSupabaseAdmin()
-      await supabase.from('site_page_views').insert({
-        visitor_id: 'search_radar',
-        path: `/search?q=${encodeURIComponent(cleanQuery)}`.slice(0, 150),
-        referrer: `results:${resultCount}`,
+      const { error } = await supabase.from('site_page_views').insert({
+        visitor_id: cleanVisitor,
+        path: searchPath,
+        referrer: userId ? `uid:${userId}|results:${resultCount}` : `results:${resultCount}`,
         device_type: 'search',
         created_at: new Date().toISOString()
       })
+      if (error) {
+        memoryStore.dbWriteError = error.message
+        console.warn('site_page_views search insert warning:', error.message)
+      }
     }
   } catch {
     // non-fatal
@@ -209,13 +234,17 @@ export async function recordDownloadEvent(params: {
     const hasTables = await checkTablesExist()
     if (hasTables) {
       const supabase = getSupabaseAdmin()
-      await supabase.from('site_page_views').insert({
+      const { error } = await supabase.from('site_page_views').insert({
         visitor_id: params.visitorId.slice(0, 64),
         path: dlPath,
         referrer: params.userId ? `uid:${params.userId}` : 'guest',
         device_type: params.deviceType || 'desktop',
         created_at: new Date(now).toISOString()
       })
+      if (error) {
+        memoryStore.dbWriteError = error.message
+        console.warn('site_page_views download insert warning:', error.message)
+      }
     }
   } catch {
     // non-fatal
@@ -322,14 +351,12 @@ export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ succe
         path: sanitizedPath,
         timestamp: now
       })
-      if (event.userId) {
-        memoryStore.userViews.push({
-          userId: event.userId,
-          path: sanitizedPath,
-          deviceType,
-          timestamp: now
-        })
-      }
+      memoryStore.userViews.push({
+        userId: event.userId || sanitizedVisitorId,
+        path: sanitizedPath,
+        deviceType,
+        timestamp: now
+      })
       pruneMemoryStore()
       persistFallbackToDisk()
     }
@@ -360,7 +387,10 @@ export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ succe
       { onConflict: 'visitor_id' }
     )
     if (upsertErr) {
+      memoryStore.dbWriteError = upsertErr.message
       console.warn('active_visitors upsert warning:', upsertErr.message)
+    } else {
+      memoryStore.dbWriteError = null
     }
 
     if (event.action === 'pageview') {
@@ -372,6 +402,7 @@ export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ succe
         created_at: new Date().toISOString()
       })
       if (insertErr) {
+        memoryStore.dbWriteError = insertErr.message
         console.warn('site_page_views insert warning:', insertErr.message)
       }
     }
@@ -544,7 +575,8 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
         } catch {
           qStr = (r.path || '').replace('/search?q=', '')
         }
-        const resCount = Number((r.referrer || '').replace('results:', '')) || 0
+        const resMatch = (r.referrer || '').match(/results:(\d+)/)
+        const resCount = resMatch ? Number(resMatch[1]) || 0 : 0
         return { query: qStr, resultCount: resCount, timestamp: new Date(r.created_at).getTime() }
       }).filter(q => q.query)
 
@@ -587,7 +619,10 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
         }
       })()
 
-      const recentUserActivity = await getAllUsersRecentActivity(35, todayViewsData || [])
+      const recentUserActivity = await getAllUsersRecentActivity(
+        35,
+        todayViewsData && todayViewsData.length >= 25 ? todayViewsData : undefined
+      )
 
       return {
         liveVisitorsCount,
@@ -599,7 +634,8 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
         activeSessions,
         searchRadar,
         recentUserActivity,
-        isFallback: false,
+        dbWriteError: memoryStore.dbWriteError,
+        isFallback: Boolean(memoryStore.dbWriteError),
         lastUpdated: new Date().toISOString()
       }
     } catch (err) {
@@ -725,19 +761,24 @@ export async function getAllUsersRecentActivity(
           : Promise.resolve({ data: [] })
     ])
 
+    const memViews = memoryStore.userViews.slice(-40).reverse().map(v => ({
+      visitor_id: v.userId,
+      path: v.path,
+      referrer: v.userId && !v.userId.startsWith('pv_') && !v.userId.startsWith('dl_') && !v.userId.startsWith('search_')
+        ? `uid:${v.userId}`
+        : null,
+      device_type: v.deviceType || 'desktop',
+      created_at: new Date(v.timestamp).toISOString()
+    }))
+
     const rawViews = dbViewsRes?.data && dbViewsRes.data.length > 0
       ? dbViewsRes.data
-      : memoryStore.userViews.slice(-40).reverse().map(v => ({
-          visitor_id: v.userId,
-          path: v.path,
-          referrer: v.userId && !v.userId.startsWith('pv_') ? `uid:${v.userId}` : null,
-          device_type: v.deviceType || 'desktop',
-          created_at: new Date(v.timestamp).toISOString()
-        }))
+      : memViews
 
     for (const v of rawViews) {
-      if (!v.path || v.path.startsWith('/admin') || v.path.startsWith('/search?q=')) continue
-      const uid = typeof v.referrer === 'string' && v.referrer.startsWith('uid:') ? v.referrer.slice(4) : undefined
+      if (!v.path || v.path.startsWith('/admin')) continue
+      const uidMatch = typeof v.referrer === 'string' ? v.referrer.match(/uid:([^|]+)/) : null
+      const uid = uidMatch?.[1]
       if (uid) userIds.add(uid)
       const paperMatch = v.path.match(/^\/(?:paper|download)\/([^/?#]+)/)
       if (paperMatch?.[1]) paperIds.add(paperMatch[1])
@@ -779,29 +820,40 @@ export async function getAllUsersRecentActivity(
     }
 
     for (const v of rawViews) {
-      if (!v.path || v.path.startsWith('/admin') || v.path.startsWith('/search?q=')) continue
+      if (!v.path || v.path.startsWith('/admin')) continue
       const isDownload = v.path.startsWith('/download/')
+      const isSearch = v.path.startsWith('/search?q=')
       const paperMatch = v.path.match(/^\/(?:paper|download)\/([^/?#]+)/)
       const paperMeta = paperMatch?.[1] ? paperMap.get(paperMatch[1]) : undefined
-      const uid = typeof v.referrer === 'string' && v.referrer.startsWith('uid:') ? v.referrer.slice(4) : undefined
+      const uidMatch = typeof v.referrer === 'string' ? v.referrer.match(/uid:([^|]+)/) : null
+      const uid = uidMatch?.[1]
       const profile = uid ? userMap.get(uid) : undefined
-      const maskedVisitor = v.visitor_id ? `${String(v.visitor_id).slice(0, 6)}...` : 'Visitor'
+      const anonHandle = formatAnonHandle(v.visitor_id)
+
+      let title = v.path === '/' ? 'Opened Home Terminal' : `Visited ${v.path}`
+      if (isDownload) {
+        title = `Downloaded: ${paperMeta?.title || 'Study Paper'}`
+      } else if (isSearch) {
+        let qText = ''
+        try {
+          qText = decodeURIComponent(v.path.replace('/search?q=', ''))
+        } catch {
+          qText = v.path.replace('/search?q=', '')
+        }
+        title = `Searched: "${qText}"`
+      } else if (paperMeta) {
+        title = `Viewed: ${paperMeta.title}`
+      }
 
       events.push({
         id: `${isDownload ? 'dl' : 'vw'}-${v.visitor_id}-${v.created_at}-${v.path}`,
         type: isDownload ? 'download' : 'view',
-        userName: profile?.name || (uid ? 'Registered Student' : 'Guest Visitor'),
-        username: profile?.username || maskedVisitor,
+        userName: profile?.name || (uid ? 'Registered Student' : 'Anonymous Visitor'),
+        username: profile?.username || anonHandle,
         userId: uid,
-        title: isDownload
-          ? `Downloaded: ${paperMeta?.title || 'Study Paper'}`
-          : paperMeta
-            ? `Viewed: ${paperMeta.title}`
-            : v.path === '/'
-              ? 'Opened Home Terminal'
-              : `Visited ${v.path}`,
+        title,
         subtitle: paperMeta?.subtitle || v.path,
-        path: isDownload && paperMatch?.[1] ? `/paper/${paperMatch[1]}` : v.path,
+        path: isDownload && paperMatch?.[1] ? `/paper/${paperMatch[1]}` : isSearch ? '/browse' : v.path,
         deviceType: v.device_type || 'desktop',
         timestamp: v.created_at
       })

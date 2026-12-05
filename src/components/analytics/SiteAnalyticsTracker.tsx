@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
 const VISITOR_STORAGE_KEY = 'prevu_vid_v1'
+const VISITOR_COOKIE_NAME = 'prevu_vid'
 
 function getOrCreateVisitorId(): string {
   if (typeof window === 'undefined') return 'server'
@@ -14,6 +15,11 @@ function getOrCreateVisitorId(): string {
       const timePart = Date.now().toString(36)
       id = `pv_${timePart}_${randomPart}`
       localStorage.setItem(VISITOR_STORAGE_KEY, id)
+    }
+    try {
+      document.cookie = `${VISITOR_COOKIE_NAME}=${encodeURIComponent(id)}; path=/; max-age=31536000; SameSite=Lax`
+    } catch {
+      // Ignore cookie write errors
     }
     return id
   } catch {
@@ -33,18 +39,19 @@ function detectDevice(): 'mobile' | 'tablet' | 'desktop' {
   return 'desktop'
 }
 
-function sendBeaconOrFetch(payload: Record<string, unknown>) {
+function sendBeaconOrFetch(payload: Record<string, unknown>, preferBeacon = false) {
   const data = JSON.stringify(payload)
-  if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+  if (preferBeacon && typeof navigator !== 'undefined' && navigator.sendBeacon) {
     const blob = new Blob([data], { type: 'application/json' })
-    const sent = navigator.sendBeacon('/api/analytics/track', blob)
+    const sent = navigator.sendBeacon('/api/activity/ping', blob)
     if (sent) return
   }
 
-  fetch('/api/analytics/track', {
+  fetch('/api/activity/ping', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: data,
+    credentials: 'same-origin',
     keepalive: true
   }).catch(() => {
     // Silent fail so user browsing experience is never interrupted
@@ -104,7 +111,7 @@ export function SiteAnalyticsTracker() {
         path: pathname,
         deviceType,
         action: 'leave'
-      })
+      }, true)
     }
 
     document.addEventListener('visibilitychange', handleVisibilityChange)

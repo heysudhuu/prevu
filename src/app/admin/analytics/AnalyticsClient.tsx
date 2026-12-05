@@ -222,10 +222,14 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-bold text-amber-200">
-                Analytics database tables are not initialized in Supabase
+                {traffic?.dbWriteError
+                  ? 'Supabase analytics write error detected'
+                  : 'Analytics database tables are not initialized in Supabase'}
               </p>
               <p className="text-[11px] text-amber-200/80 mt-0.5">
-                Live visitors, page views, and download tracking are running in per-instance fallback mode. Run the SQL migration in Supabase SQL Editor to enable cross-user live telemetry.
+                {traffic?.dbWriteError
+                  ? `Database rejected telemetry write (${traffic.dbWriteError}). Re-run the analytics SQL migration to grant write access / disable RLS.`
+                  : 'Live visitors, page views, and download tracking are running in per-instance fallback mode. Run the SQL migration in Supabase SQL Editor to enable cross-user live telemetry.'}
               </p>
             </div>
           </div>

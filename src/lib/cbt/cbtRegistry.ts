@@ -376,11 +376,11 @@ export const CBT_SUBJECTS: CbtSubject[] = [
   },
   {
     code: 'LOG-301',
-    name: 'Logical Reasoning & Analytical Puzzles',
+    name: 'Aptitude',
     semester: 5,
     year: 3,
     category: 'aptitude',
-    categoryLabel: 'Logical Reasoning',
+    categoryLabel: 'Aptitude',
     totalQuestions: LOG301_QUESTIONS.length,
     description: 'Dedicated logical reasoning and spatial orientation bank for campus placements: Blood Relations, Direction Sense, Cubes & Dice, Coding-Decoding, Syllogisms, and Analytical Grids.',
     topics: [

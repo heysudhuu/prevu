@@ -5,6 +5,7 @@ import { APT301_PERCENTAGES_EXTENDED } from './apt301_percentages_extended'
 import { APT301_AGES_EXTENDED } from './apt301_ages_extended'
 import { APT_SYLLABUS_UNIT1_2 } from './apt_syllabus_unit1_2'
 import { APT_SYLLABUS_UNIT3 } from './apt_syllabus_unit3'
+import { LOG301_COMPENDIUM_QUESTIONS } from './log301_compendium'
 
 const LOGICAL_REASONING_TOPICS = new Set([
   'blood-relations',
@@ -22,7 +23,8 @@ const ALL_APTITUDE_RAW: CbtQuestion[] = [
   ...APT301_PERCENTAGES_EXTENDED,
   ...APT301_AGES_EXTENDED,
   ...APT_SYLLABUS_UNIT1_2,
-  ...APT_SYLLABUS_UNIT3
+  ...APT_SYLLABUS_UNIT3,
+  ...LOG301_COMPENDIUM_QUESTIONS
 ]
 
 /**
@@ -46,7 +48,7 @@ export const LOG301_QUESTIONS: CbtQuestion[] = ALL_APTITUDE_RAW
   .map(q => ({
     ...q,
     subjectCode: 'LOG-301',
-    subjectName: 'Logical Reasoning & Analytical Puzzles'
+    subjectName: 'Aptitude'
   }))
 
 export { APT301_100_QUESTIONS } from './apt301_set100'

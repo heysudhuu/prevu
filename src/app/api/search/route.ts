@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
+import { authAdmin } from '@/lib/firebase/server'
 import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
 import { FALLBACK_SUBJECTS_LIST, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
@@ -172,7 +173,24 @@ export async function GET(request: NextRequest) {
 
   const tookMs = Math.max(1, Math.round(performance.now() - startedAt))
 
-  void recordSearchQueryEvent(q, scoredPapers.length + scoredCbt.length + scoredCourses.length)
+  const cookieVid = request.cookies.get('prevu_vid')?.value
+  let searchUserId: string | undefined
+  const token = request.cookies.get('firebase-token')?.value
+  if (token) {
+    try {
+      const decoded = await authAdmin.verifyIdToken(token)
+      searchUserId = decoded.uid
+    } catch {
+      // Anonymous visitor
+    }
+  }
+
+  void recordSearchQueryEvent(
+    q,
+    scoredPapers.length + scoredCbt.length + scoredCourses.length,
+    cookieVid,
+    searchUserId
+  )
 
   return NextResponse.json({
     query: q,

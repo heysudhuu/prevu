@@ -107,8 +107,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
   const ua = request.headers.get('user-agent')?.toLowerCase() || ''
   const deviceType: 'mobile' | 'desktop' = ua.includes('mobile') ? 'mobile' : 'desktop'
+  const cookieVid = request.cookies.get('prevu_vid')?.value
   await recordDownloadEvent({
-    visitorId: decoded?.uid ? `user_${decoded.uid}` : 'dl_anon',
+    visitorId: decoded?.uid ? `user_${decoded.uid}` : cookieVid || 'dl_anon',
     userId: decoded?.uid,
     resourceId: id,
     subjectName: enrichedResource?.subjects?.name,

@@ -58,6 +58,10 @@ export default async function StudentDashboardPage({
 
   const isAdmin = userProfile?.role === 'admin' || userProfile?.role === 'super_admin' || isSuperAdminEmail(decoded.email)
 
+  if (userProfile && !userProfile.student_uid && !isAdmin) {
+    redirect('/onboarding?redirect=/dashboard')
+  }
+
   // Fetch resources uploaded by this student
   const { data: myResources } = await supabase
     .from('resources')

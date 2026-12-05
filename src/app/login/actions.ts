@@ -316,7 +316,7 @@ export async function syncUserToServer(
     // Check if user exists
     const { data: existingUser } = await supabase
       .from('users')
-      .select('id, name, username, role')
+      .select('id, name, username, role, student_uid')
       .eq('id', uid)
       .maybeSingle()
 
@@ -427,7 +427,9 @@ export async function syncUserToServer(
       }
     }
 
-    return { success: true, role: finalRole, isNewUser: !existingUser }
+    const needsOnboarding = !isSuperAdmin && (!existingUser ? !cleanUid : !existingUser.student_uid)
+
+    return { success: true, role: finalRole, isNewUser: !existingUser, needsOnboarding }
   } catch (error: Error | unknown) {
     console.error('Error syncing user:', error)
     if (error instanceof Error) {
@@ -455,5 +457,84 @@ export async function refreshAuthCookie(idToken: string) {
   } catch (error) {
     console.error('Error refreshing token cookie:', error)
     return { success: false }
+  }
+}
+
+/**
+ * Completes 1st-time Google sign-in onboarding by saving profile & academic details.
+ */
+export async function completeGoogleOnboardingAction(input: {
+  name: string
+  username: string
+  studentUid: string
+  branch: string
+  currentSemester: number
+}): Promise<{ success?: boolean; error?: string }> {
+  try {
+    const cookieStore = await cookies()
+    const token = cookieStore.get('firebase-token')?.value
+    if (!token) {
+      return { error: 'Session expired. Please sign in with Google again.' }
+    }
+
+    const decoded = await authAdmin.verifyIdToken(token)
+    const uid = decoded.uid
+
+    const cleanName = input.name.trim()
+    const cleanUsername = input.username.trim().toLowerCase()
+    const cleanUid = input.studentUid.trim().toUpperCase()
+    const cleanBranch = input.branch.trim() || 'BE-CSE'
+    const validSemester =
+      typeof input.currentSemester === 'number' && input.currentSemester >= 1 && input.currentSemester <= 8
+        ? input.currentSemester
+        : 1
+
+    if (cleanName.length < 2) {
+      return { error: 'Please enter your full name.' }
+    }
+    if (cleanUsername.length < 3 || !/^[a-zA-Z0-9_.-]+$/.test(cleanUsername)) {
+      return { error: 'Username must be at least 3 characters (letters, numbers, _, ., -).' }
+    }
+    if (cleanUid.length < 4 || !/^[A-Z0-9_-]+$/.test(cleanUid)) {
+      return { error: 'Please enter a valid University UID (at least 4 characters).' }
+    }
+    if (cleanUid.toLowerCase() === cleanUsername) {
+      return { error: 'Username and University UID must be different.' }
+    }
+
+    const supabase = getSupabaseAdmin()
+
+    const [{ data: usernameConflict }, { data: uidConflict }] = await Promise.all([
+      supabase.from('users').select('id').ilike('username', cleanUsername).neq('id', uid).limit(1),
+      supabase.from('users').select('id').ilike('student_uid', cleanUid).neq('id', uid).limit(1)
+    ])
+
+    if (usernameConflict && usernameConflict.length > 0) {
+      return { error: 'That username is already taken. Please choose another.' }
+    }
+    if (uidConflict && uidConflict.length > 0) {
+      return { error: 'This Student UID is already registered to another account.' }
+    }
+
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({
+        name: cleanName,
+        username: cleanUsername,
+        student_uid: cleanUid,
+        branch: cleanBranch,
+        current_semester: validSemester
+      })
+      .eq('id', uid)
+
+    if (updateError) {
+      console.error('Error completing Google onboarding:', updateError)
+      return { error: 'Could not save your profile details. Please try again.' }
+    }
+
+    return { success: true }
+  } catch (err) {
+    console.error('Error in completeGoogleOnboardingAction:', err)
+    return { error: 'Session verification failed. Please sign in again.' }
   }
 }

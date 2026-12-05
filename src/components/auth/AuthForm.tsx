@@ -84,6 +84,10 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
           const idToken = await result.user.getIdToken(true)
           const syncRes = await syncUserToServer(idToken, result.user.displayName || '')
           const destination = resolveSafeDestination(syncRes?.role, syncRes?.isNewUser)
+          if (syncRes?.needsOnboarding) {
+            window.location.assign(`/onboarding?redirect=${encodeURIComponent(destination)}`)
+            return
+          }
           window.location.assign(destination)
         } catch (err: unknown) {
           if (active) {
@@ -473,6 +477,11 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       
       const syncRes = await syncUserToServer(idToken, userCredential.user.displayName || '')
       const destination = resolveSafeDestination(syncRes?.role, syncRes?.isNewUser)
+
+      if (syncRes?.needsOnboarding) {
+        window.location.assign(`/onboarding?redirect=${encodeURIComponent(destination)}`)
+        return
+      }
 
       window.location.assign(destination)
     } catch (err: unknown) {

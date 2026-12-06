@@ -64,7 +64,14 @@ export default function AnalyticsClient({
     recentUserActivity: LiveAnalyticsSummary['recentUserActivity']
     searchRadar: LiveAnalyticsSummary['searchRadar']
   } | null>(null)
-  const [nowMs, setNowMs] = useState<number>(() => Date.now())
+  const [nowMs, setNowMs] = useState<number>(() =>
+    initialTraffic?.lastUpdated ? new Date(initialTraffic.lastUpdated).getTime() : 0
+  )
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 15000)
+    return () => clearInterval(timer)
+  }, [])
 
   const handleSelectDay = async (dayKey: string) => {
     setSelectedDay(dayKey)

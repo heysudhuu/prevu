@@ -13,7 +13,7 @@ import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 export function getCleanResourceCardTitle(resource: any): string {
   const subjectName = (resource.subjects?.name || resource.subject_name || '').trim()
-  const rawFile = (resource.original_filename || resource.title || '').trim()
+  const rawFile = (resource.title || resource.original_filename || '').trim()
 
   if (!rawFile) {
     return subjectName || 'Academic Resource'
@@ -35,8 +35,14 @@ export function getCleanResourceCardTitle(resource: any): string {
     return subjectName
   }
 
-  // Clean trailing extensions if human provided a custom title
-  return rawFile.replace(/\.(pdf|jpeg|jpg|png|webp)$/i, '').trim() || subjectName || 'Academic Resource'
+  // Strip file extensions (including before "(Part X of Y)" suffixes) and clean underscores
+  const cleaned = rawFile
+    .replace(/\.(pdf|docx?|pptx?|xlsx?|jpeg|jpg|png|webp)(\s*\(Part\s+\d+\s+of\s+\d+\))?$/i, '$2')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  return cleaned || subjectName || 'Academic Resource'
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

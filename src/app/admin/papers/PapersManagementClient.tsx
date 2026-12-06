@@ -922,9 +922,24 @@ export default function PapersManagementClient({
 
           {/* Title / Resource Name */}
           <div>
-            <label className="block text-prevu-text-muted font-medium mb-1.5">
-              Resource Title / Name
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-prevu-text-muted font-medium">
+                Resource Title / Name
+              </label>
+              {editSubjectName?.trim() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const partMatch = editTitle.match(/\s*(\(Part\s+\d+\s+of\s+\d+\))/i)
+                    const partSuffix = partMatch ? ` ${partMatch[1]}` : ''
+                    setEditTitle(`${editSubjectName.trim()}${partSuffix}`)
+                  }}
+                  className="text-[11px] font-semibold text-purple-300 hover:text-purple-200 px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 transition-colors"
+                >
+                  Match Subject Title
+                </button>
+              )}
+            </div>
             <input
               type="text"
               value={editTitle}

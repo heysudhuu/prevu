@@ -36,11 +36,20 @@ export function getCleanResourceCardTitle(resource: any): string {
   }
 
   // Strip file extensions (including before "(Part X of Y)" suffixes) and clean underscores
+  const partMatch = rawFile.match(/\s*(\(Part\s+\d+\s+of\s+\d+\))$/i)
+  const partSuffix = partMatch ? ` ${partMatch[1]}` : ''
   const cleaned = rawFile
     .replace(/\.(pdf|docx?|pptx?|xlsx?|jpeg|jpg|png|webp)(\s*\(Part\s+\d+\s+of\s+\d+\))?$/i, '$2')
     .replace(/_/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+
+  // If the stored filename is just a bare course code (e.g. "22SMT-348 (Part 2 of 3)"), use the Subject Name
+  const baseWithoutPart = cleaned.replace(/\s*\(Part\s+\d+\s+of\s+\d+\)$/i, '').trim()
+  const isBareCourseCode = /^[0-9]{2}[A-Z]{2,5}[-\s]?[0-9]{2,4}$/i.test(baseWithoutPart)
+  if (isBareCourseCode && subjectName) {
+    return `${subjectName}${partSuffix}`
+  }
 
   return cleaned || subjectName || 'Academic Resource'
 }

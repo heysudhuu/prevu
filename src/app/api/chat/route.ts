@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { checkRateLimit } from '@/lib/redis/client'
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system'
@@ -14,6 +15,26 @@ Your goals:
 
 export async function POST(request: NextRequest) {
   try {
+    const forwardedFor = request.headers.get('x-forwarded-for')
+    const clientIp =
+      forwardedFor?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip') ||
+      'anon_chat'
+
+    const rate = await checkRateLimit({
+      namespace: 'vee_chat',
+      identifier: clientIp,
+      limit: 15,
+      windowSeconds: 60,
+    })
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests to Vee AI. Please wait a minute before sending more messages.' },
+        { status: 429 }
+      )
+    }
+
     const body = await request.json()
     const { messages } = body as { messages: ChatMessage[] }
 

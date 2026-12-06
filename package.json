@@ -16,6 +16,8 @@
     "@supabase/supabase-js": "^2.112.4",
     "@types/jszip": "^3.4.0",
     "@types/pdf-parse": "^1.1.5",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
     "crypto-js": "^4.2.0",
     "firebase": "^12.18.0",

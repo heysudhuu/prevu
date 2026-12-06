@@ -3,6 +3,7 @@
 import crypto from 'crypto'
 import { cookies } from 'next/headers'
 import { authAdmin } from '@/lib/firebase/server'
+import { checkRateLimit } from '@/lib/redis/client'
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { isSuperAdminEmail } from '@/lib/auth/admin-check'
 import { sendStudentNotification } from '@/lib/notifications'
@@ -57,6 +58,16 @@ export async function sendSignupOtp(rawEmail: string): Promise<{ success?: boole
 
     if (isDisposableEmail(email)) {
       return { error: 'Temporary or disposable email addresses are not allowed. Please use your personal or university email.' }
+    }
+
+    const otpRate = await checkRateLimit({
+      namespace: 'signup_otp',
+      identifier: email,
+      limit: 5,
+      windowSeconds: 600,
+    })
+    if (!otpRate.allowed) {
+      return { error: 'Too many OTP requests for this email. Please wait 10 minutes before trying again.' }
     }
 
     const cookieStore = await cookies()

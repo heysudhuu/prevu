@@ -2,6 +2,7 @@
 
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { isSuperAdminEmail } from '@/lib/auth/admin-check'
+import { getOrSetCache } from '@/lib/redis/client'
 
 export interface ContributedPaper {
   id: string
@@ -135,6 +136,10 @@ const DEFAULT_USER_CONTRIBUTIONS: Record<string, ContributedPaper[]> = {
  * Calculates contributor rankings based on approved question paper uploads and verification.
  */
 export async function getLeaderboard(): Promise<LeaderboardUser[]> {
+  return getOrSetCache('prevu:leaderboard:v1', 120, fetchLeaderboardFresh)
+}
+
+async function fetchLeaderboardFresh(): Promise<LeaderboardUser[]> {
   try {
     const supabase = getSupabaseAdmin()
 

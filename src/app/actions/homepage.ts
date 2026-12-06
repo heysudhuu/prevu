@@ -2,6 +2,7 @@
 
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { getLeaderboard, LeaderboardUser } from '@/app/leaderboard/actions'
+import { getOrSetCache } from '@/lib/redis/client'
 
 export interface RealLiveLog {
   id: string
@@ -67,6 +68,10 @@ function formatRelativeTime(dateString: string): string {
  * directly from Supabase for the Prevu homepage.
  */
 export async function getHomepageData(): Promise<RealHomepageData> {
+  return getOrSetCache('prevu:homepage:v1', 60, fetchHomepageDataFresh)
+}
+
+async function fetchHomepageDataFresh(): Promise<RealHomepageData> {
   try {
     const supabase = getSupabaseAdmin()
 

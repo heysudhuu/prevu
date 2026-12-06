@@ -1,6 +1,16 @@
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import fs from 'fs'
 import path from 'path'
+import {
+  isTursoConfigured,
+  toIstDateKey,
+  tursoRecordPageViewOrHeartbeat,
+  tursoRecordDownload,
+  tursoRecordSearchQuery,
+  tursoGet7DayOverview,
+  tursoGetPageViewsForWindow,
+  tursoGetSearchRadarForWindow,
+} from './turso'
 
 export interface AnalyticsEvent {
   visitorId: string
@@ -68,6 +78,15 @@ export interface LiveAnalyticsSummary {
     }>
   }
   recentUserActivity: AllUserActivityItem[]
+  analyticsBackend?: 'turso' | 'supabase' | 'memory'
+  retentionDays?: number
+  availableDays?: Array<{
+    dateKey: string
+    label: string
+    views: number
+    uniqueVisitors: number
+    searches: number
+  }>
   dbWriteError?: string | null
   isFallback: boolean
   lastUpdated: string
@@ -172,10 +191,24 @@ export async function recordSearchQueryEvent(
   visitorId?: string,
   userId?: string
 ) {
-  if (!query || query.trim().length < 2) return
-  const cleanQuery = query.trim().slice(0, 100)
+  if (!query || query.trim().length < 3) return
+  const cleanQuery = query.trim().replace(/\s+/g, ' ').slice(0, 100)
   const searchPath = `/search?q=${encodeURIComponent(cleanQuery)}`.slice(0, 150)
   const cleanVisitor = (visitorId || (userId ? `user_${userId}` : 'search_anon')).slice(0, 64)
+
+  if (isTursoConfigured()) {
+    try {
+      await tursoRecordSearchQuery({
+        query: cleanQuery,
+        resultCount,
+        visitorId: cleanVisitor,
+        userId,
+      })
+      return
+    } catch (err) {
+      console.warn('Turso search log warning:', err)
+    }
+  }
   memoryStore.searchQueries.unshift({
     query: cleanQuery,
     resultCount,
@@ -220,6 +253,20 @@ export async function recordDownloadEvent(params: {
   subjectName?: string | null
   deviceType?: string
 }) {
+  if (isTursoConfigured()) {
+    try {
+      await tursoRecordDownload({
+        visitorId: params.visitorId,
+        userId: params.userId,
+        resourceId: params.resourceId,
+        deviceType: params.deviceType,
+      })
+      return
+    } catch (err) {
+      console.warn('Turso download log warning:', err)
+    }
+  }
+
   const now = Date.now()
   const dlPath = `/download/${params.resourceId}`.slice(0, 150)
   memoryStore.userViews.push({
@@ -333,6 +380,22 @@ export async function recordVisitorEvent(event: AnalyticsEvent): Promise<{ succe
   const sanitizedVisitorId = (event.visitorId || 'anon').slice(0, 64)
   const deviceType = event.deviceType || 'desktop'
 
+  if (isTursoConfigured()) {
+    try {
+      await tursoRecordPageViewOrHeartbeat({
+        visitorId: sanitizedVisitorId,
+        userId: event.userId,
+        path: sanitizedPath,
+        referrer: event.referrer,
+        deviceType,
+        action: event.action,
+      })
+      return { success: true }
+    } catch (err) {
+      console.warn('Turso visitor event warning:', err)
+    }
+  }
+
   // Update memory + disk backup store immediately
   if (event.action === 'leave') {
     memoryStore.activeVisitors.delete(sanitizedVisitorId)
@@ -425,6 +488,89 @@ export async function getLiveTrafficAnalyticsData(): Promise<LiveAnalyticsSummar
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const todayStartTs = today.getTime()
+
+  if (isTursoConfigured()) {
+    try {
+      const todayKey = toIstDateKey(new Date(now))
+      const [overview, todayRawViews, all7dViews, todaySearchRadar] = await Promise.all([
+        tursoGet7DayOverview(),
+        tursoGetPageViewsForWindow(todayKey, 500),
+        tursoGetPageViewsForWindow('ALL_7D', 80),
+        tursoGetSearchRadarForWindow(todayKey),
+      ])
+
+      if (overview && todayRawViews) {
+        const filteredViews = todayRawViews.filter(
+          v => !v.path.startsWith('/admin') && !v.path.startsWith('/search?q=') && !v.path.startsWith('/download/')
+        )
+        const todayTotalViews = filteredViews.length
+        const todayUniqueVisitors = new Set(filteredViews.map(v => v.visitor_id)).size
+
+        const pathCounts: Record<string, number> = {}
+        for (const row of filteredViews) {
+          pathCounts[row.path] = (pathCounts[row.path] || 0) + 1
+        }
+        const topPagesToday = Object.entries(pathCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([p, views]) => ({
+            path: p,
+            views,
+            percentage: todayTotalViews > 0 ? Math.round((views / todayTotalViews) * 100) : 0,
+          }))
+
+        const dailyHistory = [...overview.days]
+          .reverse()
+          .map(d => ({
+            date: d.dateKey,
+            label: d.label,
+            views: d.views,
+            uniqueVisitors: d.uniqueVisitors,
+          }))
+
+        const activeSessions = overview.activeSessions
+          .filter(s => !s.lastPath.startsWith('/admin'))
+          .slice(0, 10)
+          .map(s => ({
+            visitorIdMasked:
+              s.visitorId.length > 8
+                ? `${s.visitorId.slice(0, 4)}...${s.visitorId.slice(-4)}`
+                : s.visitorId,
+            lastPath: s.lastPath,
+            secondsAgo: s.secondsAgo,
+            deviceType: s.deviceType || 'desktop',
+          }))
+
+        const recentUserActivity = await getAllUsersRecentActivity(60, all7dViews || undefined)
+
+        return {
+          liveVisitorsCount: activeSessions.length,
+          todayTotalViews,
+          todayUniqueVisitors,
+          avgViewsPerVisitor:
+            todayUniqueVisitors > 0 ? Number((todayTotalViews / todayUniqueVisitors).toFixed(1)) : 0,
+          dailyHistory,
+          topPagesToday,
+          activeSessions,
+          searchRadar: todaySearchRadar || {
+            totalQueriesToday: 0,
+            zeroResultCount: 0,
+            topZeroResultQueries: [],
+            popularQueries: [],
+          },
+          recentUserActivity,
+          analyticsBackend: 'turso',
+          retentionDays: 7,
+          availableDays: overview.days,
+          dbWriteError: null,
+          isFallback: false,
+          lastUpdated: new Date().toISOString(),
+        }
+      }
+    } catch (err) {
+      console.warn('Turso analytics read failed, falling back:', err)
+    }
+  }
 
   function computeSearchRadar() {
     const todayQueries = memoryStore.searchQueries.filter(q => q.timestamp >= todayStartTs)
@@ -752,13 +898,15 @@ export async function getAllUsersRecentActivity(
         .limit(15),
       preloadedPageViews
         ? Promise.resolve({ data: preloadedPageViews })
-        : (await checkTablesExist())
-          ? supabase
-              .from('site_page_views')
-              .select('visitor_id, path, referrer, device_type, created_at')
-              .order('created_at', { ascending: false })
-              .limit(60)
-          : Promise.resolve({ data: [] })
+        : isTursoConfigured()
+          ? tursoGetPageViewsForWindow('ALL_7D', limit).then(rows => ({ data: rows || [] }))
+          : (await checkTablesExist())
+            ? supabase
+                .from('site_page_views')
+                .select('visitor_id, path, referrer, device_type, created_at')
+                .order('created_at', { ascending: false })
+                .limit(60)
+            : Promise.resolve({ data: [] })
     ])
 
     const memViews = memoryStore.userViews.slice(-40).reverse().map(v => ({
@@ -898,4 +1046,37 @@ export async function getAllUsersRecentActivity(
   return events
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, limit)
+}
+
+/**
+ * Fetches activity + search radar for a specific day (YYYY-MM-DD) or all 7 days ('ALL_7D').
+ */
+export async function getAnalyticsHistoryByDay(dayKey: string | 'ALL_7D' = 'ALL_7D') {
+  if (isTursoConfigured()) {
+    const [rawViews, searchRadar] = await Promise.all([
+      tursoGetPageViewsForWindow(dayKey, 120),
+      tursoGetSearchRadarForWindow(dayKey),
+    ])
+    const recentUserActivity = await getAllUsersRecentActivity(120, rawViews || [])
+    return {
+      dayKey,
+      backend: 'turso' as const,
+      recentUserActivity,
+      searchRadar: searchRadar || {
+        totalQueriesToday: 0,
+        zeroResultCount: 0,
+        topZeroResultQueries: [],
+        popularQueries: [],
+      },
+    }
+  }
+
+  // Fallback when Turso env vars are not set yet
+  const summary = await getLiveTrafficAnalyticsData()
+  return {
+    dayKey,
+    backend: 'fallback' as const,
+    recentUserActivity: summary.recentUserActivity,
+    searchRadar: summary.searchRadar,
+  }
 }

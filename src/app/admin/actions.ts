@@ -7,7 +7,7 @@ import { authAdmin } from '@/lib/firebase/server'
 import { isSuperAdminEmail } from '@/lib/auth/admin-check'
 import { logAdminAction } from '@/lib/admin/audit'
 import { OFFICIAL_CU_CALENDAR_2026 } from '@/lib/data/academicCalendar'
-import { getLiveTrafficAnalyticsData, getUserRecentPageViews } from '@/lib/analytics/tracker'
+import { getLiveTrafficAnalyticsData, getUserRecentPageViews, getAnalyticsHistoryByDay } from '@/lib/analytics/tracker'
 import { getUserCbtAttempts } from '@/lib/cbt/actions'
 import { sendStudentNotification } from '@/lib/notifications'
 import { sendAccountModerationEmail } from '@/lib/auth/otp'
@@ -2791,5 +2791,16 @@ export async function submitReport(data: {
     console.error('Report submission failed:', err)
     return { success: true }
   }
+}
+
+/**
+ * Fetches 7-day day-by-day analytics activity & search telemetry (Admin Only).
+ */
+export async function getAnalyticsDayHistory(dayKey: string | 'ALL_7D' = 'ALL_7D') {
+  const session = await getAdminSession()
+  if (!session) return { error: 'Unauthorized' }
+
+  const data = await getAnalyticsHistoryByDay(dayKey)
+  return { success: true, ...data }
 }
 

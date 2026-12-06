@@ -22,12 +22,15 @@ import {
   AlertTriangle,
   Plus,
   Brain,
-  Bookmark
+  Bookmark,
+  Calendar,
+  Database
 } from 'lucide-react'
 import Link from 'next/link'
 import { StatCard } from '@/components/admin/ui/StatCard'
 import { Button } from '@/components/ui/Button'
 import type { LiveAnalyticsSummary } from '@/lib/analytics/tracker'
+import { getAnalyticsDayHistory } from '../actions'
 
 interface AnalyticsClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,13 +56,55 @@ export default function AnalyticsClient({
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [copiedSql, setCopiedSql] = useState(false)
   const [activityFilter, setActivityFilter] = useState<'all' | 'view' | 'download' | 'cbt'>('all')
+  const [activitySearch, setActivitySearch] = useState('')
+  const [selectedDay, setSelectedDay] = useState<string>('ALL_7D')
+  const [dayHistoryLoading, setDayHistoryLoading] = useState(false)
+  const [dayOverride, setDayOverride] = useState<{
+    dayKey: string
+    recentUserActivity: LiveAnalyticsSummary['recentUserActivity']
+    searchRadar: LiveAnalyticsSummary['searchRadar']
+  } | null>(null)
   const [nowMs, setNowMs] = useState<number>(() => Date.now())
 
+  const handleSelectDay = async (dayKey: string) => {
+    setSelectedDay(dayKey)
+    if (dayKey === 'ALL_7D' && !dayOverride) return
+    setDayHistoryLoading(true)
+    const res = await getAnalyticsDayHistory(dayKey)
+    if (res && 'success' in res && res.success) {
+      setDayOverride({
+        dayKey,
+        recentUserActivity: res.recentUserActivity,
+        searchRadar: res.searchRadar,
+      })
+    }
+    setDayHistoryLoading(false)
+  }
+
+  const activeSearchRadar = useMemo(() => {
+    if (dayOverride && dayOverride.dayKey === selectedDay) {
+      return dayOverride.searchRadar
+    }
+    return traffic?.searchRadar
+  }, [dayOverride, selectedDay, traffic?.searchRadar])
+
   const recentUserActivity = useMemo(() => {
-    const items = traffic?.recentUserActivity || []
-    if (activityFilter === 'all') return items
-    return items.filter(item => item.type === activityFilter)
-  }, [traffic?.recentUserActivity, activityFilter])
+    const baseItems =
+      dayOverride && dayOverride.dayKey === selectedDay
+        ? dayOverride.recentUserActivity
+        : traffic?.recentUserActivity || []
+    const term = activitySearch.toLowerCase().trim()
+    return baseItems.filter(item => {
+      if (activityFilter !== 'all' && item.type !== activityFilter) return false
+      if (!term) return true
+      return (
+        item.userName?.toLowerCase().includes(term) ||
+        item.username?.toLowerCase().includes(term) ||
+        item.title?.toLowerCase().includes(term) ||
+        item.path?.toLowerCase().includes(term)
+      )
+    })
+  }, [dayOverride, selectedDay, traffic?.recentUserActivity, activityFilter, activitySearch])
 
   const formatTimeAgo = (iso: string) => {
     const diffSec = Math.max(0, Math.floor((nowMs - new Date(iso).getTime()) / 1000))
@@ -525,12 +570,12 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
       </div>
 
       {/* ============================================================ */}
-      {/* 2.5 ALL USERS RECENT ACTIVITY — VIEWS & DOWNLOADS */}
+      {/* 2.5 ALL USERS RECENT ACTIVITY — 7-DAY ROLLING HISTORY */}
       {/* ============================================================ */}
-      <div className="p-6 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light shadow-xl space-y-5">
+      <div className="p-6 rounded-2xl bg-prevu-surface/90 border border-prevu-surface-light shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-prevu-surface-light/60 pb-4">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
                 <Users className="w-4 h-4" />
               </div>
@@ -538,11 +583,15 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                 All Users Recent Activity
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                Views &amp; Downloads
+                7-Day Rolling • Auto-Purged Daily
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                <Database className="w-3 h-3" />
+                {traffic?.analyticsBackend === 'turso' ? 'Turso DB' : 'Fallback Store'}
               </span>
             </div>
             <p className="text-xs text-prevu-text-muted mt-1">
-              Live feed of what students are viewing, downloading, and practicing across Prevu.
+              Inspect any day in the last 7 days. Older logs are automatically deleted day-by-day.
             </p>
           </div>
 
@@ -568,8 +617,54 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
           </div>
         </div>
 
+        {/* 7-Day Day-by-Day Selector + Search Filter */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <Calendar className="w-3.5 h-3.5 text-prevu-text-muted shrink-0 mr-1" />
+            <button
+              onClick={() => handleSelectDay('ALL_7D')}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors ${
+                selectedDay === 'ALL_7D'
+                  ? 'bg-purple-500/20 border-purple-500/40 text-purple-200'
+                  : 'bg-prevu-bg/60 border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
+              }`}
+            >
+              All 7 Days
+            </button>
+            {(traffic?.availableDays || []).map(day => (
+              <button
+                key={day.dateKey}
+                onClick={() => handleSelectDay(day.dateKey)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors flex items-center gap-1.5 ${
+                  selectedDay === day.dateKey
+                    ? 'bg-purple-500/20 border-purple-500/40 text-purple-200'
+                    : 'bg-prevu-bg/60 border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
+                }`}
+              >
+                <span>{day.label}</span>
+                <span className="text-[10px] font-mono opacity-75">({day.views})</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full lg:w-64">
+            <Search className="w-3.5 h-3.5 text-prevu-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={activitySearch}
+              onChange={e => setActivitySearch(e.target.value)}
+              placeholder="Filter user, @handle, or query..."
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-prevu-bg/80 border border-prevu-surface-light text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-cyan-500/50"
+            />
+          </div>
+        </div>
+
         <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-          {recentUserActivity.length === 0 ? (
+          {dayHistoryLoading ? (
+            <div className="py-10 text-center text-xs text-prevu-text-muted bg-prevu-bg/40 rounded-xl border border-dashed border-prevu-surface-light">
+              Loading activity history for {selectedDay}...
+            </div>
+          ) : recentUserActivity.length === 0 ? (
             <div className="py-10 text-center text-xs text-prevu-text-muted bg-prevu-bg/40 rounded-xl border border-dashed border-prevu-surface-light">
               No {activityFilter === 'all' ? 'recent user activity' : `${activityFilter} events`} recorded yet.
             </div>
@@ -669,11 +764,11 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
           <div className="flex items-center gap-3">
             <div className="px-3 py-1.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs font-mono">
               <span className="text-prevu-text-muted">Total Searches: </span>
-              <strong className="text-white">{traffic?.searchRadar?.totalQueriesToday ?? 7}</strong>
+              <strong className="text-white">{activeSearchRadar?.totalQueriesToday ?? 0}</strong>
             </div>
             <div className="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-mono text-rose-300">
               <span>Zero-Results: </span>
-              <strong>{traffic?.searchRadar?.zeroResultCount ?? 4}</strong>
+              <strong>{activeSearchRadar?.zeroResultCount ?? 0}</strong>
             </div>
           </div>
         </div>
@@ -690,12 +785,12 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
             </div>
 
             <div className="divide-y divide-prevu-surface-light/50 bg-prevu-bg/50 rounded-2xl border border-prevu-surface-light p-1">
-              {(!traffic?.searchRadar?.topZeroResultQueries || traffic.searchRadar.topZeroResultQueries.length === 0) ? (
+              {(!activeSearchRadar?.topZeroResultQueries || activeSearchRadar.topZeroResultQueries.length === 0) ? (
                 <div className="p-6 text-center text-xs text-prevu-text-muted">
-                  No zero-result searches logged today! All student queries matched papers.
+                  No zero-result searches logged! All student queries matched papers.
                 </div>
               ) : (
-                traffic.searchRadar.topZeroResultQueries.map((item, idx) => (
+                activeSearchRadar.topZeroResultQueries.map((item, idx) => (
                   <div key={idx} className="p-3 flex items-center justify-between gap-3 hover:bg-prevu-surface/60 transition-colors rounded-xl">
                     <div className="min-w-0">
                       <span className="font-semibold text-xs text-white block truncate font-mono">
@@ -732,12 +827,12 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
             </div>
 
             <div className="divide-y divide-prevu-surface-light/50 bg-prevu-bg/50 rounded-2xl border border-prevu-surface-light p-1">
-              {(!traffic?.searchRadar?.popularQueries || traffic.searchRadar.popularQueries.length === 0) ? (
+              {(!activeSearchRadar?.popularQueries || activeSearchRadar.popularQueries.length === 0) ? (
                 <div className="p-6 text-center text-xs text-prevu-text-muted">
                   No queries logged yet.
                 </div>
               ) : (
-                traffic.searchRadar.popularQueries.map((item, idx) => (
+                activeSearchRadar.popularQueries.map((item, idx) => (
                   <div key={idx} className="p-3 flex items-center justify-between gap-3 hover:bg-prevu-surface/60 transition-colors rounded-xl">
                     <div className="min-w-0">
                       <span className="font-semibold text-xs text-white block truncate font-mono">

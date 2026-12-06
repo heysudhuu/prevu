@@ -6,6 +6,7 @@ import { generateAcademicDownloadText } from '@/lib/academic-preview/generateAca
 import { enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 import { recordDownloadEvent } from '@/lib/analytics/tracker'
+import { checkRateLimit } from '@/lib/redis/client'
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
@@ -17,19 +18,51 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
   const supabaseAdmin = getSupabaseAdmin()
 
-  if (token) {
-    try {
-      decoded = await authAdmin.verifyIdToken(token)
-      const { data: userData } = await supabaseAdmin
-        .from('users')
-        .select('role')
-        .eq('id', decoded.uid)
-        .single()
-      
-      isAdmin = userData?.role === 'admin'
-    } catch {
-      // invalid token, treat as anonymous
+  if (!token) {
+    return NextResponse.json(
+      { error: 'Please sign in or register to download study papers.', requiresAuth: true },
+      { status: 401 }
+    )
+  }
+
+  try {
+    decoded = await authAdmin.verifyIdToken(token)
+    const { data: userData } = await supabaseAdmin
+      .from('users')
+      .select('*')
+      .eq('id', decoded.uid)
+      .maybeSingle()
+
+    if (
+      userData?.status === 'suspended' &&
+      (!userData.suspended_until || new Date(userData.suspended_until) > new Date())
+    ) {
+      return NextResponse.json(
+        { error: 'Your account is suspended and cannot download files.' },
+        { status: 403 }
+      )
     }
+
+    isAdmin = userData?.role === 'admin' || userData?.role === 'super_admin'
+  } catch {
+    return NextResponse.json(
+      { error: 'Your session expired. Please sign in again to download.', requiresAuth: true },
+      { status: 401 }
+    )
+  }
+
+  // Upstash Redis rate limit to prevent bulk scraping (30 downloads per 10 min per user)
+  const dlRate = await checkRateLimit({
+    namespace: 'download_file',
+    identifier: decoded.uid,
+    limit: 30,
+    windowSeconds: 600,
+  })
+  if (!dlRate.allowed) {
+    return NextResponse.json(
+      { error: 'Download limit reached. Please wait a few minutes before downloading more files.' },
+      { status: 429 }
+    )
   }
 
   // Fetch resource metadata including subject name

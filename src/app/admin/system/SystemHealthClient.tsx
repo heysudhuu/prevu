@@ -10,7 +10,11 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Clock
+  Clock,
+  Activity,
+  Zap,
+  Sparkles,
+  Mail
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { runSystemDiagnostics, DiagnosticsData } from '../actions'
@@ -99,6 +103,10 @@ export default function SystemHealthClient({
       <div className="space-y-3">
         {diagnostics?.services.map(service => {
           const getServiceIcon = () => {
+            if (service.name.includes('Analytics')) return Activity
+            if (service.name.includes('Redis')) return Zap
+            if (service.name.includes('AI Tutor')) return Sparkles
+            if (service.name.includes('Email')) return Mail
             if (service.name.includes('Database')) return Database
             if (service.name.includes('Storage')) return HardDrive
             if (service.name.includes('Auth')) return KeyRound
@@ -147,7 +155,7 @@ export default function SystemHealthClient({
           <span>
             Last diagnostic run:{' '}
             {diagnostics?.timestamp
-              ? new Date(diagnostics.timestamp).toLocaleTimeString()
+              ? new Date(diagnostics.timestamp).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'
               : 'Just now'}
           </span>
         </div>

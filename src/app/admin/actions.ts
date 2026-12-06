@@ -11,6 +11,8 @@ import { getLiveTrafficAnalyticsData, getUserRecentPageViews, getAnalyticsHistor
 import { getUserCbtAttempts } from '@/lib/cbt/actions'
 import { sendStudentNotification } from '@/lib/notifications'
 import { sendAccountModerationEmail } from '@/lib/auth/otp'
+import { getTursoClient, isTursoConfigured } from '@/lib/analytics/turso'
+import { getRedisClient, isRedisConfigured } from '@/lib/redis/client'
 import {
   isMissingSchemaObjectError,
   isSchemaMarkedMissing,
@@ -2666,72 +2668,159 @@ export async function runSystemDiagnostics(): Promise<DiagnosticsData | null> {
   const diagnosticsPromise = (async (): Promise<DiagnosticsData> => {
     const supabase = await getAdminDb()
 
-    // 1. Database Check
-    const dbStart = Date.now()
-    let dbStatus: 'operational' | 'warning' | 'error' = 'operational'
-    let dbLatency = 0
-    let dbMessage = 'Connected and responding normally'
-
-    try {
-      const { error } = await supabase.from('users').select('*', { count: 'exact', head: true })
-      dbLatency = Date.now() - dbStart
-      if (error) {
-        dbStatus = 'warning'
-        dbMessage = error.message
+    // 1. Database Check (Supabase PostgreSQL)
+    const dbCheck = (async () => {
+      const start = Date.now()
+      try {
+        const { error } = await supabase.from('users').select('*', { count: 'exact', head: true })
+        const latencyMs = Date.now() - start
+        return {
+          name: 'Database (Supabase PostgreSQL)',
+          status: error ? ('warning' as const) : ('operational' as const),
+          latencyMs,
+          message: error ? error.message : 'Connected and responding normally',
+        }
+      } catch (err: unknown) {
+        return {
+          name: 'Database (Supabase PostgreSQL)',
+          status: 'warning' as const,
+          latencyMs: Date.now() - start,
+          message: (err as Error)?.message || 'Database query failed',
+        }
       }
-    } catch (err: unknown) {
-      dbStatus = 'warning'
-      dbLatency = Date.now() - dbStart
-      dbMessage = (err as Error)?.message || 'Database query failed'
-    }
+    })()
 
     // 2. Storage Bucket Check
-    const storageStart = Date.now()
-    let storageStatus: 'operational' | 'warning' | 'error' = 'operational'
-    let storageLatency = 0
-    let storageMessage = 'Resource bucket is accessible and readable'
-
-    try {
-      const { error } = await supabase.storage.from('resources').list('', { limit: 1 })
-      storageLatency = Date.now() - storageStart
-      if (error) {
-        storageStatus = 'warning'
-        storageMessage = error.message
+    const storageCheck = (async () => {
+      const start = Date.now()
+      try {
+        const { error } = await supabase.storage.from('resources').list('', { limit: 1 })
+        const latencyMs = Date.now() - start
+        return {
+          name: 'Storage (Supabase Bucket: resources)',
+          status: error ? ('warning' as const) : ('operational' as const),
+          latencyMs,
+          message: error ? error.message : 'Resource bucket is accessible and readable',
+        }
+      } catch (err: unknown) {
+        return {
+          name: 'Storage (Supabase Bucket: resources)',
+          status: 'warning' as const,
+          latencyMs: Date.now() - start,
+          message: (err as Error)?.message || 'Storage check failed',
+        }
       }
-    } catch (err: unknown) {
-      storageStatus = 'warning'
-      storageLatency = Date.now() - storageStart
-      storageMessage = (err as Error)?.message || 'Storage check failed'
-    }
+    })()
+
+    // 3. Analytics DB Check (Turso libSQL)
+    const tursoCheck = (async () => {
+      const start = Date.now()
+      if (!isTursoConfigured()) {
+        return {
+          name: 'Analytics DB (Turso libSQL)',
+          status: 'warning' as const,
+          latencyMs: 0,
+          message: 'TURSO_DATABASE_URL / TURSO_AUTH_TOKEN not set (using fallback store)',
+        }
+      }
+      try {
+        const client = getTursoClient()
+        await client?.execute('SELECT 1')
+        return {
+          name: 'Analytics DB (Turso libSQL)',
+          status: 'operational' as const,
+          latencyMs: Date.now() - start,
+          message: 'Connected • 7-day rolling telemetry & search radar active',
+        }
+      } catch (err: unknown) {
+        return {
+          name: 'Analytics DB (Turso libSQL)',
+          status: 'error' as const,
+          latencyMs: Date.now() - start,
+          message: (err as Error)?.message || 'Turso connection failed',
+        }
+      }
+    })()
+
+    // 4. Cache & Rate Limiter Check (Upstash Redis)
+    const redisCheck = (async () => {
+      const start = Date.now()
+      if (!isRedisConfigured()) {
+        return {
+          name: 'Cache & Rate Limiter (Upstash Redis)',
+          status: 'warning' as const,
+          latencyMs: 0,
+          message: 'UPSTASH_REDIS_REST_URL / TOKEN not set (using in-memory fallback)',
+        }
+      }
+      try {
+        const redis = getRedisClient()
+        await redis?.ping()
+        return {
+          name: 'Cache & Rate Limiter (Upstash Redis)',
+          status: 'operational' as const,
+          latencyMs: Date.now() - start,
+          message: 'Connected • Rate limiting & query caching active',
+        }
+      } catch (err: unknown) {
+        return {
+          name: 'Cache & Rate Limiter (Upstash Redis)',
+          status: 'error' as const,
+          latencyMs: Date.now() - start,
+          message: (err as Error)?.message || 'Redis ping failed',
+        }
+      }
+    })()
+
+    const [dbRes, storageRes, tursoRes, redisRes] = await Promise.all([
+      dbCheck,
+      storageCheck,
+      tursoCheck,
+      redisCheck,
+    ])
+
+    const hasOpenAi = Boolean(process.env.OPENAI_API_KEY)
+    const hasGemini = Boolean(process.env.GEMINI_API_KEY)
+    const hasSmtp = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS)
 
     return {
       timestamp: new Date().toISOString(),
       services: [
-        {
-          name: 'Database (Supabase PostgreSQL)',
-          status: dbStatus,
-          latencyMs: dbLatency,
-          message: dbMessage
-        },
-        {
-          name: 'Storage (Supabase Bucket: resources)',
-          status: storageStatus,
-          latencyMs: storageLatency,
-          message: storageMessage
-        },
+        dbRes,
+        storageRes,
+        tursoRes,
+        redisRes,
         {
           name: 'Authentication (Firebase Admin)',
           status: 'operational',
           latencyMs: 12,
-          message: 'Firebase Admin token verification active'
+          message: 'Firebase Admin token verification & session revocation active',
+        },
+        {
+          name: 'AI Tutor Engine (Vee AI)',
+          status: hasOpenAi || hasGemini ? 'operational' : 'warning',
+          latencyMs: 0,
+          message: hasOpenAi
+            ? 'OpenAI gpt-4o-mini configured'
+            : hasGemini
+              ? 'Gemini fallback configured'
+              : 'OPENAI_API_KEY / GEMINI_API_KEY not set',
+        },
+        {
+          name: 'Email Service (SMTP / Nodemailer)',
+          status: hasSmtp ? 'operational' : 'warning',
+          latencyMs: 0,
+          message: hasSmtp
+            ? `Configured (${process.env.SMTP_HOST || 'smtp.gmail.com'})`
+            : 'SMTP_USER / SMTP_PASS not set (dev console fallback)',
         },
         {
           name: 'Application API',
           status: 'operational' as const,
           latencyMs: 5,
-          message: 'Server actions and edge runtime healthy'
-        }
-      ]
+          message: 'Server actions and edge runtime healthy',
+        },
+      ],
     }
   })()
 

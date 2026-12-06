@@ -2605,11 +2605,28 @@ export async function getSecurityOverview() {
 
   const supabase = await getAdminDb()
 
-  // Fetch admin accounts
-  const { data: adminUsers } = await supabase
+  // Fetch admin accounts (use select('*') so missing optional columns like `status` never break the query)
+  const { data: allUsers } = await supabase
     .from('users')
-    .select('id, name, username, email, role, status, created_at')
-    .in('role', ['admin', 'super_admin', 'moderator'])
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(500)
+
+  const adminUsers = (allUsers || [])
+    .filter((u: Record<string, unknown>) => {
+      const r = String(u.role || '').toLowerCase()
+      const em = String(u.email || '').toLowerCase()
+      return r === 'admin' || r === 'super_admin' || r === 'moderator' || isSuperAdminEmail(em)
+    })
+    .map((u: Record<string, unknown>) => ({
+      id: String(u.id),
+      name: String(u.name || 'Admin'),
+      username: u.username ? String(u.username) : '',
+      email: u.email ? String(u.email) : '',
+      role: isSuperAdminEmail(String(u.email || '')) ? 'super_admin' : String(u.role || 'admin'),
+      status: u.status ? String(u.status) : 'active',
+      created_at: String(u.created_at || new Date().toISOString()),
+    }))
 
   // Fetch recent audit logs for security oversight
   let recentAdminActions: Array<Record<string, unknown>> = []

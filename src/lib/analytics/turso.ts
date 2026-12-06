@@ -487,12 +487,26 @@ export async function tursoGetSearchRadarForWindow(dateKey: string | 'ALL_7D' = 
     }
   }
 
+  const nowMs = Date.now()
+  const formatRelative = (iso: string) => {
+    const diffMin = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 60000))
+    if (diffMin < 1) return 'Just now'
+    if (diffMin < 60) return `${diffMin}m ago`
+    const diffHr = Math.round(diffMin / 60)
+    if (diffHr < 24) return `${diffHr}h ago`
+    return `${Math.round(diffHr / 24)}d ago`
+  }
+
   return {
     totalQueriesToday: totalQueries,
     zeroResultCount: zeroMap.size,
     topZeroResultQueries: Array.from(zeroMap.values())
       .sort((a, b) => b.attempts - a.attempts)
-      .slice(0, 8),
+      .slice(0, 8)
+      .map(item => ({
+        ...item,
+        lastSearched: formatRelative(item.lastSearched),
+      })),
     popularQueries: Array.from(popMap.values())
       .sort((a, b) => b.count - a.count)
       .slice(0, 10)

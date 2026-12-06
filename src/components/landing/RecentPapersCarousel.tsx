@@ -98,7 +98,7 @@ export default function RecentPapersCarousel({ papers }: RecentPapersCarouselPro
 
               <div className="mt-4 pt-2.5 border-t border-prevu-surface-light/60 flex items-center justify-between text-[11px] text-prevu-text-muted">
                 <span className="font-mono">{examName}</span>
-                <span className="flex items-center gap-1 text-[10px]">
+                <span className="flex items-center gap-1 text-[10px]" suppressHydrationWarning>
                   <Clock className="w-2.5 h-2.5" />
                   {timeAgo(paper.created_at)}
                 </span>

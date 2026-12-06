@@ -698,16 +698,15 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
           </Link>
         )}
 
-        {/* Upload Primary CTA */}
+        {/* Upload Primary CTA (shown in drawer on < sm so 390px header doesn't overflow) */}
         <Button
           size="sm"
           asChild
-          className="h-7 sm:h-7.5 px-2 sm:px-3 text-[11px] sm:text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
+          className="hidden sm:inline-flex h-7.5 px-3 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
         >
-          <Link href="/upload" className="flex items-center gap-1 sm:gap-1.5">
+          <Link href="/upload" className="flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Upload Paper</span>
-            <span className="sm:hidden">Upload</span>
+            <span>Upload Paper</span>
           </Link>
         </Button>
 

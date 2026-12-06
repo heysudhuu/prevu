@@ -221,8 +221,8 @@ export default function ExamCountdownWidget({ semester = 1, compact = false }: {
 
         <div className="flex items-center justify-between text-[10px] font-mono text-prevu-text-muted">
           <span>
-            📅 {activeEvent.startDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-            {activeEvent.endDate ? ` – ${activeEvent.endDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}
+            📅 {activeEvent.startDate.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })}
+            {activeEvent.endDate ? ` – ${activeEvent.endDate.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })}` : ''}
           </span>
           <span className="text-prevu-text-muted/70">{activeIdx + 1}/{CU_CALENDAR_EVENTS.length}</span>
         </div>
@@ -310,8 +310,8 @@ export default function ExamCountdownWidget({ semester = 1, compact = false }: {
           <div className="space-y-1">
             <div className="text-xs font-semibold text-white">{activeEvent.description}</div>
             <div className="text-[11px] font-mono text-prevu-text-muted">
-              📅 Date: {activeEvent.startDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-              {activeEvent.endDate ? ` — ${activeEvent.endDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}
+              📅 Date: {activeEvent.startDate.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' })}
+              {activeEvent.endDate ? ` — ${activeEvent.endDate.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' })}` : ''}
             </div>
           </div>
 
@@ -358,7 +358,7 @@ export default function ExamCountdownWidget({ semester = 1, compact = false }: {
                     {event.name.split('(')[0]}
                   </div>
                   <div className="text-[10px] text-prevu-text-muted mt-0.5">
-                    {event.startDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    {event.startDate.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })}
                   </div>
                 </button>
               )

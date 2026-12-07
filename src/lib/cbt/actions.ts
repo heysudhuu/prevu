@@ -1205,4 +1205,41 @@ export async function resetAdminQuestionOverride(questionId: string) {
   return { success: true }
 }
 
+export interface CbtNoteResource {
+  id: string
+  original_filename: string
+  unit: string | null
+  exam_type_id: number | null
+  exam_year: number | null
+}
+
+/**
+ * Fetch approved CBT Notes / AMCAT preparation resources from Supabase.
+ */
+export async function getCbtNotesResources(): Promise<CbtNoteResource[]> {
+  try {
+    const supabase = getSupabaseAdmin()
+    const { data: subject } = await supabase
+      .from('subjects')
+      .select('id')
+      .eq('code', 'AMCAT-CBT')
+      .maybeSingle()
+
+    if (!subject) return []
+
+    const { data, error } = await supabase
+      .from('resources')
+      .select('id, original_filename, unit, exam_type_id, exam_year')
+      .eq('subject_id', subject.id)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: true })
+
+    if (error || !data) return []
+    return data as CbtNoteResource[]
+  } catch {
+    return []
+  }
+}
+
+
 

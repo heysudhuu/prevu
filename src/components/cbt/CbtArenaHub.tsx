@@ -31,7 +31,9 @@ import {
   HelpCircle,
   Sparkles,
   ChevronRight,
-  LayoutGrid
+  LayoutGrid,
+  Download,
+  ExternalLink
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import CbtExamConfigModal from './CbtExamConfigModal'
@@ -39,6 +41,7 @@ import CbtExamRunner from './CbtExamRunner'
 import CbtFrontLeaderboard from './CbtFrontLeaderboard'
 import CbtShareModal from './CbtShareModal'
 import Link from 'next/link'
+import type { CbtNoteResource } from '@/lib/cbt/actions'
 
 interface CbtArenaHubProps {
   isAuthenticated?: boolean
@@ -47,16 +50,18 @@ interface CbtArenaHubProps {
   approvedQuestions?: any[]
   subjectOverrides?: CbtSubjectOverride[]
   questionOverrides?: CbtQuestionOverride[]
+  cbtNotes?: CbtNoteResource[]
 }
 
-type WorkspaceTab = 'portal' | 'leaderboard' | 'contribute'
+type WorkspaceTab = 'portal' | 'notes' | 'leaderboard' | 'contribute'
 
 export default function CbtArenaHub({
   isAuthenticated = false,
   initialLeaderboards = {},
   approvedQuestions = [],
   subjectOverrides = [],
-  questionOverrides = []
+  questionOverrides = [],
+  cbtNotes = []
 }: CbtArenaHubProps) {
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceTab>('portal')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -374,8 +379,8 @@ export default function CbtArenaHub({
             </p>
           </div>
 
-          {/* Clean 3-Tab Segmented Switcher */}
-          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 p-1.5 rounded-2xl bg-prevu-bg/95 border border-prevu-surface-light shadow-inner shrink-0">
+          {/* Clean 4-Tab Segmented Switcher */}
+          <div className="grid grid-cols-2 sm:flex items-center gap-1.5 p-1.5 rounded-2xl bg-prevu-bg/95 border border-prevu-surface-light shadow-inner shrink-0">
             <button
               type="button"
               onClick={() => setActiveWorkspace('portal')}
@@ -387,6 +392,30 @@ export default function CbtArenaHub({
             >
               <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
               <span>Subjects</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveWorkspace('notes')}
+              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+                activeWorkspace === 'notes'
+                  ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/25'
+                  : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>CBT Notes</span>
+              {cbtNotes.length > 0 && (
+                <span
+                  className={`hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                    activeWorkspace === 'notes'
+                      ? 'bg-black/15 text-black font-bold'
+                      : 'bg-prevu-surface text-cyan-300'
+                  }`}
+                >
+                  {cbtNotes.length}
+                </span>
+              )}
             </button>
 
             <button
@@ -659,6 +688,141 @@ export default function CbtArenaHub({
                 >
                   Show All Subjects
                 </Button>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {/* ===================================================================== */}
+        {/* VIEW 1.5: CBT NOTES (AMCAT SYLLABUS, WEEKLY GUIDES, PRACTICE & SQPs) */}
+        {/* ===================================================================== */}
+        {activeWorkspace === 'notes' && (
+          <motion.div
+            key="workspace-notes"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-6"
+          >
+            <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-cyan-950/50 via-prevu-surface to-prevu-bg border border-cyan-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>AMCAT &amp; Campus CBT Prep</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-white">
+                  CBT Notes, Weekly Guides &amp; Sample Papers
+                </h2>
+                <p className="text-xs sm:text-sm text-prevu-text-muted max-w-2xl">
+                  Official AMCAT 2026 CSE/IT/MCA syllabus, Week 1–4 preparation guides, weekly practice sheets, and sample question papers with answer key.
+                </p>
+              </div>
+              <span className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-prevu-bg border border-prevu-surface-light text-cyan-300 shrink-0">
+                {cbtNotes.length} Resources
+              </span>
+            </div>
+
+            {cbtNotes.length === 0 ? (
+              <div className="p-10 rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 text-center text-sm text-prevu-text-muted">
+                No CBT notes available yet.
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {[
+                  {
+                    title: 'Syllabus & Weekly Preparation Guides',
+                    badge: 'Guides',
+                    accent: 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10',
+                    items: cbtNotes.filter(
+                      n => n.unit === 'Syllabus' || (n.unit && n.unit.startsWith('Week '))
+                    )
+                  },
+                  {
+                    title: 'Weekly Practice Papers',
+                    badge: 'Practice',
+                    accent: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10',
+                    items: cbtNotes.filter(n => n.unit && n.unit.startsWith('Practice Week'))
+                  },
+                  {
+                    title: 'Sample Question Papers & Answer Key',
+                    badge: 'Sample Papers',
+                    accent: 'text-amber-300 border-amber-500/30 bg-amber-500/10',
+                    items: cbtNotes.filter(
+                      n => n.unit === 'Sample Paper' || n.unit === 'Answer Key'
+                    )
+                  },
+                  {
+                    title: 'Core CS & GATE Preparation Notes',
+                    badge: 'Core CS',
+                    accent: 'text-purple-300 border-purple-500/30 bg-purple-500/10',
+                    items: cbtNotes.filter(n => n.unit === 'GATE CS')
+                  },
+                  {
+                    title: 'Core CS Practice Worksheets',
+                    badge: 'Worksheets',
+                    accent: 'text-indigo-300 border-indigo-500/30 bg-indigo-500/10',
+                    items: cbtNotes.filter(n => n.unit === 'Practice Worksheet')
+                  }
+                ]
+                  .filter(group => group.items.length > 0)
+                  .map(group => (
+                    <div key={group.title} className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base sm:text-lg font-bold text-white">{group.title}</h3>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${group.accent}`}>
+                          {group.items.length} PDF{group.items.length > 1 ? 's' : ''}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {group.items.map(note => {
+                          const displayTitle = note.original_filename
+                            .replace(/\.pdf$/i, '')
+                            .replace(/_/g, ' ')
+                          return (
+                            <div
+                              key={note.id}
+                              className="p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-4"
+                            >
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${group.accent}`}>
+                                    {note.unit || 'CBT Note'}
+                                  </span>
+                                  <span className="text-[11px] font-mono text-prevu-text-muted">
+                                    {note.exam_year || 2026}
+                                  </span>
+                                </div>
+                                <h4 className="text-sm sm:text-base font-bold text-white leading-snug">
+                                  {displayTitle}
+                                </h4>
+                              </div>
+
+                              <div className="pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
+                                <a
+                                  href={`/api/preview/${note.id}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:text-white transition-colors flex items-center justify-center gap-1.5"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  <span>Preview</span>
+                                </a>
+                                <a
+                                  href={`/api/download/${note.id}`}
+                                  className="h-9 px-3 rounded-xl text-xs font-semibold bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white hover:border-white/20 transition-colors flex items-center justify-center gap-1.5"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  <span>Download</span>
+                                </a>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  ))}
               </div>
             )}
           </motion.div>

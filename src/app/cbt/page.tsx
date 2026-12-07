@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { authAdmin } from '@/lib/firebase/server'
 import Header from '@/components/Header'
 import CbtArenaHub from '@/components/cbt/CbtArenaHub'
-import { getAllCbtLeaderboards, getApprovedContributedQuestions, getCbtOverrides } from '@/lib/cbt/actions'
+import { getAllCbtLeaderboards, getApprovedContributedQuestions, getCbtOverrides, getCbtNotesResources, type CbtNoteResource } from '@/lib/cbt/actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,6 +49,13 @@ export default async function CbtPage() {
     overrides = { subjectOverrides: [], questionOverrides: [] }
   }
 
+  let cbtNotes: CbtNoteResource[] = []
+  try {
+    cbtNotes = await getCbtNotesResources()
+  } catch {
+    cbtNotes = []
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#07070c] text-prevu-text relative overflow-x-clip">
       {/* Ambient background glows */}
@@ -69,6 +76,7 @@ export default async function CbtPage() {
             approvedQuestions={JSON.parse(JSON.stringify(approvedQuestions || []))}
             subjectOverrides={JSON.parse(JSON.stringify(overrides.subjectOverrides || []))}
             questionOverrides={JSON.parse(JSON.stringify(overrides.questionOverrides || []))}
+            cbtNotes={JSON.parse(JSON.stringify(cbtNotes || []))}
           />
         </div>
       </main>

@@ -3,7 +3,10 @@
 import React, { useState } from 'react'
 import {
   Plus,
-  Trash2
+  Trash2,
+  Mail,
+  Send,
+  Globe
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
@@ -11,7 +14,8 @@ import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
 import {
   createBroadcastNotification,
   toggleNotificationStatus,
-  deleteNotification
+  deleteNotification,
+  triggerMigrationEmailBroadcast
 } from '../actions'
 
 interface NotificationItem {
@@ -47,6 +51,43 @@ export default function NotificationsClient({
   // Delete modal state
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+
+  // Domain Migration Gmail Broadcast state
+  const [migrationUrl, setMigrationUrl] = useState('https://prevu.prevu.workers.dev')
+  const [confirmBroadcastOpen, setConfirmBroadcastOpen] = useState(false)
+  const [broadcastLoading, setBroadcastLoading] = useState(false)
+  const [broadcastResult, setBroadcastResult] = useState<string | null>(null)
+
+  const handleSendTestMigrationEmail = async () => {
+    setBroadcastLoading(true)
+    setBroadcastResult(null)
+    const res = await triggerMigrationEmailBroadcast({ newSiteUrl: migrationUrl, testOnly: true })
+    if ('success' in res && res.success) {
+      setBroadcastResult(
+        res.devMode
+          ? 'Test email logged (SMTP not configured in dev).'
+          : 'Test migration email sent to your admin inbox!'
+      )
+    } else {
+      setBroadcastResult(('error' in res && res.error) || 'Failed to send test email')
+    }
+    setBroadcastLoading(false)
+  }
+
+  const handleConfirmFullBroadcast = async () => {
+    setBroadcastLoading(true)
+    setBroadcastResult(null)
+    const res = await triggerMigrationEmailBroadcast({ newSiteUrl: migrationUrl, testOnly: false })
+    if ('success' in res && res.success) {
+      setBroadcastResult(
+        `Broadcast complete: sent to ${res.sentCount} of ${res.totalRecipients} registered students (${res.failedCount} failed).`
+      )
+    } else {
+      setBroadcastResult(('error' in res && res.error) || 'Broadcast failed')
+    }
+    setConfirmBroadcastOpen(false)
+    setBroadcastLoading(false)
+  }
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -113,6 +154,68 @@ export default function NotificationsClient({
 
   return (
     <div className="space-y-6 pb-12">
+      {/* Domain Migration Gmail Broadcast Card */}
+      <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/35 via-prevu-surface to-prevu-surface border border-emerald-500/30 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+              <Mail className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-prevu-text">
+                Domain Migration Gmail Broadcast (All Registered Students)
+              </h2>
+              <p className="text-xs text-prevu-text-muted mt-0.5">
+                Email all active registered students with your new Cloudflare link in throttled batches of 10 so Gmail stays safe.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+          <div className="relative flex-1">
+            <Globe className="w-4 h-4 text-prevu-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="url"
+              value={migrationUrl}
+              onChange={e => setMigrationUrl(e.target.value)}
+              placeholder="https://prevu.prevu.workers.dev"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light text-xs font-mono text-prevu-text focus:outline-none focus:border-emerald-500/50"
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleSendTestMigrationEmail}
+            disabled={broadcastLoading}
+            className="h-9 px-3 text-xs shrink-0"
+          >
+            <Mail className="w-3.5 h-3.5 mr-1.5" />
+            Send Test to Me
+          </Button>
+
+          <Button
+            type="button"
+            variant="emerald"
+            size="sm"
+            onClick={() => setConfirmBroadcastOpen(true)}
+            disabled={broadcastLoading}
+            className="h-9 px-4 text-xs shrink-0"
+          >
+            <Send className="w-3.5 h-3.5 mr-1.5" />
+            {broadcastLoading ? 'Sending...' : 'Email All Students'}
+          </Button>
+        </div>
+
+        {broadcastResult && (
+          <p className="text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-2">
+            {broadcastResult}
+          </p>
+        )}
+      </div>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -310,6 +413,17 @@ export default function NotificationsClient({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmBroadcastOpen}
+        title="Send Migration Email to All Students?"
+        description={`This will email all active registered students (~121 users) via Gmail SMTP with your new link: ${migrationUrl}`}
+        confirmText="Send to All Students"
+        variant="primary"
+        isLoading={broadcastLoading}
+        onConfirm={handleConfirmFullBroadcast}
+        onCancel={() => setConfirmBroadcastOpen(false)}
+      />
 
       {/* Delete Confirmation */}
       <ConfirmDialog

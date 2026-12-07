@@ -28,6 +28,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SiteAnalyticsTracker } from "@/components/analytics/SiteAnalyticsTracker";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
 import RootOverlays from "@/components/RootOverlays";
+import MigrationBanner from "@/components/MigrationBanner";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-[#010409] text-[#e6edf3] pb-16 md:pb-0 relative">
+        <MigrationBanner />
         {children}
         <MobileBottomNav />
         <RootOverlays />

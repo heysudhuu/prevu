@@ -247,3 +247,67 @@ export async function sendAccountModerationEmail(params: {
     return { sent: false, error: err instanceof Error ? err.message : 'Failed to send email' }
   }
 }
+
+export async function sendMigrationNoticeEmail(params: {
+  toEmail: string
+  name?: string | null
+  newSiteUrl: string
+}): Promise<{ sent: boolean; devMode?: boolean; error?: string }> {
+  const { toEmail, name, newSiteUrl } = params
+  if (!toEmail) return { sent: false, error: 'Missing recipient email' }
+
+  const smtpUser = process.env.SMTP_USER
+  const smtpPass = process.env.SMTP_PASS
+  const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com'
+  const smtpPort = Number(process.env.SMTP_PORT || '465')
+  const fromEmail = process.env.SMTP_FROM || smtpUser || 'Prevu <noreply@prevu.app>'
+
+  if (!smtpUser || !smtpPass) {
+    console.log(`[DEV MIGRATION EMAIL] To=${toEmail} NewURL=${newSiteUrl}`)
+    return { sent: false, devMode: true }
+  }
+
+  const displayName = name?.trim() || 'Scholar'
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    })
+
+    await transporter.sendMail({
+      from: fromEmail,
+      to: toEmail,
+      subject: 'Save This Link: Prevu Has Moved to a Faster New Home!',
+      html: `
+        <div style="font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#09090b;color:#f4f4f5;border-radius:14px;border:1px solid #27272a;">
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#22c55e20;color:#4ade80;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+            Prevu Important Update
+          </div>
+          <h2 style="margin:0 0 12px;font-size:20px;color:#ffffff;">Prevu Has a New Official Link!</h2>
+          <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+            Hi ${displayName}, we have upgraded Prevu to a faster server on Cloudflare so you can access PYQs, Notes, and CBT Arena without interruptions.
+          </p>
+          <p style="margin:0 0 16px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+            Please <strong>bookmark and save our new link</strong> in case the old Vercel link stops working:
+          </p>
+          <div style="background:#18181b;border:1px solid #238636;border-radius:10px;padding:16px;margin:16px 0;text-align:center;">
+            <a href="${newSiteUrl}" style="display:inline-block;padding:10px 20px;background:#238636;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;font-size:14px;">
+              Open New Prevu (${newSiteUrl})
+            </a>
+          </div>
+          <p style="margin:14px 0 0;color:#94a3b8;font-size:12px;line-height:1.5;">
+            Your account, saved papers, and CBT scores are all automatically synced on the new link — just sign in as usual.
+          </p>
+          <hr style="border:none;border-top:1px solid #27272a;margin:20px 0 12px;" />
+          <p style="margin:0;color:#71717a;font-size:11px;">Prevu Platform • Chandigarh University</p>
+        </div>
+      `,
+    })
+    return { sent: true }
+  } catch (err) {
+    console.error('[MIGRATION EMAIL ERROR]', err)
+    return { sent: false, error: err instanceof Error ? err.message : 'Failed to send email' }
+  }
+}

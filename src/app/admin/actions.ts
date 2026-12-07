@@ -10,7 +10,7 @@ import { OFFICIAL_CU_CALENDAR_2026 } from '@/lib/data/academicCalendar'
 import { getLiveTrafficAnalyticsData, getUserRecentPageViews, getAnalyticsHistoryByDay } from '@/lib/analytics/tracker'
 import { getUserCbtAttempts } from '@/lib/cbt/actions'
 import { sendStudentNotification } from '@/lib/notifications'
-import { sendAccountModerationEmail } from '@/lib/auth/otp'
+import { sendAccountModerationEmail, sendMigrationNoticeEmail } from '@/lib/auth/otp'
 import { getTursoClient, isTursoConfigured } from '@/lib/analytics/turso'
 import { getRedisClient, isRedisConfigured } from '@/lib/redis/client'
 import {
@@ -2908,5 +2908,100 @@ export async function getAnalyticsDayHistory(dayKey: string | 'ALL_7D' = 'ALL_7D
 
   const data = await getAnalyticsHistoryByDay(dayKey)
   return { success: true, ...data }
+}
+
+/**
+ * Sends a domain migration email notice to either the admin (testOnly=true)
+ * or all active registered students in throttled batches of 10 via Gmail SMTP.
+ */
+export async function triggerMigrationEmailBroadcast(params: {
+  newSiteUrl: string
+  testOnly: boolean
+}) {
+  const session = await getAdminSession()
+  if (!session) return { error: 'Unauthorized' }
+
+  const cleanUrl = (params.newSiteUrl || 'https://prevu.prevu.workers.dev').trim()
+  if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+    return { error: 'Please enter a valid https:// URL.' }
+  }
+
+  if (params.testOnly) {
+    const res = await sendMigrationNoticeEmail({
+      toEmail: session.email,
+      name: 'Admin Preview',
+      newSiteUrl: cleanUrl,
+    })
+    if (!res.sent && !res.devMode) {
+      return { error: res.error || 'Failed to send test email' }
+    }
+    return {
+      success: true,
+      testOnly: true,
+      sentCount: res.sent ? 1 : 0,
+      failedCount: 0,
+      totalRecipients: 1,
+      devMode: res.devMode,
+    }
+  }
+
+  const supabase = await getAdminDb()
+  const { data: usersData, error } = await supabase
+    .from('users')
+    .select('*')
+    .limit(1000)
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  // Deduplicate active student emails (exclude suspended accounts)
+  const recipientMap = new Map<string, string>()
+  for (const u of (usersData || []) as Array<Record<string, unknown>>) {
+    if (u.status === 'suspended') continue
+    const rawEmail = String(u.email || u.cu_email || '').trim().toLowerCase()
+    if (!rawEmail || !rawEmail.includes('@')) continue
+    if (!recipientMap.has(rawEmail)) {
+      recipientMap.set(rawEmail, String(u.name || 'Scholar'))
+    }
+  }
+
+  const recipients = Array.from(recipientMap.entries())
+  let sentCount = 0
+  let failedCount = 0
+  const BATCH_SIZE = 10
+
+  for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
+    const batch = recipients.slice(i, i + BATCH_SIZE)
+    const results = await Promise.all(
+      batch.map(([toEmail, name]) =>
+        sendMigrationNoticeEmail({ toEmail, name, newSiteUrl: cleanUrl })
+      )
+    )
+    for (const r of results) {
+      if (r.sent || r.devMode) sentCount += 1
+      else failedCount += 1
+    }
+    if (i + BATCH_SIZE < recipients.length) {
+      await new Promise(resolve => setTimeout(resolve, 650))
+    }
+  }
+
+  await logAdminAction({
+    adminEmail: session.email,
+    adminId: session.uid,
+    action: 'MIGRATION_EMAIL_BROADCAST',
+    targetType: 'notification',
+    targetId: cleanUrl,
+    details: { newSiteUrl: cleanUrl, totalRecipients: recipients.length, sentCount, failedCount },
+  })
+
+  return {
+    success: true,
+    testOnly: false,
+    sentCount,
+    failedCount,
+    totalRecipients: recipients.length,
+  }
 }
 

@@ -16,6 +16,7 @@ import { ISK101_QUESTIONS } from './questions/isk101'
 import { GPB310_QUESTIONS } from './questions/gpb310'
 import { GPB502_QUESTIONS } from './questions/gpb502'
 import { FIN301_QUESTIONS } from './questions/fin301'
+import { CRM101_QUESTIONS } from './questions/crm101'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -1297,6 +1298,57 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 3,
     isReady: true,
     badgeColor: 'from-emerald-600 to-cyan-600'
+  },
+  {
+    code: 'CRM-101',
+    name: 'Critical Enquiry and Research Methodology',
+    semester: 1,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: CRM101_QUESTIONS.length,
+    description: `${CRM101_QUESTIONS.length} EST sample-paper MCQs across 2 complete sets (Set 1 Moderate Conceptual & Set 2 Moderate-Hard Application). Includes 80 independent MCQs + 16 paragraph-based case passages (80 MCQs) with verified answer keys.`,
+    topics: [
+      'Set 1: Independent MCQs (Q1–Q40)',
+      'Set 1: Paragraph-Based Passages (8 Cases)',
+      'Set 2: Independent MCQs (Q1–Q40)',
+      'Set 2: Paragraph-Based Passages (8 Cases)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Sets & Passages (Mix Practice)',
+        count: CRM101_QUESTIONS.length,
+        description: `Complete ${CRM101_QUESTIONS.length}-question EST exam bank covering Set 1 & Set 2 independent and passage-based MCQs`
+      },
+      {
+        id: 'set1-independent',
+        name: 'Set 1: Independent MCQs (Q1–Q40)',
+        count: CRM101_QUESTIONS.filter(q => q.topic === 'set1-independent').length,
+        description: 'Critical thinking, biases, reasoning (deductive/inductive/abductive), ethics, plagiarism, hypotheses, and referencing'
+      },
+      {
+        id: 'set1-passages',
+        name: 'Set 1: Paragraph-Based Passages (8 Cases • 40 MCQs)',
+        count: CRM101_QUESTIONS.filter(q => q.topic === 'set1-passages').length,
+        description: '8 research scenario passages covering sampling bias, literature search, interviews, pilot testing, statistics, misconduct, and impact'
+      },
+      {
+        id: 'set2-independent',
+        name: 'Set 2: Independent MCQs (Q1–Q40)',
+        count: CRM101_QUESTIONS.filter(q => q.topic === 'set2-independent').length,
+        description: 'Application-level MCQs on logical fallacies, falsification, systematic reviews, questionnaire validity/reliability, and PDPs'
+      },
+      {
+        id: 'set2-passages',
+        name: 'Set 2: Paragraph-Based Passages (8 Cases • 40 MCQs)',
+        count: CRM101_QUESTIONS.filter(q => q.topic === 'set2-passages').length,
+        description: '8 application passages including mixed methods, quantitative mean/median/mode/range calculations, ethics, and research innovation'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-indigo-600 to-purple-600'
   }
 ]
 
@@ -1427,6 +1479,13 @@ export function getQuestionsForSubject(
     code.includes('FINANCIAL MANAGEMENT')
   ) {
     pool = [...FIN301_QUESTIONS]
+  } else if (
+    code === 'CRM-101' ||
+    code === 'CRM101' ||
+    code.includes('CRITICAL ENQUIRY') ||
+    code.includes('RESEARCH METHODOLOGY')
+  ) {
+    pool = [...CRM101_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {

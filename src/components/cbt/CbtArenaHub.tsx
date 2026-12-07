@@ -95,7 +95,13 @@ export default function CbtArenaHub({
     return mergeSubjectsWithOverrides(subjectOverrides, questionOverrides, approvedQuestions, false)
   }, [subjectOverrides, questionOverrides, approvedQuestions])
 
-  const readySubjectsList = useMemo(() => subjects.filter(s => s.isReady), [subjects])
+  const readySubjectsList = useMemo(
+    () =>
+      subjects
+        .filter(s => s.isReady)
+        .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })),
+    [subjects]
+  )
   const upcomingSubjectsList = useMemo(() => subjects.filter(s => !s.isReady), [subjects])
 
   const totalVerifiedQuestions = useMemo(

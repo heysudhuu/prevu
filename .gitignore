@@ -36,3 +36,5 @@ pnpm-debug.log*
 .idea/
 .vercel
 .env*
+.open-next/
+.wrangler/

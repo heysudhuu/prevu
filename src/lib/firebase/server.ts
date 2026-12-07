@@ -100,5 +100,28 @@ export const authAdmin = {
       console.warn("Firebase revokeRefreshTokens failed:", err)
       return false
     }
+  },
+  async listAllUsers() {
+    const users: Array<{ uid: string; email?: string; displayName?: string; disabled: boolean }> = []
+    try {
+      const app = getFirebaseAdminApp()
+      const auth = getAuth(app)
+      let pageToken: string | undefined
+      do {
+        const res = await auth.listUsers(1000, pageToken)
+        for (const u of res.users) {
+          users.push({
+            uid: u.uid,
+            email: u.email,
+            displayName: u.displayName,
+            disabled: u.disabled,
+          })
+        }
+        pageToken = res.pageToken
+      } while (pageToken)
+    } catch (err) {
+      console.warn("Firebase listAllUsers failed:", err)
+    }
+    return users
   }
 }

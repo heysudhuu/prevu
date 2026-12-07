@@ -2955,14 +2955,28 @@ export async function triggerMigrationEmailBroadcast(params: {
     return { error: error.message }
   }
 
-  // Deduplicate active student emails (exclude suspended accounts)
+  // Deduplicate active student emails across Supabase users + Firebase Auth (127 users)
+  const suspendedEmails = new Set<string>()
   const recipientMap = new Map<string, string>()
   for (const u of (usersData || []) as Array<Record<string, unknown>>) {
-    if (u.status === 'suspended') continue
     const rawEmail = String(u.email || u.cu_email || '').trim().toLowerCase()
     if (!rawEmail || !rawEmail.includes('@')) continue
+    if (u.status === 'suspended') {
+      suspendedEmails.add(rawEmail)
+      continue
+    }
     if (!recipientMap.has(rawEmail)) {
       recipientMap.set(rawEmail, String(u.name || 'Scholar'))
+    }
+  }
+
+  const fbUsers = await authAdmin.listAllUsers()
+  for (const fbu of fbUsers) {
+    if (fbu.disabled || !fbu.email) continue
+    const em = fbu.email.trim().toLowerCase()
+    if (!em.includes('@') || suspendedEmails.has(em)) continue
+    if (!recipientMap.has(em)) {
+      recipientMap.set(em, fbu.displayName || 'Scholar')
     }
   }
 

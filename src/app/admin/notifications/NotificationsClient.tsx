@@ -6,9 +6,11 @@ import {
   Trash2,
   Mail,
   Send,
-  Globe
+  Globe,
+  Megaphone
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
 import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
 import {
@@ -154,6 +156,25 @@ export default function NotificationsClient({
 
   return (
     <div className="space-y-6 pb-12">
+      <AdminPageHeader
+        badge="Communications"
+        title="Broadcast Announcements"
+        description="Dispatch announcements to students with semester audience targeting, priority alerts, and domain migration emails."
+        count={notifications.length}
+        countLabel="Total"
+        icon={Megaphone}
+        actions={
+          <Button
+            size="sm"
+            onClick={() => setIsModalOpen(true)}
+            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Create Announcement</span>
+          </Button>
+        }
+      />
+
       {/* Domain Migration Gmail Broadcast Card */}
       <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/35 via-prevu-surface to-prevu-surface border border-emerald-500/30 shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -214,32 +235,6 @@ export default function NotificationsClient({
             {broadcastResult}
           </p>
         )}
-      </div>
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-              Broadcast Announcements
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
-              {notifications.length} Total
-            </span>
-          </div>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Dispatch announcements to students with semester audience targeting and priority alerts.
-          </p>
-        </div>
-
-        <Button
-          size="sm"
-          onClick={() => setIsModalOpen(true)}
-          className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Create Announcement</span>
-        </Button>
       </div>
 
       {/* Announcements List */}

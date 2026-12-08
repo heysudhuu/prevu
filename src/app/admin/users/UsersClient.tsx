@@ -18,9 +18,11 @@ import {
   RotateCcw,
   ShieldAlert,
   Timer,
-  X
+  X,
+  Users
 } from 'lucide-react'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
 import { DetailDrawer } from '@/components/admin/ui/DetailDrawer'
 import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
@@ -433,46 +435,39 @@ export default function UsersClient({
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-              Student & Staff Accounts
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-              {users.length} Users
-            </span>
+      <AdminPageHeader
+        badge="Identity & Roles"
+        title="Student & Staff Accounts"
+        description="Browse registered university students, manage roles, suspend accounts with email notices, or temporarily remove accounts so users can rebuild."
+        count={users.length}
+        countLabel="Users"
+        icon={Users}
+        actions={
+          <div className="inline-flex p-1 rounded-xl bg-prevu-surface border border-prevu-surface-light">
+            <button
+              onClick={() => setActiveTab('all')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === 'all'
+                  ? 'bg-purple-500/20 text-purple-200 border border-purple-500/30'
+                  : 'text-prevu-text-muted hover:text-prevu-text'
+              }`}
+            >
+              All Accounts ({users.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('suspended')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                activeTab === 'suspended'
+                  ? 'bg-red-500/20 text-red-300 border border-red-500/30'
+                  : 'text-prevu-text-muted hover:text-prevu-text'
+              }`}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              Suspended Accounts ({suspendedUsers.length})
+            </button>
           </div>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Browse registered university students, manage roles, suspend accounts with email notices, or temporarily remove accounts so users can rebuild.
-          </p>
-        </div>
-
-        {/* Section Tabs */}
-        <div className="inline-flex p-1 rounded-xl bg-prevu-surface border border-prevu-surface-light self-start">
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'all'
-                ? 'bg-purple-500/20 text-purple-200 border border-purple-500/30'
-                : 'text-prevu-text-muted hover:text-prevu-text'
-            }`}
-          >
-            All Accounts ({users.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('suspended')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
-              activeTab === 'suspended'
-                ? 'bg-red-500/20 text-red-300 border border-red-500/30'
-                : 'text-prevu-text-muted hover:text-prevu-text'
-            }`}
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            Suspended Accounts ({suspendedUsers.length})
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Feedback Banner */}
       {feedback && (

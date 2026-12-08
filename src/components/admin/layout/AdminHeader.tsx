@@ -10,7 +10,9 @@ import {
   ChevronRight,
   ShieldCheck,
   Command,
-  Activity
+  Plus,
+  GraduationCap,
+  SlidersHorizontal
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 
@@ -20,19 +22,22 @@ interface AdminHeaderProps {
 }
 
 const ROUTE_TITLES: Record<string, string> = {
-  dashboard: 'Overview & Metrics',
-  papers: 'Question Papers Repository',
-  moderation: 'Paper Moderation Queue',
-  users: 'Student & Staff Accounts',
+  dashboard: 'Dashboard',
+  papers: 'Academic Vault Repository',
+  moderation: 'Moderation Queue',
+  users: 'Users Directory',
   reports: 'Problem Reports',
-  requests: 'Community Missing Requests',
-  academic: 'Academic Hierarchy CMS',
-  calendar: 'CU Academic Calendar',
+  requests: 'Requests & Approvals',
+  doubts: 'Student Doubts',
+  'cbt-manager': 'CBT Modification Studio',
+  'cbt-moderation': 'CBT Moderation',
+  academic: 'Academic Data & Curriculum',
+  calendar: 'Academic Calendar',
   analytics: 'Analytics & Insights',
-  notifications: 'Broadcast Announcements',
+  notifications: 'Notifications',
   security: 'Security Center',
-  'audit-log': 'Audit Action Trail',
-  system: 'System Health Diagnostics'
+  'audit-log': 'Audit Logs',
+  system: 'System Health'
 }
 
 export function AdminHeader({
@@ -132,15 +137,35 @@ export function AdminHeader({
           <span>Operational</span>
         </div>
 
+        {/* Quick Add Shortcuts */}
+        <div className="hidden xl:flex items-center gap-1.5">
+          <Link
+            href="/admin/academic"
+            className="h-8 px-2.5 rounded-xl bg-prevu-bg/80 border border-prevu-surface-light text-[11px] font-medium text-prevu-text-muted hover:text-prevu-text hover:border-purple-500/40 transition-colors flex items-center gap-1.5"
+            title="Add or edit curriculum subjects"
+          >
+            <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
+            <span>+ Subject</span>
+          </Link>
+          <Link
+            href="/admin/cbt-manager"
+            className="h-8 px-2.5 rounded-xl bg-prevu-bg/80 border border-prevu-surface-light text-[11px] font-medium text-prevu-text-muted hover:text-prevu-text hover:border-purple-500/40 transition-colors flex items-center gap-1.5"
+            title="Manage CBT Arena subjects & MCQs"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
+            <span>CBT Studio</span>
+          </Link>
+        </div>
+
         {/* Quick Upload Button */}
         <Button
           size="sm"
-          className="h-8 px-3 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+          className="h-8 px-3 text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl shadow-sm shadow-purple-600/20 flex items-center gap-1.5"
           asChild
         >
           <Link href="/upload">
-            <Upload className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Upload Paper</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Add Paper</span>
           </Link>
         </Button>
       </div>

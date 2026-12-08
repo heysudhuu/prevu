@@ -351,97 +351,120 @@ export default function AcademicCmsClient({
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-prevu-surface border border-prevu-surface-light shadow-2xl p-6 z-10 space-y-4">
-            <div>
-              <h3 className="text-base font-bold text-prevu-text">
-                {editingSubject ? 'Edit Curriculum Subject' : 'Add New Subject'}
-              </h3>
-              <p className="text-xs text-prevu-text-muted mt-1">
-                Configure official course nomenclature and academic mappings.
-              </p>
-            </div>
-
-            {errorMessage && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveSubject} className="space-y-4 text-xs">
-              <div>
-                <label className="block text-prevu-text-muted font-medium mb-1">Subject Name</label>
-                <input
-                  type="text"
-                  value={formName}
-                  onChange={e => setFormName(e.target.value)}
-                  placeholder="e.g. Database Management Systems"
-                  className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-prevu-text-muted font-medium mb-1">Course Code</label>
-                <input
-                  type="text"
-                  value={formCode}
-                  onChange={e => setFormCode(e.target.value)}
-                  placeholder="e.g. 23CSH-243"
-                  className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-purple-500"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+          <div className="relative w-full max-w-lg rounded-2xl bg-prevu-surface border border-prevu-surface-light shadow-2xl overflow-hidden z-10">
+            <div className="h-1 w-full bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-500" />
+            <div className="p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <label className="block text-prevu-text-muted font-medium mb-1">Semester</label>
-                  <select
-                    value={formSem}
-                    onChange={e => {
-                      const sem = Number(e.target.value)
-                      setFormSem(sem)
-                      setFormYear(Math.ceil(sem / 2))
-                    }}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
-                      <option key={s} value={s}>Semester {s}</option>
-                    ))}
-                  </select>
+                  <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/25 mb-1.5">
+                    {editingSubject ? 'Edit Curriculum' : 'New Curriculum Entry'}
+                  </span>
+                  <h3 className="text-base font-bold text-prevu-text">
+                    {editingSubject ? 'Edit Curriculum Subject' : 'Add New Subject'}
+                  </h3>
+                  <p className="text-xs text-prevu-text-muted mt-0.5">
+                    Configure official course nomenclature, branch, and semester mappings.
+                  </p>
                 </div>
+              </div>
 
+              {errorMessage && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveSubject} className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-prevu-text-muted font-medium mb-1">Academic Year</label>
+                  <label className="block text-prevu-text-muted font-medium mb-1.5">Subject Name</label>
                   <input
-                    type="number"
-                    value={formYear}
-                    readOnly
-                    className="w-full px-3 py-2 bg-prevu-bg/50 border border-prevu-surface-light rounded-xl text-prevu-text-muted font-mono"
+                    type="text"
+                    value={formName}
+                    onChange={e => setFormName(e.target.value)}
+                    placeholder="e.g. Database Management Systems"
+                    className="w-full h-10 px-3.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    required
                   />
                 </div>
-              </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsModalOpen(false)}
-                  className="border-prevu-surface-light text-xs"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSubmitting}
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
-                >
-                  {isSubmitting ? 'Saving...' : editingSubject ? 'Save Changes' : 'Create Subject'}
-                </Button>
-              </div>
-            </form>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-prevu-text-muted font-medium mb-1.5">Course Code</label>
+                    <input
+                      type="text"
+                      value={formCode}
+                      onChange={e => setFormCode(e.target.value)}
+                      placeholder="e.g. 23CSH-243"
+                      className="w-full h-10 px-3.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-purple-500"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-prevu-text-muted font-medium mb-1.5">Branch / Stream</label>
+                    <select
+                      value={formBranchId}
+                      onChange={e => setFormBranchId(Number(e.target.value))}
+                      className="w-full h-10 px-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    >
+                      {branches.map(b => (
+                        <option key={b.id} value={b.id}>{b.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-prevu-text-muted font-medium mb-1.5">Semester</label>
+                    <select
+                      value={formSem}
+                      onChange={e => {
+                        const sem = Number(e.target.value)
+                        setFormSem(sem)
+                        setFormYear(Math.ceil(sem / 2))
+                      }}
+                      className="w-full h-10 px-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
+                        <option key={s} value={s}>Semester {s}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-prevu-text-muted font-medium mb-1.5">Academic Year</label>
+                    <input
+                      type="number"
+                      value={formYear}
+                      readOnly
+                      className="w-full h-10 px-3.5 bg-prevu-bg/50 border border-prevu-surface-light rounded-xl text-prevu-text-muted font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-prevu-surface-light/60">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsModalOpen(false)}
+                    className="h-9 px-4 border-prevu-surface-light text-xs rounded-xl"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={isSubmitting}
+                    className="h-9 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold rounded-xl"
+                  >
+                    {isSubmitting ? 'Saving...' : editingSubject ? 'Save Changes' : 'Create Subject'}
+                  </Button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

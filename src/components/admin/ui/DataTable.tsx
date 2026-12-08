@@ -145,10 +145,10 @@ export function DataTable<T>({
       )}
 
       {/* Table Container */}
-      <div className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 overflow-hidden shadow-lg">
+      <div className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/75 overflow-hidden shadow-lg">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-prevu-bg/90 text-prevu-text-muted border-b border-prevu-surface-light select-none">
+            <thead className="bg-prevu-bg/95 text-prevu-text-muted border-b border-prevu-surface-light select-none text-[11px] font-mono uppercase tracking-wider">
               <tr>
                 {selectable && (
                   <th className="p-3.5 w-10 text-center">

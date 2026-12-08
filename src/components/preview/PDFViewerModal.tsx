@@ -31,8 +31,11 @@ import {
   Focus,
   Pin,
   CornerDownRight,
-  CheckCircle2
+  CheckCircle2,
+  Terminal,
+  MessageCircle
 } from 'lucide-react'
+import { WHATSAPP_COMMUNITY_URL } from '@/lib/constants/community'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { getPaperComments, addPaperComment, deletePaperComment, CommentItem } from '@/app/api/comments/actions'
@@ -610,9 +613,47 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
           
           {/* TAB 1: EMBEDDED IN-APP VIEWER (Matched to Figma 1:149 Fit-Width Canvas) */}
           {activeTab === 'viewer' && (
-            <div className={`w-full h-full flex flex-col items-center justify-center overflow-auto p-2.5 sm:p-3 transition-colors relative ${
+            <div className={`w-full h-full flex flex-col overflow-hidden transition-colors relative ${
               pdfTheme === 'amoled' ? 'bg-black' : pdfTheme === 'dark' ? 'bg-[#0f0f15]' : 'bg-[#0d1117]'
             }`}>
+              {/* PREVU Branded Strip + WhatsApp Community Link */}
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-prevu-surface-light/80 bg-[#090d13]/95 shrink-0 z-20">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-5 h-5 rounded-md bg-[#238636] flex items-center justify-center text-white shadow-sm shrink-0">
+                    <Terminal className="w-3 h-3 text-white" />
+                  </div>
+                  <span className="font-mono text-xs font-extrabold tracking-tight text-white">prevu</span>
+                  <span className="hidden sm:inline text-[11px] font-mono text-[#7d8590] truncate">
+                    • Academic Archive
+                  </span>
+                </div>
+                <a
+                  href={WHATSAPP_COMMUNITY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 hover:text-emerald-200 text-[11px] font-bold transition-colors shrink-0"
+                  title="Join PREVU WhatsApp Community"
+                >
+                  <MessageCircle className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span>Join WhatsApp Community</span>
+                </a>
+              </div>
+
+              <div className="flex-1 w-full flex flex-col items-center justify-center overflow-auto p-2.5 sm:p-3 relative">
+                {/* Subtle Non-Blocking PREVU Diagonal Watermark Overlay */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute inset-0 z-10 overflow-hidden flex items-center justify-center"
+                >
+                  <div className="-rotate-30 flex flex-col items-center gap-1 opacity-[0.07]">
+                    <span className="font-mono text-5xl sm:text-7xl font-black tracking-[0.25em] text-emerald-400">
+                      PREVU
+                    </span>
+                    <span className="font-mono text-[10px] sm:text-xs font-bold tracking-widest text-white">
+                      WHATSAPP COMMUNITY • PREVU
+                    </span>
+                  </div>
+                </div>
               {/* Loading Skeleton / Spinner Overlay */}
               {isIframeLoading && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-prevu-bg/95 backdrop-blur-md gap-3 animate-in fade-in duration-200">
@@ -677,6 +718,7 @@ export default function PDFViewerModal({ isOpen, onClose, resource }: PDFViewerM
                   onLoad={() => setIsIframeLoading(false)}
                 />
               )}
+              </div>
 
               {/* In-App PDF Annotator & Sticky Notes Overlay */}
               <PaperAnnotatorOverlay

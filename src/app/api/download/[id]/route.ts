@@ -7,6 +7,7 @@ import { enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
 import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 import { recordDownloadEvent } from '@/lib/analytics/tracker'
 import { checkRateLimit } from '@/lib/redis/client'
+import { stampPrevuWatermark } from '@/lib/pdf/stampPrevuWatermark'
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
@@ -171,6 +172,36 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         'Cache-Control': 'public, max-age=3600'
       }
     })
+  }
+
+  const isPdfFile =
+    prevuDownloadName.toLowerCase().endsWith('.pdf') ||
+    (resource.file_path || '').toLowerCase().endsWith('.pdf')
+
+  if (isPdfFile) {
+    try {
+      const fileRes = await fetch(urlData.signedUrl)
+      if (fileRes.ok) {
+        const contentType = fileRes.headers.get('content-type') || ''
+        if (contentType.includes('pdf') || prevuDownloadName.toLowerCase().endsWith('.pdf')) {
+          const rawBytes = await fileRes.arrayBuffer()
+          // Skip stamping extremely large PDFs (>15 MB) to stay safely within edge memory limits
+          if (rawBytes.byteLength > 0 && rawBytes.byteLength <= 15 * 1024 * 1024) {
+            const stampedBytes = await stampPrevuWatermark(rawBytes)
+            return new NextResponse(Buffer.from(stampedBytes), {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/pdf',
+                'Content-Disposition': `attachment; filename="${prevuDownloadName}"`,
+                'Cache-Control': 'private, no-store',
+              },
+            })
+          }
+        }
+      }
+    } catch (stampErr) {
+      console.warn('PDF watermark stamp failed, falling back to signed URL:', stampErr)
+    }
   }
 
   return NextResponse.redirect(urlData.signedUrl)

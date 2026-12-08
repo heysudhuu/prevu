@@ -8,6 +8,7 @@ import {
   Clock
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
 import { createCalendarEvent, deleteCalendarEvent } from '../actions'
 
@@ -127,30 +128,24 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-              Academic Calendar & Exam Timeline
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
-              {events.length} Events
-            </span>
-          </div>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Maintain university deadlines, MST 1/2 exam dates, registration windows, and result release timelines.
-          </p>
-        </div>
-
-        <Button
-          size="sm"
-          onClick={() => setIsModalOpen(true)}
-          className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add Academic Event</span>
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="University Schedule"
+        title="Academic Calendar & Exam Timeline"
+        description="Maintain university deadlines, MST 1/2 exam dates, registration windows, and result release timelines."
+        count={events.length}
+        countLabel="Events"
+        icon={CalendarIcon}
+        actions={
+          <Button
+            size="sm"
+            onClick={() => setIsModalOpen(true)}
+            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Academic Event</span>
+          </Button>
+        }
+      />
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">

@@ -22,6 +22,7 @@ import {
   FileText
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import type { AdminDoubtThread, AdminDoubtsPayload } from '@/app/admin/doubts/actions'
 import {
   replyToStudentDoubt,
@@ -218,22 +219,15 @@ export default function DoubtsManagerClient({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 mb-2">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Academic Doubt Resolution Center</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Student Doubts &amp; Discussions
-          </h1>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Monitor per-document student questions, post verified admin solutions, pin top answers, and moderate threads.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6 pb-12">
+      <AdminPageHeader
+        badge="Academic Doubt Resolution Center"
+        title="Student Doubts & Discussions"
+        description="Monitor per-document student questions, post verified admin solutions, pin top answers, and moderate threads."
+        count={stats.total}
+        countLabel="Threads"
+        icon={MessageSquare}
+      />
 
       {/* Migration Notice Banner (only if extended SQL hasn't been run yet) */}
       {(initialData.migrationPending || initialData.tableMissing) && (

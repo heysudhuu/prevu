@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
   LayoutDashboard,
   FileText,
@@ -51,57 +51,82 @@ interface NavItem {
   badgeColor?: string
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-  { name: 'Papers', href: '/admin/papers', icon: FileText },
+interface NavGroup {
+  label: string
+  items: NavItem[]
+}
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    name: 'Moderation',
-    href: '/admin/moderation',
-    icon: CheckSquare,
-    badgeKey: 'pendingReview',
-    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-  },
-  { name: 'Users', href: '/admin/users', icon: Users },
-  {
-    name: 'Reports',
-    href: '/admin/reports',
-    icon: AlertTriangle,
-    badgeKey: 'openReports',
-    badgeColor: 'bg-red-500/20 text-red-300 border-red-500/30'
+    label: 'Overview',
+    items: [
+      { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+      { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 }
+    ]
   },
   {
-    name: 'Requests',
-    href: '/admin/requests',
-    icon: Inbox,
-    badgeKey: 'openRequests',
-    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+    label: 'Content & Curriculum',
+    items: [
+      { name: 'Papers', href: '/admin/papers', icon: FileText },
+      {
+        name: 'Moderation',
+        href: '/admin/moderation',
+        icon: CheckSquare,
+        badgeKey: 'pendingReview',
+        badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      },
+      { name: 'Academic Data', href: '/admin/academic', icon: GraduationCap },
+      { name: 'Calendar', href: '/admin/calendar', icon: Calendar }
+    ]
   },
   {
-    name: 'Student Doubts',
-    href: '/admin/doubts',
-    icon: MessageSquare,
-    badgeKey: 'openDoubts',
-    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+    label: 'Community & CBT',
+    items: [
+      { name: 'Users', href: '/admin/users', icon: Users },
+      {
+        name: 'Requests',
+        href: '/admin/requests',
+        icon: Inbox,
+        badgeKey: 'openRequests',
+        badgeColor: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+      },
+      {
+        name: 'Reports',
+        href: '/admin/reports',
+        icon: AlertTriangle,
+        badgeKey: 'openReports',
+        badgeColor: 'bg-red-500/15 text-red-300 border-red-500/30'
+      },
+      {
+        name: 'Student Doubts',
+        href: '/admin/doubts',
+        icon: MessageSquare,
+        badgeKey: 'openDoubts',
+        badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      },
+      {
+        name: 'CBT Arena MCQs',
+        href: '/admin/requests?tab=cbt',
+        icon: Sparkles,
+        badgeKey: 'pendingCbt',
+        badgeColor: 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+      },
+      {
+        name: 'CBT Modification',
+        href: '/admin/cbt-manager',
+        icon: SlidersHorizontal
+      }
+    ]
   },
   {
-    name: 'CBT Arena MCQs',
-    href: '/admin/requests?tab=cbt',
-    icon: Sparkles,
-    badgeKey: 'pendingCbt',
-    badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30'
-  },
-  {
-    name: 'CBT Modification',
-    href: '/admin/cbt-manager',
-    icon: SlidersHorizontal
-  },
-  { name: 'Academic Data', href: '/admin/academic', icon: GraduationCap },
-  { name: 'Calendar', href: '/admin/calendar', icon: Calendar },
-  { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-  { name: 'Notifications', href: '/admin/notifications', icon: Bell },
-  { name: 'Security', href: '/admin/security', icon: Shield },
-  { name: 'Audit Logs', href: '/admin/audit-log', icon: ScrollText },
-  { name: 'System Health', href: '/admin/system', icon: Activity }
+    label: 'Platform & Security',
+    items: [
+      { name: 'Notifications', href: '/admin/notifications', icon: Bell },
+      { name: 'Security', href: '/admin/security', icon: Shield },
+      { name: 'Audit Logs', href: '/admin/audit-log', icon: ScrollText },
+      { name: 'System Health', href: '/admin/system', icon: Activity }
+    ]
+  }
 ]
 
 export function AdminSidebar({
@@ -112,7 +137,9 @@ export function AdminSidebar({
   onCloseMobile
 }: AdminSidebarProps) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
+  const currentTab = searchParams.get('tab')
 
   const handleSignOut = async () => {
     try {
@@ -154,49 +181,62 @@ export function AdminSidebar({
         )}
       </div>
 
-      {/* Navigation Links */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        <div className="px-3 pb-2 text-[10px] font-semibold font-mono uppercase tracking-wider text-prevu-text-muted/70">
-          Management
-        </div>
+      {/* Categorized Navigation Links */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {NAV_GROUPS.map(group => (
+          <div key={group.label} className="space-y-1">
+            <div className="px-3 pb-1 text-[10px] font-semibold font-mono uppercase tracking-wider text-prevu-text-muted/60">
+              {group.label}
+            </div>
 
-        {NAV_ITEMS.map(item => {
-          const isActive = pathname === item.href || (item.href !== '/admin/dashboard' && pathname.startsWith(item.href))
-          const count = item.badgeKey ? badgeCounts[item.badgeKey] ?? 0 : 0
-          const Icon = item.icon
+            {group.items.map(item => {
+              const [baseHref, queryPart] = item.href.split('?')
+              const targetTab = queryPart ? new URLSearchParams(queryPart).get('tab') : null
+              const isActive = targetTab
+                ? pathname === baseHref && currentTab === targetTab
+                : baseHref === '/admin/requests'
+                ? pathname === '/admin/requests' && currentTab !== 'cbt'
+                : pathname === baseHref || (baseHref !== '/admin/dashboard' && pathname.startsWith(baseHref))
+              const count = item.badgeKey ? badgeCounts[item.badgeKey] ?? 0 : 0
+              const Icon = item.icon
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onCloseMobile}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group ${
-                isActive
-                  ? 'bg-purple-600 text-white font-semibold shadow-sm shadow-purple-600/30'
-                  : 'text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light/60'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? 'text-white' : 'text-prevu-text-muted group-hover:text-prevu-text'
-                  }`}
-                />
-                <span className="truncate">{item.name}</span>
-              </div>
-
-              {count > 0 && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 border ${
-                    isActive ? 'bg-white/20 text-white border-white/30' : item.badgeColor
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onCloseMobile}
+                  className={`relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group ${
+                    isActive
+                      ? 'bg-gradient-to-r from-purple-600/25 via-purple-600/15 to-transparent text-white font-semibold border border-purple-500/30 shadow-sm'
+                      : 'text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light/50 border border-transparent'
                   }`}
                 >
-                  {count}
-                </span>
-              )}
-            </Link>
-          )
-        })}
+                  {isActive && (
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-purple-400" />
+                  )}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive ? 'text-purple-300' : 'text-prevu-text-muted group-hover:text-prevu-text'
+                      }`}
+                    />
+                    <span className="truncate">{item.name}</span>
+                  </div>
+
+                  {count > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 border ${
+                        isActive ? 'bg-purple-500/30 text-white border-purple-400/40' : item.badgeColor
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+          </div>
+        ))}
       </div>
 
       {/* Footer Profile & Actions */}

@@ -674,10 +674,18 @@ export default function PapersManagementClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Button
             size="sm"
-            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm"
+            variant="outline"
+            className="h-9 px-3.5 text-xs font-semibold border-prevu-surface-light bg-prevu-bg/70 hover:bg-prevu-surface-light/60 text-prevu-text rounded-xl"
+            asChild
+          >
+            <a href="/admin/moderation">Moderation Queue</a>
+          </Button>
+          <Button
+            size="sm"
+            className="h-9 px-4 text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl shadow-sm shadow-purple-600/20"
             asChild
           >
             <a href="/upload">+ Add Resource</a>

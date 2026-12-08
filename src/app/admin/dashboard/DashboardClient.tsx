@@ -102,15 +102,25 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
                 </Link>
               </Button>
             )}
-
             <Button
               size="sm"
-              className="bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs h-9 px-4 rounded-xl shadow-md shadow-purple-600/25 flex items-center gap-1.5"
+              variant="outline"
+              className="border-prevu-surface-light bg-prevu-bg/70 hover:bg-prevu-surface-light/60 text-prevu-text text-xs h-9 px-3.5 rounded-xl flex items-center gap-1.5"
+              asChild
+            >
+              <Link href="/admin/academic">
+                <Layers className="w-3.5 h-3.5 text-cyan-400" />
+                <span>+ Add Subject</span>
+              </Link>
+            </Button>
+            <Button
+              size="sm"
+              className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs h-9 px-4 rounded-xl shadow-lg shadow-purple-600/20 flex items-center gap-1.5"
               asChild
             >
               <Link href="/upload">
                 <Upload className="w-3.5 h-3.5" />
-                <span>Upload Paper</span>
+                <span>+ Add Paper</span>
               </Link>
             </Button>
 

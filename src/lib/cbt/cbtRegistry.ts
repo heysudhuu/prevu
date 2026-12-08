@@ -17,6 +17,7 @@ import { GPB310_QUESTIONS } from './questions/gpb310'
 import { GPB502_QUESTIONS } from './questions/gpb502'
 import { FIN301_QUESTIONS } from './questions/fin301'
 import { CRM101_QUESTIONS } from './questions/crm101'
+import { UCT294_QUESTIONS } from './questions/uct294'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -1044,6 +1045,86 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     badgeColor: 'from-emerald-600 to-teal-600'
   },
   {
+    code: '25UCT-294',
+    name: 'Environmental Science and Management',
+    semester: 2,
+    year: 1,
+    category: 'uhv',
+    categoryLabel: 'Sustainability & Environment (CBT)',
+    totalQuestions: UCT294_QUESTIONS.length,
+    description:
+      '210 verified MCQs across Part I (Units 1–7: Environment & Earth Systems, Biodiversity, International Agreements & SDGs, Indian Environmental Legislation, Pollution, Waste Management, and Disaster Management) and Part II (10 Case-Study & Conceptual Passages).',
+    topics: [
+      'Introduction to Environment & Earth Systems',
+      'Biodiversity, Conservation & Wildlife Treaties',
+      'International Agreements, Climate Change & SDGs',
+      'Environmental Legislation in India',
+      'Water, Land, Air & Noise Pollution',
+      'Solid, Hazardous & Biomedical Waste Management',
+      'Disaster Management',
+      'Case-Study & Conceptual Passages (Passages 1–10)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Units & Passages (Mix Practice)',
+        count: UCT294_QUESTIONS.length,
+        description: 'Complete 210-question CBT bank across Units 1–7 (160 MCQs) and Passages 1–10 (50 MCQs)'
+      },
+      {
+        id: 'environment-earth-systems',
+        name: 'Unit 1: Environment & Earth Systems',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'environment-earth-systems').length,
+        description: 'Ecosystem components, trophic levels, abiotic factors, atmospheric layers, and Earth structure'
+      },
+      {
+        id: 'biodiversity-conservation',
+        name: 'Unit 2: Biodiversity & Conservation',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'biodiversity-conservation').length,
+        description: 'Biodiversity hotspots, IUCN Red Data Book, CITES, and Biological Diversity Act 2002'
+      },
+      {
+        id: 'international-agreements-sdgs',
+        name: 'Unit 3: International Agreements & SDGs',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'international-agreements-sdgs').length,
+        description: 'Stockholm, Rio, UNFCCC, Kyoto, Paris Agreement, Montreal/Kigali, Basel, Stockholm & 17 SDGs'
+      },
+      {
+        id: 'environmental-legislation',
+        name: 'Unit 4: Environmental Legislation in India',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'environmental-legislation').length,
+        description: 'Water Act 1974, Air Act 1981, Environment (Protection) Act 1986, EIA 2006 & Noise Rules 2000'
+      },
+      {
+        id: 'pollution-control',
+        name: 'Unit 5: Water, Land, Air & Noise Pollution',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'pollution-control').length,
+        description: 'Biomagnification, eutrophication, groundwater toxins, NAQI, NCAP, and urban stormwater'
+      },
+      {
+        id: 'waste-management',
+        name: 'Unit 6: Solid, Hazardous & Biomedical Waste',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'waste-management').length,
+        description: 'ISWM hierarchy, SWM Rules 2016, RDF, pyrolysis, hazardous waste, and BMW Rules 2016'
+      },
+      {
+        id: 'disaster-management',
+        name: 'Unit 7: Disaster Management',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'disaster-management').length,
+        description: 'Hazard vs disaster, earthquakes, cyclones, GLOFs, droughts, industrial & sociological disasters'
+      },
+      {
+        id: 'case-study-passages',
+        name: 'Part II: Case-Study Passages (Passages 1–10)',
+        count: UCT294_QUESTIONS.filter(q => q.topic === 'case-study-passages').length,
+        description: '10 comprehensive reading passages with 50 passage-based MCQs'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-emerald-600 to-teal-600'
+  },
+  {
     code: 'ISK-101',
     name: 'Interpersonal Skills with Cultural Knowledge & Intrapersonal Awareness',
     semester: 1,
@@ -1486,6 +1567,14 @@ export function getQuestionsForSubject(
     code.includes('RESEARCH METHODOLOGY')
   ) {
     pool = [...CRM101_QUESTIONS]
+  } else if (
+    code === '25UCT-294' ||
+    code === '25UCT294' ||
+    code === 'UCT-294' ||
+    code === 'UCT294' ||
+    code.includes('ENVIRONMENTAL SCIENCE')
+  ) {
+    pool = [...UCT294_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {

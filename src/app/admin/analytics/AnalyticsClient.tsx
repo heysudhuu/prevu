@@ -175,11 +175,9 @@ export default function AnalyticsClient({
     return counts
   }, [safeResources])
 
-  // Top Downloaded Papers
+  // All Downloaded Papers (Full sorted list)
   const topDownloaded = useMemo(() => {
-    return [...safeResources]
-      .sort((a, b) => (b.download_count || 0) - (a.download_count || 0))
-      .slice(0, 5)
+    return [...safeResources].sort((a, b) => (b.download_count || 0) - (a.download_count || 0))
   }, [safeResources])
 
   const maxSemCount = Math.max(...Object.values(semesterBreakdown), 1)
@@ -999,22 +997,29 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
               </div>
             </div>
 
-            {/* Top Downloaded List */}
+            {/* Full Downloaded List */}
             <div className="pt-3 border-t border-prevu-surface-light space-y-2">
-              <div className="text-xs font-bold text-prevu-text flex items-center gap-1.5">
-                <Download className="w-3.5 h-3.5 text-purple-400" />
-                Most Downloaded Question Papers
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold text-prevu-text flex items-center gap-1.5">
+                  <Download className="w-3.5 h-3.5 text-purple-400" />
+                  Most Downloaded Question Papers
+                </div>
+                <span className="text-[10px] font-mono text-prevu-text-muted">
+                  All {topDownloaded.length} resources
+                </span>
               </div>
 
-              <div className="divide-y divide-prevu-surface-light/50 text-xs">
+              <div className="max-h-[420px] overflow-y-auto pr-1 divide-y divide-prevu-surface-light/50 text-xs">
                 {topDownloaded.map((p, idx) => (
                   <div key={p.id} className="py-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <span className="font-semibold text-prevu-text truncate block">
                         {idx + 1}. {p.subjects?.name || 'Untitled'}
+                        {p.unit ? ` (${p.unit})` : ''}
                       </span>
-                      <span className="text-[10px] font-mono text-purple-400">
+                      <span className="text-[10px] font-mono text-purple-400 truncate block">
                         {p.subjects?.code} • {p.exam_types?.name}
+                        {p.original_filename ? ` • ${p.original_filename}` : ''}
                       </span>
                     </div>
                     <span className="font-mono text-xs text-prevu-text-muted shrink-0">

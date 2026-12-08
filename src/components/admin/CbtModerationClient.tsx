@@ -23,6 +23,7 @@ import {
   EyeOff
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import {
   reviewCbtQuestion,
   reviewCbtSubject,
@@ -424,29 +425,24 @@ export default function CbtModerationClient({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-prevu-surface-light/80 pb-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-1">
-            <Sparkles className="w-3 h-3" />
-            <span>Non-Destructive CBT Studio</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            CBT Arena Management &amp; Moderation
-          </h1>
-          <p className="text-xs text-prevu-text-muted mt-0.5">
-            Modify live subjects &amp; MCQs safely via overlay (original data &amp; leaderboards stay 100% intact) or review student submissions.
-          </p>
-        </div>
-
-        <Button variant="outline" size="sm" asChild className="text-xs border-prevu-surface-light">
-          <Link href="/admin">
-            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-            <span>Admin Studio</span>
-          </Link>
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Non-Destructive CBT Studio"
+        title="CBT Arena Management & Moderation"
+        description="Modify live subjects & MCQs safely via overlay (original data & leaderboards stay 100% intact) or review student submissions."
+        count={mergedSubjects.length}
+        countLabel="Subjects"
+        icon={Sparkles}
+        actions={
+          <Button variant="outline" size="sm" asChild className="text-xs border-prevu-surface-light">
+            <Link href="/admin">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+              <span>Admin Studio</span>
+            </Link>
+          </Button>
+        }
+      />
 
       {actionSuccess && (
         <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2 font-medium">

@@ -9,6 +9,7 @@ import {
   AlertTriangle
 } from 'lucide-react'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
 import { DetailDrawer } from '@/components/admin/ui/DetailDrawer'
 import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
@@ -197,40 +198,49 @@ export default function ReportsClient({ initialReports, initialFeedback }: Repor
 
   return (
     <div className="space-y-6 pb-12">
-      {/* View Switcher Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-prevu-surface-light pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveView('reports')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeView === 'reports'
-              ? 'bg-prevu-accent text-white shadow-md'
-              : 'bg-prevu-surface/80 text-prevu-text-muted hover:text-white border border-prevu-surface-light'
-          }`}
-        >
-          <AlertTriangle className="w-3.5 h-3.5" />
-          <span>Content Problem Reports</span>
-          <span className="px-2 py-0.2 rounded-full text-[10px] font-mono bg-black/25">
-            {reports.length}
-          </span>
-        </button>
+      <AdminPageHeader
+        badge="Trust & Feedback"
+        title="Reports & Student Feedback"
+        description="Inspect flagged content reports, resolve or dismiss issues, and monitor student ratings and feedback across the platform."
+        count={activeView === 'reports' ? reports.length : initialFeedback?.totalCount || 0}
+        countLabel={activeView === 'reports' ? 'Reports' : 'Reviews'}
+        icon={AlertTriangle}
+        actions={
+          <div className="inline-flex p-1 rounded-xl bg-prevu-surface border border-prevu-surface-light">
+            <button
+              type="button"
+              onClick={() => setActiveView('reports')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                activeView === 'reports'
+                  ? 'bg-prevu-accent text-white shadow-md'
+                  : 'text-prevu-text-muted hover:text-white'
+              }`}
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Problem Reports</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/25">
+                {reports.length}
+              </span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveView('feedback')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeView === 'feedback'
-              ? 'bg-amber-500 text-black shadow-md'
-              : 'bg-prevu-surface/80 text-prevu-text-muted hover:text-white border border-prevu-surface-light'
-          }`}
-        >
-          <Star className="w-3.5 h-3.5" />
-          <span>Student Ratings &amp; Feedback</span>
-          <span className="px-2 py-0.2 rounded-full text-[10px] font-mono bg-black/20">
-            {initialFeedback?.totalCount || 0}
-          </span>
-        </button>
-      </div>
+            <button
+              type="button"
+              onClick={() => setActiveView('feedback')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                activeView === 'feedback'
+                  ? 'bg-amber-500 text-black shadow-md'
+                  : 'text-prevu-text-muted hover:text-white'
+              }`}
+            >
+              <Star className="w-3.5 h-3.5" />
+              <span>Ratings &amp; Feedback</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/20">
+                {initialFeedback?.totalCount || 0}
+              </span>
+            </button>
+          </div>
+        }
+      />
 
       {activeView === 'feedback' ? (
         <div className="space-y-6">

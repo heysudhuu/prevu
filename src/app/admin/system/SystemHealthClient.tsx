@@ -17,6 +17,7 @@ import {
   Mail
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { runSystemDiagnostics, DiagnosticsData } from '../actions'
 
 interface SystemHealthClientProps {
@@ -73,31 +74,23 @@ export default function SystemHealthClient({
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-              System Health & Diagnostics
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              Live Ping
-            </span>
-          </div>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Real-time latency and connectivity diagnostics for core database, storage, and authentication services.
-          </p>
-        </div>
-
-        <Button
-          size="sm"
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-          <span>{isRefreshing ? 'Testing Connections...' : 'Run Diagnostics Now'}</span>
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Live Ping"
+        title="System Health & Diagnostics"
+        description="Real-time latency and connectivity diagnostics for core database, storage, and authentication services."
+        icon={Activity}
+        actions={
+          <Button
+            size="sm"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Testing Connections...' : 'Run Diagnostics Now'}</span>
+          </Button>
+        }
+      />
 
       {/* Diagnostics Grid */}
       <div className="space-y-3">

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
 import { StatCard } from '@/components/admin/ui/StatCard'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 
 interface AdminUserRow {
   id: string
@@ -34,19 +35,14 @@ export default function SecurityClient({ overview }: SecurityClientProps) {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-            Security & Access Control Center
-          </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
-            RBAC Enabled
-          </span>
-        </div>
-        <p className="text-xs text-prevu-text-muted mt-1">
-          Monitor privileged accounts, role-based access privileges, and administrative security events.
-        </p>
-      </div>
+      <AdminPageHeader
+        badge="RBAC Enabled"
+        title="Security & Access Control Center"
+        description="Monitor privileged accounts, role-based access privileges, and administrative security events."
+        count={adminUsers.length}
+        countLabel="Admins"
+        icon={Shield}
+      />
 
       {/* Security Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

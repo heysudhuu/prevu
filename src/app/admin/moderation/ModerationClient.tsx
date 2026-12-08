@@ -19,6 +19,7 @@ import {
   GraduationCap
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { approveResource, rejectResource, updateResourceDetails } from '../actions'
 import { getCleanResourceCardTitle } from '@/components/ResourceCard'
 
@@ -269,33 +270,26 @@ export default function ModerationClient({ initialResources }: ModerationClientP
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-              Submission Moderation Queue
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              {resources.length} Pending
-            </span>
-          </div>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Review uploads across Regular PYQs, Study Materials, and Reappear Hub. Direct resources
-            to the right section, verify content, and publish or reject with helpful feedback.
-          </p>
-        </div>
-
-        <Button
-          size="sm"
-          className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm"
-          asChild
-        >
-          <Link href="/upload">
-            <Upload className="w-3.5 h-3.5 mr-1.5" />
-            Upload as Admin
-          </Link>
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Review & Verify"
+        title="Submission Moderation Queue"
+        description="Review uploads across Regular PYQs, Study Materials, and Reappear Hub. Direct resources to the right section, verify content, and publish or reject with helpful feedback."
+        count={resources.length}
+        countLabel="Pending"
+        icon={FileText}
+        actions={
+          <Button
+            size="sm"
+            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm"
+            asChild
+          >
+            <Link href="/upload">
+              <Upload className="w-3.5 h-3.5 mr-1.5" />
+              Upload as Admin
+            </Link>
+          </Button>
+        }
+      />
 
       {/* Review Queue Items */}
       {resources.length === 0 ? (

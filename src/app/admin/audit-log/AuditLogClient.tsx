@@ -4,9 +4,11 @@ import React, { useState, useMemo } from 'react'
 import {
   Search,
   User,
-  Eye
+  Eye,
+  History
 } from 'lucide-react'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { DetailDrawer } from '@/components/admin/ui/DetailDrawer'
 import { Button } from '@/components/ui/Button'
 
@@ -144,22 +146,14 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
-              Administrative Audit Log
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
-              Immutable
-            </span>
-          </div>
-          <p className="text-xs text-prevu-text-muted mt-1">
-            Chronological audit trail of all moderation actions, user modifications, and system events.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <AdminPageHeader
+        badge="Immutable Trail"
+        title="Administrative Audit Log"
+        description="Chronological audit trail of all moderation actions, user modifications, and system events."
+        count={logs.length}
+        countLabel="Events"
+        icon={History}
+        actions={
           <select
             value={targetTypeFilter}
             onChange={e => setTargetTypeFilter(e.target.value)}
@@ -174,8 +168,8 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
             <option value="notification">Notifications</option>
             <option value="calendar">Calendar</option>
           </select>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter Bar */}
       <div className="p-4 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light shadow-xl">

@@ -29,8 +29,10 @@ import {
   Search,
   ArrowRight,
   Plus,
-  MoreHorizontal
+  MoreHorizontal,
+  MessageCircle
 } from 'lucide-react'
+import { WHATSAPP_COMMUNITY_URL } from '@/lib/constants/community'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import SmartExamAlertsModal from '@/components/notifications/SmartExamAlertsModal'
 import { getUnreadNotificationCountAction } from '@/app/requests/actions'
@@ -698,17 +700,31 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
           </Link>
         )}
 
-        {/* Upload Primary CTA (shown in drawer on < sm so 390px header doesn't overflow) */}
-        <Button
-          size="sm"
-          asChild
-          className="hidden sm:inline-flex h-7.5 px-3 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
+        {/* WhatsApp Community Pill (desktop/tablet; inside mobile drawer on < md so 390px header stays clean) */}
+        <a
+          href={WHATSAPP_COMMUNITY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-emerald-200 text-xs font-bold transition-all shrink-0 whitespace-nowrap"
+          title="Join PREVU WhatsApp Community"
         >
-          <Link href="/upload" className="flex items-center gap-1.5">
-            <Plus className="w-3.5 h-3.5" />
-            <span>Upload Paper</span>
-          </Link>
-        </Button>
+          <MessageCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span>WhatsApp</span>
+        </a>
+
+        {/* Upload Primary CTA (shown in drawer on < sm so 390px header doesn't overflow) */}
+        <div className="hidden sm:inline-flex shrink-0">
+          <Button
+            size="sm"
+            asChild
+            className="h-7.5 px-3 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
+          >
+            <Link href="/upload" className="flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5" />
+              <span>Upload Paper</span>
+            </Link>
+          </Button>
+        </div>
 
         {/* User Profile Dropdown */}
         {user ? (
@@ -906,6 +922,20 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                 <MessageSquare className="w-4 h-4 text-purple-400" />
                 <span>Community &amp; Doubts</span>
               </Link>
+
+              <a
+                href={WHATSAPP_COMMUNITY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2.5 text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <MessageCircle className="w-4 h-4 text-emerald-400" />
+                  <span>PREVU WhatsApp Community</span>
+                </span>
+                <span className="text-[10px] font-mono text-emerald-400">Join ↗</span>
+              </a>
 
               {moreLinks.map(link => (
                 <Link

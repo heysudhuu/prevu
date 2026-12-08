@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${ibmPlexMono.variable} h-full antialiased overflow-x-hidden`}
     >
       <head>
         <script
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#010409] text-[#e6edf3] pb-16 md:pb-0 relative">
+      <body className="min-h-full w-full flex flex-col font-sans bg-[#010409] text-[#e6edf3] pb-16 md:pb-0 relative overflow-x-hidden">
         <MigrationBanner />
         {children}
         <MobileBottomNav />

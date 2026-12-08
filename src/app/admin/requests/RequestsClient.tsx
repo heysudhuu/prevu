@@ -32,7 +32,9 @@ import {
   rejectCommunityHelpSubmission,
   updatePaperRequestDetails,
   deletePaperRequest,
-  updateCommunityHelpSubmissionDetails
+  updateCommunityHelpSubmissionDetails,
+  approveResource,
+  rejectResource
 } from '../actions'
 import {
   reviewCbtQuestion,
@@ -129,22 +131,29 @@ interface RequestsClientProps {
   initialRequests: PaperRequestItem[]
   initialSubmissions?: CommunityHelpSubmissionItem[]
   initialCbtQuestions?: CbtQuestionItem[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialPendingResources?: any[]
 }
 
 export default function RequestsClient({ 
   initialRequests,
   initialSubmissions = [],
-  initialCbtQuestions = []
+  initialCbtQuestions = [],
+  initialPendingResources = []
 }: RequestsClientProps) {
-  const [activeTab, setActiveTab] = useState<'submissions' | 'requests' | 'cbt'>('submissions')
+  const [activeTab, setActiveTab] = useState<'overview' | 'submissions' | 'requests' | 'cbt'>('overview')
   const [requests, setRequests] = useState<PaperRequestItem[]>(initialRequests)
   const [submissions, setSubmissions] = useState<CommunityHelpSubmissionItem[]>(initialSubmissions)
   const [cbtQuestions, setCbtQuestions] = useState<CbtQuestionItem[]>(initialCbtQuestions)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [pendingResources, setPendingResources] = useState<any[]>(initialPendingResources)
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [submissionFilter, setSubmissionFilter] = useState<'pending' | 'approved' | 'rejected' | 'ALL'>('pending')
   const [cbtStatusFilter, setCbtStatusFilter] = useState<'pending' | 'approved' | 'rejected' | 'ALL'>('pending')
   const [cbtSubjectFilter, setCbtSubjectFilter] = useState('ALL')
   const [cbtSearchQuery, setCbtSearchQuery] = useState('')
+  const [queueSearch, setQueueSearch] = useState('')
+  const [queueTypeFilter, setQueueTypeFilter] = useState<'all' | 'doc_approval' | 'help_approval' | 'doc_request' | 'cbt_approval'>('all')
   const [actionLoading, setActionLoading] = useState(false)
 
   // CBT Question Rejection Modal state
@@ -494,6 +503,106 @@ export default function RequestsClient({
     return cbtQuestions.filter(q => q.status === 'pending').length
   }, [cbtQuestions])
 
+  const openDocRequestsCount = useMemo(() => {
+    return requests.filter(r => r.status === 'open' || r.status === 'in_review').length
+  }, [requests])
+
+  const pendingDocsTotalCount = pendingResources.length + submissions.filter(s => s.status === 'pending').length
+
+  const handleQuickApproveResource = async (resId: string) => {
+    setActionLoading(true)
+    const res = await approveResource(resId)
+    if (res?.success) {
+      setPendingResources(prev => prev.filter(r => r.id !== resId))
+    } else {
+      alert(res?.error || 'Failed to approve document')
+    }
+    setActionLoading(false)
+  }
+
+  const handleQuickRejectResource = async (resId: string) => {
+    const reason = prompt('Reason for rejecting this document upload:')
+    if (!reason) return
+    setActionLoading(true)
+    const res = await rejectResource(resId, reason)
+    if (res?.success) {
+      setPendingResources(prev => prev.filter(r => r.id !== resId))
+    } else {
+      alert(res?.error || 'Failed to reject document')
+    }
+    setActionLoading(false)
+  }
+
+  // Unified list combining Document Approvals, Batchmate Help, Document Requests, and CBT MCQs
+  const unifiedItems = useMemo(() => {
+    const docUploads = pendingResources.map(r => ({
+      key: `doc-${r.id}`,
+      kind: 'doc_approval' as const,
+      kindLabel: 'Document Approval',
+      title: r.subjects?.name || r.original_filename || 'Uploaded Document',
+      meta: `${r.subjects?.code || 'DOC'} • ${r.exam_types?.name || 'Upload'}${r.unit ? ` • ${r.unit}` : ''} • by ${r.users?.name || 'Student'}`,
+      status: 'pending',
+      createdAt: r.created_at,
+      previewUrl: `/api/preview/${r.id}`,
+      raw: r
+    }))
+
+    const helpSubs = submissions
+      .filter(s => s.status === 'pending')
+      .map(s => ({
+        key: `sub-${s.id}`,
+        kind: 'help_approval' as const,
+        kindLabel: 'Shared Note Approval',
+        title: s.paper_requests?.subject_name || s.file_name || 'Shared Resource',
+        meta: `${s.paper_requests?.exam_type || 'Help'} • Sem ${s.paper_requests?.semester || '-'} • by ${s.users?.name || 'Batchmate'}`,
+        status: 'pending',
+        createdAt: s.created_at,
+        previewUrl: `/api/responses/preview/${s.id}`,
+        raw: s
+      }))
+
+    const docReqs = requests.map(req => ({
+      key: `req-${req.id}`,
+      kind: 'doc_request' as const,
+      kindLabel: 'Document Request',
+      title: req.subject_name || req.title || 'Requested Document',
+      meta: `${req.exam_type || 'Paper'} • Sem ${req.semester || '-'} • ${req.exam_year || ''} • ${req.users?.name || 'Student'}`,
+      status: req.status,
+      createdAt: req.created_at,
+      previewUrl: null,
+      raw: req
+    }))
+
+    const cbtPending = cbtQuestions
+      .filter(q => q.status === 'pending')
+      .map(q => ({
+        key: `cbt-${q.id}`,
+        kind: 'cbt_approval' as const,
+        kindLabel: 'CBT MCQ Approval',
+        title: q.question,
+        meta: `${q.subject_code} • ${q.subject_name} • by ${q.user_name || q.users?.name || 'Student'}`,
+        status: 'pending',
+        createdAt: q.created_at,
+        previewUrl: null,
+        raw: q
+      }))
+
+    return [...docUploads, ...helpSubs, ...cbtPending, ...docReqs].sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    )
+  }, [pendingResources, submissions, requests, cbtQuestions])
+
+  const filteredUnifiedItems = useMemo(() => {
+    return unifiedItems.filter(item => {
+      if (queueTypeFilter !== 'all' && item.kind !== queueTypeFilter) return false
+      if (queueSearch.trim()) {
+        const q = queueSearch.toLowerCase().trim()
+        return item.title.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q) || item.kindLabel.toLowerCase().includes(q)
+      }
+      return true
+    })
+  }, [unifiedItems, queueTypeFilter, queueSearch])
+
   const cbtSubjectsList = useMemo(() => {
     const set = new Set<string>()
     cbtQuestions.forEach(q => {
@@ -807,6 +916,19 @@ export default function RequestsClient({
         {/* Tab navigation buttons */}
         <div className="flex flex-wrap items-center bg-prevu-surface border border-prevu-surface-light rounded-xl p-1 gap-1">
           <button
+            onClick={() => setActiveTab('overview')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+              activeTab === 'overview'
+                ? 'bg-purple-600 text-white shadow-md'
+                : 'text-prevu-text-muted hover:text-white'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>All Queue</span>
+            <span className="text-[10px] font-mono opacity-80">({unifiedItems.length})</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('cbt')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
               activeTab === 'cbt'
@@ -860,6 +982,209 @@ export default function RequestsClient({
           </button>
         </div>
       </div>
+
+      {/* ============================================================ */}
+      {/* TAB 0: UNIFIED REQUESTS & APPROVALS OVERVIEW (Screenshot Style) */}
+      {/* ============================================================ */}
+      {activeTab === 'overview' && (
+        <div className="p-5 sm:p-6 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light shadow-xl space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-prevu-text">
+              Requests &amp; Approvals Distribution
+            </h3>
+            <span className="text-[11px] font-mono text-prevu-text-muted uppercase">
+              Approvals / Docs &amp; CBT
+            </span>
+          </div>
+
+          {/* 3 Summary Stat Boxes (Matching Screenshot Layout) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('submissions')}
+              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-purple-500/40 text-center space-y-1 transition-all cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-prevu-text-muted">Doc Approvals</div>
+              <div className="text-2xl font-bold font-mono text-purple-400">{pendingDocsTotalCount}</div>
+              <div className="text-[10px] text-prevu-text-muted">Uploads &amp; Shared Notes</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('requests')}
+              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-purple-500/40 text-center space-y-1 transition-all cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-prevu-text-muted">Doc Requests</div>
+              <div className="text-2xl font-bold font-mono text-purple-400">{openDocRequestsCount}</div>
+              <div className="text-[10px] text-prevu-text-muted">Missing Paper Requests</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('cbt')}
+              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-emerald-500/40 text-center space-y-1 transition-all cursor-pointer"
+            >
+              <div className="text-[10px] font-mono uppercase text-prevu-text-muted">CBT MCQs</div>
+              <div className="text-2xl font-bold font-mono text-emerald-400">{pendingCbtCount}</div>
+              <div className="text-[10px] text-prevu-text-muted">Pending Verification</div>
+            </button>
+          </div>
+
+          {/* Unified Full List */}
+          <div className="pt-3 border-t border-prevu-surface-light space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="text-xs font-bold text-prevu-text flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-purple-400" />
+                All Approvals &amp; Document Requests
+                <span className="text-[10px] font-mono text-prevu-text-muted font-normal ml-1">
+                  ({filteredUnifiedItems.length} of {unifiedItems.length})
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'doc_approval', label: 'Doc Approvals' },
+                    { id: 'help_approval', label: 'Shared Notes' },
+                    { id: 'doc_request', label: 'Doc Requests' },
+                    { id: 'cbt_approval', label: 'CBT MCQs' }
+                  ] as const
+                ).map(t => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setQueueTypeFilter(t.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                      queueTypeFilter === t.id
+                        ? 'bg-purple-600 text-white font-semibold'
+                        : 'bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-prevu-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={queueSearch}
+                onChange={e => setQueueSearch(e.target.value)}
+                placeholder="Filter queue by subject, course code, student name, or question..."
+                className="w-full h-9 pl-9 pr-3 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500/50"
+              />
+            </div>
+
+            {filteredUnifiedItems.length === 0 ? (
+              <div className="py-10 text-center text-xs text-prevu-text-muted">
+                No pending approvals or requests match your current filter.
+              </div>
+            ) : (
+              <div className="max-h-[560px] overflow-y-auto pr-1 divide-y divide-prevu-surface-light/50 text-xs">
+                {filteredUnifiedItems.map((item, idx) => (
+                  <div key={item.key} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-prevu-text truncate">
+                          {idx + 1}. {item.title}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${
+                            item.kind === 'doc_approval'
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              : item.kind === 'help_approval'
+                              ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                              : item.kind === 'cbt_approval'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                              : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                          }`}
+                        >
+                          {item.kindLabel}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono text-purple-400 block truncate mt-0.5">
+                        {item.meta}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <StatusBadge status={item.status} />
+
+                      {item.previewUrl && (
+                        <a
+                          href={item.previewUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-prevu-bg border border-prevu-surface-light text-prevu-text hover:border-purple-500/40 inline-flex items-center gap-1"
+                        >
+                          <span>Preview</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+
+                      {item.kind === 'doc_approval' && (
+                        <>
+                          <Button
+                            size="sm"
+                            disabled={actionLoading}
+                            onClick={() => handleQuickApproveResource(item.raw.id)}
+                            className="h-7 px-2.5 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg"
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={actionLoading}
+                            onClick={() => handleQuickRejectResource(item.raw.id)}
+                            className="h-7 px-2.5 text-[11px] border-red-500/30 text-red-300 hover:bg-red-500/10 rounded-lg"
+                          >
+                            Reject
+                          </Button>
+                        </>
+                      )}
+
+                      {item.kind === 'help_approval' && (
+                        <Button
+                          size="sm"
+                          onClick={() => setActiveTab('submissions')}
+                          className="h-7 px-2.5 text-[11px] bg-purple-600 hover:bg-purple-500 text-white rounded-lg"
+                        >
+                          Review
+                        </Button>
+                      )}
+
+                      {item.kind === 'cbt_approval' && (
+                        <Button
+                          size="sm"
+                          onClick={() => setActiveTab('cbt')}
+                          className="h-7 px-2.5 text-[11px] bg-purple-600 hover:bg-purple-500 text-white rounded-lg"
+                        >
+                          Verify MCQ
+                        </Button>
+                      )}
+
+                      {item.kind === 'doc_request' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setActiveTab('requests')}
+                          className="h-7 px-2.5 text-[11px] border-prevu-surface-light text-prevu-text rounded-lg"
+                        >
+                          Manage
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ============================================================ */}
       {/* TAB 1: BATCHMATE HELP SUBMISSIONS (PENDING VERIFICATION) */}

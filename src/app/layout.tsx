@@ -14,13 +14,45 @@ const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_NEW_SITE_URL ||
+  "https://prevu.prevu.workers.dev"
+).replace(/\/$/, "");
+
 export const metadata: Metadata = {
-  title: "Prevu | BE-CSE Exam Resources",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Prevu | BE-CSE Exam Resources",
+    template: "%s | Prevu",
+  },
   description: "Student-run repository of Previous Year Questions (PYQs), notes, and exam-pattern references for BE-CSE at Chandigarh University.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon-512.svg",
     apple: "/icon-512.svg",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: siteUrl,
+    siteName: "Prevu",
+    title: "Prevu | BE-CSE Exam Resources & CBT Arena",
+    description: "Student-run repository of Previous Year Questions (PYQs), study notes, reappear guides, and interactive CBT mock tests for BE-CSE at Chandigarh University.",
+    images: [
+      {
+        url: "/hero-bg.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Prevu — BE-CSE Exam Resources & CBT Arena",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Prevu | BE-CSE Exam Resources & CBT Arena",
+    description: "Student-run repository of Previous Year Questions (PYQs), study notes, reappear guides, and interactive CBT mock tests for BE-CSE at Chandigarh University.",
+    images: ["/hero-bg.jpg"],
   },
 };
 

@@ -1,0 +1,28 @@
+# Prevu
+
+> Student-run academic repository and exam preparation platform for BE-CSE students at Chandigarh University (CU), providing Previous Year Questions (PYQs), study materials, reappear resources, and interactive Computer-Based Tests (CBT).
+
+- Primary Site (Cloudflare): https://prevu.prevu.workers.dev
+- Mirror Site (Vercel): https://prevu-psi.vercel.app
+
+## Core Study & Exam Archives
+- [Browse PYQs](https://prevu.prevu.workers.dev/browse): Search and filter MST-1, MST-2, and EST Previous Year Question papers by semester, subject, and exam type.
+- [Subjects Directory](https://prevu.prevu.workers.dev/subjects): Explore semester-wise BE-CSE subjects, syllabi, and subject study kits.
+- [Study Materials](https://prevu.prevu.workers.dev/study-material): Curated lecture notes, unit handouts, lab manuals, and reference PDFs.
+- [Reappear Hub](https://prevu.prevu.workers.dev/reappear): Dedicated question banks and preparation resources for reappear exams.
+- [Exam Prep](https://prevu.prevu.workers.dev/exam-prep): Focused exam preparation guides, high-yield topics, and pattern breakdowns.
+
+## Interactive Practice & Planning
+- [CBT Arena](https://prevu.prevu.workers.dev/cbt): Timed Computer-Based Test simulator with subject-wise MCQs, instant scoring, explanations, and leaderboards.
+- [Contribute CBT Questions](https://prevu.prevu.workers.dev/cbt/contribute): Submit new MCQs or propose CBT subjects for community review.
+- [Study Planner](https://prevu.prevu.workers.dev/study-planner): Plan exam revision schedules and track subject readiness.
+- [Leaderboard](https://prevu.prevu.workers.dev/leaderboard): Top student contributors and CBT Arena performers.
+
+## Community & Submissions
+- [Upload Resources](https://prevu.prevu.workers.dev/upload): Submit PYQs, notes, and study materials for moderation and publication.
+- [Paper Requests](https://prevu.prevu.workers.dev/requests): Request missing question papers or study resources from the community.
+- [Faculty Directory](https://prevu.prevu.workers.dev/faculty): Browse faculty information and academic contacts.
+
+## Machine-Readable Discovery
+- [Sitemap](https://prevu.prevu.workers.dev/sitemap.xml): Full XML index of public pages, subject hubs, and approved question papers.
+- [Robots](https://prevu.prevu.workers.dev/robots.txt): Crawler directives for public and private routes.

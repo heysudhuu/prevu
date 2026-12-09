@@ -3,6 +3,7 @@ import { FSO307_QUESTIONS } from './questions/fso307'
 import { APT301_QUESTIONS, LOG301_QUESTIONS } from './questions/apt301'
 import { ACP101_QUESTIONS } from './questions/acp101'
 import { UHV101_QUESTIONS } from './questions/uhv101'
+import { UHV1_QUESTIONS } from './questions/uhv1'
 import { ENT101_QUESTIONS } from './questions/ent101'
 import { COA201_QUESTIONS } from './questions/coa201'
 import { CPE301_QUESTIONS } from './questions/cpe301'
@@ -582,6 +583,51 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 2,
     isReady: true,
     badgeColor: 'from-amber-600 to-orange-600'
+  },
+  {
+    code: 'UHV-1',
+    name: 'Universal Human Values 1 (UHV-1)',
+    semester: 1,
+    year: 1,
+    category: 'uhv',
+    categoryLabel: 'UHV (Mandatory CBT)',
+    totalQuestions: UHV1_QUESTIONS.length,
+    description:
+      'Complete 120-MCQ CBT bank for UHV-1 across Part I: Core Concepts & Foundations (46 MCQs), Part II: Environment, Ethics & Social Harmony (33 MCQs), and Part III: Reading Comprehension Passages & Case Studies (Passages 1–17, 41 MCQs).',
+    topics: [
+      'Part I: Core Concepts & Foundations',
+      'Part II: Environment, Ethics & Social Harmony',
+      'Part III: Reading Comprehension Passages & Case Studies'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All UHV-1 Sections (Mix Practice)',
+        count: UHV1_QUESTIONS.length,
+        description: 'Complete 120-question UHV-1 CBT bank across Parts I, II, and III (Passages 1–17)'
+      },
+      {
+        id: 'part-1-core-concepts',
+        name: 'Part I: Core Concepts & Foundations',
+        count: UHV1_QUESTIONS.filter(q => q.topic === 'part-1-core-concepts').length,
+        description: 'Peace education, Gandhi & Aurobindo, Patanjali Yoga Sutras, Right Conduct, 4Rs, and diversity foundations (MCQs 1–46)'
+      },
+      {
+        id: 'part-2-environment-ethics',
+        name: 'Part II: Environment, Ethics & Social Harmony',
+        count: UHV1_QUESTIONS.filter(q => q.topic === 'part-2-environment-ethics').length,
+        description: 'Environmental protection, climate change, conservation, traditions, self-confidence, and social harmony (MCQs 47–79)'
+      },
+      {
+        id: 'part-3-reading-passages',
+        name: 'Part III: Reading Passages & Case Studies (1–17)',
+        count: UHV1_QUESTIONS.filter(q => q.topic === 'part-3-reading-passages').length,
+        description: '17 full comprehension passages & ethical case studies with 41 verified MCQs (MCQs 80–120)'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-teal-600 to-emerald-600'
   },
   {
     code: '23CSH-242',
@@ -1497,6 +1543,8 @@ export function getQuestionsForSubject(
     pool = [...LOG301_QUESTIONS]
   } else if (code === 'UHV-101' || code === 'UHV101') {
     pool = [...UHV101_QUESTIONS]
+  } else if (code === 'UHV-1' || code === 'UHV1' || code.includes('UNIVERSAL HUMAN VALUES 1')) {
+    pool = [...UHV1_QUESTIONS]
   } else if (code === 'ENT-101' || code === 'ENT101') {
     pool = [...ENT101_QUESTIONS]
   } else if (code === 'COA-201' || code === 'COA201') {

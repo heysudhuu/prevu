@@ -763,6 +763,23 @@ export default function CbtArenaHub({
                     badge: 'Worksheets',
                     accent: 'text-indigo-300 border-indigo-500/30 bg-indigo-500/10',
                     items: cbtNotes.filter(n => n.unit === 'Practice Worksheet')
+                  },
+                  {
+                    title: 'Subject MCQ Compendiums & Question Banks',
+                    badge: 'MCQ Banks',
+                    accent: 'text-teal-300 border-teal-500/30 bg-teal-500/10',
+                    items: cbtNotes.filter(
+                      n =>
+                        n.unit === 'CBT Question Bank' ||
+                        (!n.unit ||
+                          (n.unit !== 'Syllabus' &&
+                            !n.unit.startsWith('Week ') &&
+                            !n.unit.startsWith('Practice Week') &&
+                            n.unit !== 'Sample Paper' &&
+                            n.unit !== 'Answer Key' &&
+                            n.unit !== 'GATE CS' &&
+                            n.unit !== 'Practice Worksheet'))
+                    )
                   }
                 ]
                   .filter(group => group.items.length > 0)

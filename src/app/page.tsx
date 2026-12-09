@@ -1,15 +1,17 @@
 import { Suspense } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { Terminal } from 'lucide-react'
 import Header from '@/components/Header'
 import LandingPageContent from '@/components/LandingPageContent'
 import CurriculumPyqSection from '@/components/landing/CurriculumPyqSection'
-import ThemeSelectorSection from '@/components/theme/ThemeSelectorSection'
 import RecentPapersSection from '@/components/landing/RecentPapersSection'
-import CommunityAndFaqSection from '@/components/landing/CommunityAndFaqSection'
-import KarmaAchieversSection from '@/components/landing/KarmaAchieversSection'
-import RoamingRobot from '@/components/mascot/RoamingRobot'
+import LazyRoamingRobot from '@/components/mascot/LazyRoamingRobot'
 import { getHomepageData } from '@/app/actions/homepage'
+
+const KarmaAchieversSection = dynamic(() => import('@/components/landing/KarmaAchieversSection'))
+const ThemeSelectorSection = dynamic(() => import('@/components/theme/ThemeSelectorSection'))
+const CommunityAndFaqSection = dynamic(() => import('@/components/landing/CommunityAndFaqSection'))
 
 export default async function Home() {
   const homepageData = await getHomepageData()
@@ -106,8 +108,8 @@ export default async function Home() {
         </div>
       </footer>
 
-      {/* Futuristic 3D-Style Roaming Robot Mascot */}
-      <RoamingRobot />
+      {/* Futuristic 3D-Style Roaming Robot Mascot (idle-deferred for mobile perf) */}
+      <LazyRoamingRobot />
     </div>
   )
 }

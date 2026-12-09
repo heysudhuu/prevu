@@ -277,14 +277,15 @@ export default function LandingPageContent({
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
   const [mascotBubble, setMascotBubble] = useState<string | null>(null)
 
-  // Track cursor position for interactive mascot eyes
+  // Track cursor position for interactive mascot eyes (desktop pointer devices only)
   useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth - 0.5) * 6
       const y = (e.clientY / window.innerHeight - 0.5) * 4
       setMousePos({ x, y })
     }
-    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
     return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [])
 
@@ -361,23 +362,13 @@ export default function LandingPageContent({
         <div className="container mx-auto px-4 relative z-10 max-w-7xl 2xl:max-w-[1720px] flex flex-col items-start text-left md:items-center md:text-center">
           
           {/* Mobile Compact Status Pill (Bento Command Center) */}
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="inline-flex md:hidden items-center gap-2 px-3 py-1 rounded-full border border-[#30363d] bg-[#161b22]/90 text-[11px] font-mono text-emerald-400 mb-3"
-          >
+          <div className="inline-flex md:hidden items-center gap-2 px-3 py-1 rounded-full border border-[#30363d] bg-[#161b22]/90 text-[11px] font-mono text-emerald-400 mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="truncate">cu-portal v2.6 • {(stats?.totalPapers ?? 0).toLocaleString()} Verified Papers</span>
-          </motion.div>
+          </div>
 
           {/* Desktop Eyebrow Badge Pill */}
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#30363d] bg-[#161b22]/90 text-xs text-[#7d8590] mb-5 hover:border-[#3fb950]/50 transition-colors cursor-pointer group"
-          >
+          <div className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#30363d] bg-[#161b22]/90 text-xs text-[#7d8590] mb-5 hover:border-[#3fb950]/50 transition-colors cursor-pointer group">
             <span className="w-2 h-2 rounded-full bg-[#238636] animate-pulse" />
             <span className="text-white font-semibold flex items-center gap-1.5">
               <Terminal className="w-3.5 h-3.5 text-emerald-400" />
@@ -385,46 +376,31 @@ export default function LandingPageContent({
             </span>
             <span className="text-[#30363d]">|</span>
             <span className="text-emerald-400">git::branch(main) // cu-portal v2.6.0</span>
-          </motion.div>
+          </div>
 
           {/* Desktop Terminal Command Line Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="hidden md:flex text-sm text-[#7d8590] mb-3 items-center gap-2"
-          >
+          <div className="hidden md:flex text-sm text-[#7d8590] mb-3 items-center gap-2">
             <span className="text-emerald-400 font-bold">student@prevu-terminal:~$</span>
             <span className="text-white">git checkout -b academic-ace</span>
-          </motion.div>
+          </div>
 
-          {/* Mobile Punchy Headline (Bento Command Center) */}
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            className="md:hidden text-[28px] font-extrabold tracking-tight text-white mb-4 leading-[1.15] font-sans"
-          >
+          {/* Mobile Punchy Headline (Immediate SSR Paint for fast LCP) */}
+          <h1 className="md:hidden text-[28px] font-extrabold tracking-tight text-white mb-4 leading-[1.15] font-sans">
             Ace your CU exams,
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
               zero guesswork.
             </span>
-          </motion.h1>
+          </h1>
 
-          {/* Desktop Master Headline with Blinking Cursor */}
-          <motion.h1 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="hidden md:block text-5xl lg:text-6xl 2xl:text-[68px] font-extrabold tracking-tight text-white mb-5 leading-[1.1] max-w-5xl"
-          >
+          {/* Desktop Master Headline with Blinking Cursor (Immediate SSR Paint for fast LCP) */}
+          <h1 className="hidden md:block text-5xl lg:text-6xl 2xl:text-[68px] font-extrabold tracking-tight text-white mb-5 leading-[1.1] max-w-5xl">
             Academic excellence <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
               still starts with you.
             </span>
             <span className="inline-block w-3.5 h-12 bg-emerald-400 ml-2 animate-pulse align-middle" />
-          </motion.h1>
+          </h1>
 
           {/* Desktop Terminal Words Subtitle */}
           <motion.p 
@@ -436,13 +412,8 @@ export default function LandingPageContent({
             Open-source university repository for Chandigarh University engineering scholars. Verified question papers, zero-leakage CBT simulators, and collaborative peer git bounties.
           </motion.p>
 
-          {/* Elastic Search CTA Box */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="w-full max-w-2xl 2xl:max-w-3xl relative z-30 mb-3 sm:mb-4"
-          >
+          {/* Elastic Search CTA Box (Immediate SSR Paint for fast LCP) */}
+          <div className="w-full max-w-2xl 2xl:max-w-3xl relative z-30 mb-3 sm:mb-4">
             <ElasticSearchBar
               variant="hero"
               value={heroSearch}
@@ -451,7 +422,7 @@ export default function LandingPageContent({
               placeholder="Search by subject name (e.g. Computer Org, Biology, Operating System)..."
               showCtrlK
             />
-          </motion.div>
+          </div>
 
           {/* Desktop Quick Trending Tags */}
           <div className="hidden md:flex flex-wrap items-center justify-center gap-2 text-xs mb-5">

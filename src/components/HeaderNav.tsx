@@ -30,7 +30,11 @@ import {
   ArrowRight,
   Plus,
   MoreHorizontal,
-  MessageCircle
+  MessageCircle,
+  LayoutGrid,
+  PlaySquare,
+  HardDrive,
+  ArrowUpRight
 } from 'lucide-react'
 import { WHATSAPP_COMMUNITY_URL } from '@/lib/constants/community'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -138,21 +142,48 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
     setCbtSearchQuery('')
   }, [pathname])
 
-  // 1. STUDY HUB DESTINATIONS
+  // 1. STUDY HUB DESTINATIONS (2-Column Mega-Menu + All-in-One & Drive)
   const studyHubLinks = [
     {
-      href: '/browse',
-      label: 'Question Papers (PYQs)',
-      desc: 'MST1, MST2 & EST papers',
-      icon: <FileText className="w-3.5 h-3.5 text-emerald-400" />,
-      badge: 'PYQs'
+      href: '/study-material',
+      label: 'All-in-One Section',
+      desc: 'Access all PYQs, notes, books, playlists & curriculum together in one place',
+      icon: <LayoutGrid className="w-4 h-4 text-emerald-400" />,
+      badge: 'All-in-One',
+      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+      featured: true
     },
     {
-      href: '/study-material',
-      label: 'Study Material',
-      desc: 'Topper notes, formulas & blueprints',
+      href: '/browse',
+      label: 'All-Year PYQs',
+      desc: 'MST1, MST2 & EST papers',
+      icon: <FileText className="w-3.5 h-3.5 text-emerald-400" />,
+      badge: 'PYQs',
+      badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+    },
+    {
+      href: '/study-material?category=Notes',
+      label: 'Notes & Assignments',
+      desc: 'Topper notes, lab files & solutions',
       icon: <BookOpen className="w-3.5 h-3.5 text-emerald-400" />,
-      badge: 'Notes'
+      badge: 'Notes',
+      badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+    },
+    {
+      href: '/study-material?category=Book',
+      label: 'Reference Books',
+      desc: 'Standard textbooks & author guides',
+      icon: <BookOpen className="w-3.5 h-3.5 text-cyan-400" />,
+      badge: 'Books',
+      badgeClass: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+    },
+    {
+      href: '/browse?type=20',
+      label: 'YouTube Playlists',
+      desc: 'Unit-wise lectures & crash courses',
+      icon: <PlaySquare className="w-3.5 h-3.5 text-rose-400" />,
+      badge: 'YouTube',
+      badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
     },
     {
       href: '/subjects',
@@ -165,6 +196,13 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       label: 'Offline Vault',
       desc: 'Zero-network cached papers',
       icon: <WifiOff className="w-3.5 h-3.5 text-purple-400" />
+    },
+    {
+      href: '/browse?type=21',
+      label: 'All-in-One Google Drive',
+      desc: 'Direct access to raw subject folders, bulk zips & shared backups',
+      icon: <HardDrive className="w-4 h-4 text-blue-400" />,
+      isDriveFooter: true
     }
   ]
 
@@ -293,28 +331,89 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.12 }}
-                className="absolute top-full left-0 mt-2 w-64 p-1.5 rounded-xl bg-[#161b22]/98 backdrop-blur-xl border border-[#30363d] shadow-2xl shadow-black/80 z-50 space-y-0.5"
+                className="absolute top-full left-0 mt-2 w-[540px] p-2.5 rounded-2xl bg-[#161b22]/98 backdrop-blur-xl border border-[#30363d] shadow-2xl shadow-black/80 z-50 space-y-2"
               >
-                <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#7d8590] font-bold border-b border-[#30363d]/60 mb-1 flex items-center justify-between">
+                <div className="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-[#7d8590] font-bold border-b border-[#30363d]/60 flex items-center justify-between">
                   <span>Academic Vault</span>
                   <span className="text-emerald-400">Sem 1 - 8</span>
                 </div>
 
-                {studyHubLinks.map(item => (
+                {/* Featured Full-Width: All-in-One Section */}
+                {studyHubLinks.filter(i => i.featured).map(item => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setStudyHubOpen(false)}
-                    className={`px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 hover:bg-[#21262d] transition-colors group ${
-                      pathname === item.href ? 'bg-[#21262d] text-white' : 'text-[#8b949e] hover:text-white'
-                    }`}
+                    className="px-3 py-2.5 rounded-xl bg-emerald-950/25 hover:bg-emerald-950/40 border border-emerald-500/30 hover:border-emerald-400/60 flex items-center justify-between gap-3 transition-all group"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-md bg-[#0d1117] border border-[#30363d] flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#0d1117] border border-emerald-500/35 flex items-center justify-center shrink-0">
                         {item.icon}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors truncate">
+                        <div className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-[#8b949e] truncate leading-tight">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+                    {item.badge && (
+                      <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md border shrink-0 ${item.badgeClass}`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                ))}
+
+                {/* 2-Column Grid */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  {studyHubLinks.filter(i => !i.featured && !i.isDriveFooter).map(item => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setStudyHubOpen(false)}
+                      className={`px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-[#21262d] border border-transparent hover:border-[#30363d]/80 transition-all group ${
+                        pathname === item.href ? 'bg-[#21262d] text-white border-[#30363d]' : 'text-[#8b949e] hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-lg bg-[#0d1117] border border-[#30363d] flex items-center justify-center shrink-0">
+                          {item.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors truncate">
+                            {item.label}
+                          </div>
+                          <div className="text-[10px] text-[#7d8590] truncate leading-tight">
+                            {item.desc}
+                          </div>
+                        </div>
+                      </div>
+                      {item.badge && (
+                        <span className={`text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border shrink-0 ${item.badgeClass}`}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Bottom Full-Width: All-in-One Google Drive */}
+                {studyHubLinks.filter(i => i.isDriveFooter).map(item => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setStudyHubOpen(false)}
+                    className="px-3 py-2 rounded-xl bg-[#0d1117]/80 hover:bg-[#21262d] border border-[#30363d]/70 hover:border-blue-500/40 flex items-center justify-between gap-3 transition-all group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-[#161b22] border border-[#30363d] flex items-center justify-center shrink-0">
+                        {item.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white group-hover:text-blue-300 transition-colors truncate">
                           {item.label}
                         </div>
                         <div className="text-[10px] text-[#7d8590] truncate leading-tight">
@@ -322,11 +421,10 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                         </div>
                       </div>
                     </div>
-                    {item.badge && (
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
-                        {item.badge}
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#161b22] border border-[#30363d] text-[#c9d1d9] group-hover:text-white group-hover:border-blue-500/40 shrink-0">
+                      <span>Open Drive</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </span>
                   </Link>
                 ))}
               </motion.div>

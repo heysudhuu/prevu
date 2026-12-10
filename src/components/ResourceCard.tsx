@@ -10,6 +10,7 @@ import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgre
 import ExternalResourceButton from '@/components/ExternalResourceButton'
 import Link from 'next/link'
 import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
+import { getYouTubeThumbnailUrl } from '@/lib/utils/youtubeThumbnail'
 
 export function getCleanResourceCardTitle(resource: any): string {
   const subjectName = (resource.subjects?.name || resource.subject_name || '').trim()
@@ -75,6 +76,8 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
     resource.file_path?.includes('youtu.be')
 
   const externalUrl = resource.external_url || (resource.file_path?.startsWith('http') ? resource.file_path : null)
+  const ytThumbUrl = isYouTube ? getYouTubeThumbnailUrl(externalUrl) : null
+  const isYtPlaylist = Boolean(externalUrl?.includes('list='))
 
   const examBadgeVariant = 
     examName === 'MST1' ? 'mst1' : 
@@ -147,6 +150,42 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
         </div>
 
         {/* Course Title */}
+        {isYouTube && externalUrl && (
+          <a
+            href={externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block relative aspect-video w-full rounded-xl overflow-hidden border border-prevu-surface-light/80 bg-[#0d1117] mb-3 group/thumb"
+          >
+            {ytThumbUrl ? (
+              <img
+                src={ytThumbUrl}
+                alt={displayTitle}
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-red-950/60 via-[#0d1117] to-zinc-900 flex items-center justify-center">
+                <Play className="w-8 h-8 text-red-400/70" />
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-full bg-red-600/90 group-hover/thumb:bg-red-500 text-white flex items-center justify-center shadow-lg shadow-black/50 transition-transform duration-200 group-hover/thumb:scale-110">
+                <Play className="w-5 h-5 fill-white ml-0.5" />
+              </div>
+            </div>
+            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
+              <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-mono font-bold text-white uppercase tracking-wider">
+                {isYtPlaylist ? 'Playlist' : 'Lecture'}
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-red-600/85 text-[9px] font-mono font-bold text-white">
+                YouTube
+              </span>
+            </div>
+          </a>
+        )}
+
         <CardTitle className="text-sm sm:text-base font-bold line-clamp-2 text-white group-hover:text-prevu-accent transition-colors leading-snug">
           {externalUrl ? (
             <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1.5">

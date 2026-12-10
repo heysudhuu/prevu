@@ -21,6 +21,7 @@ export default async function StudyMaterialPage({
     category?: string
     branch?: string
     search?: string
+    view?: string
   }>
 }) {
   const supabase = await createClient(true)
@@ -97,6 +98,7 @@ export default async function StudyMaterialPage({
           initialCategory={params.category}
           initialBranch={params.branch ? parseInt(params.branch) : undefined}
           initialSearch={params.search || ''}
+          initialViewMode={params.view === 'all' ? 'all_vault' : 'materials_only'}
         />
       </main>
     </div>

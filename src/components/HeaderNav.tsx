@@ -145,7 +145,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
   // 1. STUDY HUB DESTINATIONS (2-Column Mega-Menu + All-in-One & Drive)
   const studyHubLinks = [
     {
-      href: '/study-material',
+      href: '/study-material?view=all',
       label: 'All-in-One Section',
       desc: 'Access all PYQs, notes, books, playlists & curriculum together in one place',
       icon: <LayoutGrid className="w-4 h-4 text-emerald-400" />,
@@ -154,7 +154,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       featured: true
     },
     {
-      href: '/browse',
+      href: '/browse?type=pyq',
       label: 'All-Year PYQs',
       desc: 'MST1, MST2 & EST papers',
       icon: <FileText className="w-3.5 h-3.5 text-emerald-400" />,
@@ -198,7 +198,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       icon: <WifiOff className="w-3.5 h-3.5 text-purple-400" />
     },
     {
-      href: '/browse?type=21',
+      href: '/browse?type=drive',
       label: 'All-in-One Google Drive',
       desc: 'Direct access to raw subject folders, bulk zips & shared backups',
       icon: <HardDrive className="w-4 h-4 text-blue-400" />,

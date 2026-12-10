@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
@@ -87,6 +87,7 @@ interface StudyMaterialClientProps {
   initialCategory?: string
   initialBranch?: number
   initialSearch?: string
+  initialViewMode?: 'materials_only' | 'all_vault'
 }
 
 export default function StudyMaterialClient({
@@ -101,7 +102,8 @@ export default function StudyMaterialClient({
   initialSem,
   initialCategory = 'ALL',
   initialBranch,
-  initialSearch = ''
+  initialSearch = '',
+  initialViewMode = 'materials_only'
 }: StudyMaterialClientProps) {
   const router = useRouter()
   
@@ -111,7 +113,17 @@ export default function StudyMaterialClient({
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'ALL')
   const [selectedBranch, setSelectedBranch] = useState<number | 'ALL'>(initialBranch || 'ALL')
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch)
-  const [viewMode, setViewMode] = useState<'materials_only' | 'all_vault'>('materials_only')
+  const [viewMode, setViewMode] = useState<'materials_only' | 'all_vault'>(initialViewMode)
+
+  // Sync URL query params when navigating between Study Hub mega-menu partitions
+  useEffect(() => {
+    setSelectedYear(initialYear || 0)
+    setSelectedSem(initialSem || 'ALL')
+    setSelectedCategory(initialCategory || 'ALL')
+    setSelectedBranch(initialBranch || 'ALL')
+    setSearchQuery(initialSearch || '')
+    setViewMode(initialViewMode)
+  }, [initialYear, initialSem, initialCategory, initialBranch, initialSearch, initialViewMode])
 
   // Available semesters based on chosen year
   const availableSemesters = useMemo(() => {
@@ -158,11 +170,18 @@ export default function StudyMaterialClient({
         return false
       }
 
-      // Category filter
+      // Category filter (partitioned cleanly per section)
       if (selectedCategory !== 'ALL') {
         const normCategory = selectedCategory.toLowerCase().replace(/[\s_-]/g, '')
         const normType = itemType.toLowerCase().replace(/[\s_-]/g, '')
-        if (!normType.includes(normCategory) && !normCategory.includes(normType)) {
+        if (normCategory === 'notes') {
+          const isNoteOrAssignment =
+            normType.includes('note') ||
+            normType.includes('assignment') ||
+            normType.includes('studymaterial') ||
+            normType.includes('labmanual')
+          if (!isNoteOrAssignment) return false
+        } else if (!normType.includes(normCategory) && !normCategory.includes(normType)) {
           return false
         }
       }

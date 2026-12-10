@@ -41,7 +41,8 @@ export default async function BrowsePage({
   const yearFilter = params.year ? parseInt(params.year) : undefined
   const semFilter = params.sem ? parseInt(params.sem) : undefined
   const subjectFilter = params.subject ? parseInt(params.subject) : undefined
-  const typeFilter = params.type ? parseInt(params.type) : undefined
+  const typeGroup = params.type === 'pyq' || params.type === 'drive' ? params.type : undefined
+  const typeFilter = params.type && !typeGroup && !isNaN(Number(params.type)) ? parseInt(params.type) : undefined
   const branchFilter = params.branch ? parseInt(params.branch) : undefined
   const searchFilter = params.search?.trim() || params.course?.trim() || ''
   const currentPage = Math.max(1, parseInt(params.page || '1') || 1)
@@ -166,7 +167,13 @@ export default async function BrowsePage({
   }
 
   if (subjectFilter) query = query.eq('subject_id', subjectFilter)
-  if (typeFilter) query = query.eq('exam_type_id', typeFilter)
+  if (typeGroup === 'pyq') {
+    query = query.in('exam_type_id', [1, 2, 3, 13, 15])
+  } else if (typeGroup === 'drive') {
+    query = query.in('exam_type_id', [21, 22])
+  } else if (typeFilter) {
+    query = query.eq('exam_type_id', typeFilter)
+  }
 
   // Server-side elastic keyword search (sanitized against PostgREST injection)
   if (searchFilter) {

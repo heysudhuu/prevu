@@ -8,6 +8,9 @@ import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 import { recordDownloadEvent } from '@/lib/analytics/tracker'
 import { checkRateLimit } from '@/lib/redis/client'
 import { stampPrevuWatermark } from '@/lib/pdf/stampPrevuWatermark'
+import { getLocalCbtNoteById } from '@/lib/cbt/cbtNotesResources'
+import fs from 'node:fs/promises'
+import path from 'node:path'
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
@@ -64,6 +67,25 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       { error: 'Download limit reached. Please wait a few minutes before downloading more files.' },
       { status: 429 }
     )
+  }
+
+  const localCbtNote = getLocalCbtNoteById(id)
+  if (localCbtNote) {
+    try {
+      const pdfPath = path.join(process.cwd(), 'public', 'cbt-notes', localCbtNote.filename)
+      const fileBuffer = await fs.readFile(pdfPath)
+      return new NextResponse(fileBuffer, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="${localCbtNote.filename}"`,
+          'Cache-Control': 'private, max-age=3600',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      })
+    } catch {
+      // Fall through if file missing
+    }
   }
 
   // Fetch resource metadata including subject name

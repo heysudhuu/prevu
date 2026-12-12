@@ -3,6 +3,9 @@ import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { cookies } from 'next/headers'
 import { authAdmin } from '@/lib/firebase/server'
 import { generateAcademicPreviewHtml } from '@/lib/academic-preview/generateAcademicDocument'
+import { getLocalCbtNoteById } from '@/lib/cbt/cbtNotesResources'
+import fs from 'node:fs/promises'
+import path from 'node:path'
 
 function extractExtension(filename: string, targetPath: string = ''): string {
   // First test targetPath since storage paths are clean e.g. "uuid.docx"
@@ -51,6 +54,26 @@ function getMimeType(filename: string, targetPath: string = ''): string {
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
   const id = params.id
+
+  const localCbtNote = getLocalCbtNoteById(id)
+  if (localCbtNote) {
+    try {
+      const pdfPath = path.join(process.cwd(), 'public', 'cbt-notes', localCbtNote.filename)
+      const fileBuffer = await fs.readFile(pdfPath)
+      return new NextResponse(fileBuffer, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `inline; filename="${localCbtNote.filename}"`,
+          'Cache-Control': 'public, max-age=86400',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      })
+    } catch {
+      // Fall through if file missing
+    }
+  }
+
   const supabaseAdmin = getSupabaseAdmin()
 
   // Fetch resource metadata first so approved public resources skip auth overhead

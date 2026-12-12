@@ -20,6 +20,17 @@ import { FIN301_QUESTIONS } from './questions/fin301'
 import { CRM101_QUESTIONS } from './questions/crm101'
 import { UCT294_QUESTIONS } from './questions/uct294'
 import { GEE101_QUESTIONS } from './questions/gee101'
+import { AAO260_QUESTIONS } from './questions/aao260'
+import { AEO381_QUESTIONS } from './questions/aeo381'
+import { AEO382_QUESTIONS } from './questions/aeo382'
+import { AGO217_QUESTIONS } from './questions/ago217'
+import { AGO218_QUESTIONS } from './questions/ago218'
+import { AGO219_QUESTIONS } from './questions/ago219'
+import { AGO220_QUESTIONS } from './questions/ago220'
+import { AGO221_QUESTIONS } from './questions/ago221'
+import { AGO223_QUESTIONS } from './questions/ago223'
+import { AGO224_QUESTIONS } from './questions/ago224'
+import { ANO441_QUESTIONS } from './questions/ano441'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -1529,6 +1540,460 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 2,
     isReady: true,
     badgeColor: 'from-indigo-600 to-purple-600'
+  },
+  {
+    code: 'AAO-260',
+    name: 'Airport and Ground Staff Operations',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AAO260_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (Physical • Block-B2) covering airport landside/airside operations, ICAO/IATA standards, passenger check-in, ramp safety, baggage RFID/PPBM, cargo & dangerous goods, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Airport Landside & Airside Operations',
+      'ICAO & IATA Standards (AHM, TIMATIC, DCS)',
+      'Ramp Safety, FOD & Turnaround Management',
+      'Baggage Handling, RFID & PPBM',
+      'Aviation Security & Biometric Terminals',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AAO260_QUESTIONS.length,
+        description: 'Complete 150-question bank across Section A Core/Graded MCQs and Section B Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Core Syllabus & Graded MCQs',
+        count: AAO260_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Core Theory & Aviation Operations Graded Assessment MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AAO260_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Airport & Ground Operations passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-sky-600 to-blue-600'
+  },
+  {
+    code: 'AEO-381',
+    name: 'Self-Driving Car Technology',
+    semester: 3,
+    year: 2,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AEO381_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera) aligned with Intro to Self-Driving Cars (U of Toronto) & Packt Self-Driving Car Specialization, featuring 100 Coursera Graded/Core MCQs and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'SAE J3016 Automation Levels',
+      'Perception (LiDAR, Radar, Camera Fusion)',
+      'SLAM, Localization & Path Planning',
+      'Vehicle Dynamics & Control (PID, MPC)',
+      'Safety Assurance & Edge Cases',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AEO381_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AEO381_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Autonomous Vehicle Core MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AEO381_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Autonomous Driving passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-cyan-600 to-indigo-600'
+  },
+  {
+    code: 'AEO-382',
+    name: 'Product Design and Innovation',
+    semester: 3,
+    year: 2,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AEO382_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera) aligned with Introduction to Product Design (IIT Guwahati) & Sustainable Product Design Specialization, featuring 100 Coursera Graded/Core MCQs and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Product Design & Development Process',
+      'Design Thinking & User Empathy',
+      'DFM, DFA & Rapid Prototyping',
+      'Ergonomics, Aesthetics & Lifecycle Design',
+      'Intellectual Property & Innovation Strategy',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AEO382_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AEO382_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Product Design Core MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AEO382_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Product Design & Innovation passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-fuchsia-600 to-purple-600'
+  },
+  {
+    code: 'AGO-217',
+    name: 'Agroforestry, Ecosystem and Sustainability',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO217_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera • Basic Sciences) covering ICRAF agroforestry systems, alley cropping, silvopasture, carbon sequestration, biodiversity corridors, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'ICRAF Agroforestry Systems',
+      'Alley Cropping & Silvopasture',
+      'Carbon Sequestration & Soil Health',
+      'Ecosystem Services & Watershed Management',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO217_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AGO217_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Agroforestry Core MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO217_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Agroforestry & Ecosystem passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-emerald-600 to-green-600'
+  },
+  {
+    code: 'AGO-218',
+    name: 'Agroprocessing',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO218_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera 3 Courses • Basic Sciences) covering primary/secondary agroprocessing, postharvest management, cold chain, food preservation, HACCP, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Primary & Secondary Agroprocessing',
+      'Postharvest Physiology & Cold Chain',
+      'Drying, Milling, Fermentation & Packaging',
+      'HACCP & Food Quality Standards',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO218_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AGO218_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Agroprocessing Core MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO218_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Agroprocessing passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-amber-600 to-orange-600'
+  },
+  {
+    code: 'AGO-219',
+    name: 'Sustainable Crop Management',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO219_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera 4 Courses • Basic Sciences) covering Integrated Pest Management (IPM), crop rotation, precision nutrient management, biological control, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Integrated Pest Management (IPM)',
+      'Crop Rotation & Conservation Tillage',
+      'Soil Fertility & Precision Nutrient Management',
+      'Biological Control & Disease Resistance',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO219_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AGO219_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Sustainable Crop Management MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO219_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Sustainable Crop Management passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-lime-600 to-emerald-600'
+  },
+  {
+    code: 'AGO-220',
+    name: 'Foundations of Ecology, Evolution, and Biodiversity',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO220_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera 3 Courses • Basic Sciences) covering trophic levels, natural selection, speciation, population ecology, biodiversity indices, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Ecological Organization & Trophic Dynamics',
+      'Natural Selection, Adaptation & Speciation',
+      'Population & Community Ecology',
+      'Biodiversity Conservation & Biomes',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO220_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AGO220_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Ecology, Evolution & Biodiversity MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO220_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Ecology & Evolution passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-teal-600 to-cyan-600'
+  },
+  {
+    code: 'AGO-221',
+    name: 'Integrated Agriculture Systems',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO221_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera 4 Courses) covering Integrated Farming Systems (IFS), crop-livestock-aquaculture synergy, food security, soil management, risk mitigation, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Integrated Farming Systems (IFS)',
+      'Crop-Livestock-Aquaculture Synergy',
+      'Food Security & Population Dynamics',
+      'Soil Management & Risk Mitigation',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO221_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: AGO221_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Integrated Agriculture Systems MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO221_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Integrated Agriculture passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-green-600 to-teal-600'
+  },
+  {
+    code: 'AGO-223',
+    name: 'Hydroponics: Soilless Farming for a Sustainable Future',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO223_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (Physical • Block-A1 • Basic Sciences) covering NFT, DWC, aeroponics, EC/pH nutrient solution management, controlled-environment agriculture (CEA), and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'NFT, DWC, Ebb-Flow & Aeroponics',
+      'EC, pH & Nutrient Solution Chemistry',
+      'Inert Substrates (Coco Coir, Rockwool, Perlite)',
+      'Controlled-Environment Agriculture (CEA)',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO223_QUESTIONS.length,
+        description: 'Complete 150-question bank across Section A Core/Graded MCQs and Section B Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Core Syllabus & Graded MCQs',
+        count: AGO223_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Core Theory & Controlled-Environment Agriculture MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO223_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Hydroponics & Soilless Farming passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-cyan-600 to-emerald-600'
+  },
+  {
+    code: 'AGO-224',
+    name: 'Mushroom Farming for Sustainable Livelihoods',
+    semester: 2,
+    year: 1,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: AGO224_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (Physical • Block-A1 • Basic Sciences) covering Pleurotus, Agaricus & Lentinula cultivation, spawn production, substrate pasteurization, contamination control, agribusiness, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Edible Mushroom Biology & Species',
+      'Spawn Production & Substrate Pasteurization',
+      'Cropping Room Climate & Contamination Control',
+      'Postharvest Value Addition & Agribusiness',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: AGO224_QUESTIONS.length,
+        description: 'Complete 150-question bank across Section A Core/Graded MCQs and Section B Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Core Syllabus & Graded MCQs',
+        count: AGO224_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Core Theory & Applied Mycology Assessment MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: AGO224_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Mushroom Farming passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-yellow-600 to-amber-600'
+  },
+  {
+    code: 'ANO-441',
+    name: 'Elements of Animation & Graphic Design',
+    semester: 4,
+    year: 2,
+    category: 'open-elective',
+    categoryLabel: 'Open Elective',
+    totalQuestions: ANO441_QUESTIONS.length,
+    description:
+      'Complete 150-question CBT bank (MOOCs • Coursera 2 Courses) covering CRAP layout principles, Gestalt psychology, typography, color theory, raster vs vector, Disney 12 Principles of Animation, and 10 Unseen Case-Study Passages (50 MCQs).',
+    topics: [
+      'Elements & Principles of Graphic Design (CRAP)',
+      'Typography, Color Theory & Grid Systems',
+      'Gestalt Psychology & Visual Hierarchy',
+      '12 Principles of Animation & Motion Timing',
+      'Unseen Case-Study Passages'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Modules (Mix Practice)',
+        count: ANO441_QUESTIONS.length,
+        description: 'Complete 150-question bank across Coursera Graded MCQs and Unseen Case-Study Passages'
+      },
+      {
+        id: 'core-syllabus',
+        name: 'Section A: Coursera Graded & Core MCQs',
+        count: ANO441_QUESTIONS.filter(q => q.topic === 'core-syllabus').length,
+        description: '100 Coursera Graded Quizzes & Graphic Design/Animation MCQs'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Section B: Unseen Case-Study Passages (10 Cases)',
+        count: ANO441_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '50 scenario-based MCQs across 10 Graphic Design & Animation passages'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-rose-600 to-pink-600'
   }
 ]
 
@@ -1682,6 +2147,28 @@ export function getQuestionsForSubject(
     code.includes('ENVIRONMENTAL SCIENCE')
   ) {
     pool = [...UCT294_QUESTIONS]
+  } else if (code === 'AAO-260' || code === 'AAO260' || code.includes('AIRPORT')) {
+    pool = [...AAO260_QUESTIONS]
+  } else if (code === 'AEO-381' || code === 'AEO381' || code.includes('SELF-DRIVING')) {
+    pool = [...AEO381_QUESTIONS]
+  } else if (code === 'AEO-382' || code === 'AEO382' || code.includes('PRODUCT DESIGN')) {
+    pool = [...AEO382_QUESTIONS]
+  } else if (code === 'AGO-217' || code === 'AGO217' || code.includes('AGROFORESTRY')) {
+    pool = [...AGO217_QUESTIONS]
+  } else if (code === 'AGO-218' || code === 'AGO218' || code.includes('AGROPROCESSING')) {
+    pool = [...AGO218_QUESTIONS]
+  } else if (code === 'AGO-219' || code === 'AGO219' || code.includes('SUSTAINABLE CROP')) {
+    pool = [...AGO219_QUESTIONS]
+  } else if (code === 'AGO-220' || code === 'AGO220' || code.includes('ECOLOGY, EVOLUTION')) {
+    pool = [...AGO220_QUESTIONS]
+  } else if (code === 'AGO-221' || code === 'AGO221' || code.includes('INTEGRATED AGRICULTURE')) {
+    pool = [...AGO221_QUESTIONS]
+  } else if (code === 'AGO-223' || code === 'AGO223' || code.includes('HYDROPONICS')) {
+    pool = [...AGO223_QUESTIONS]
+  } else if (code === 'AGO-224' || code === 'AGO224' || code.includes('MUSHROOM')) {
+    pool = [...AGO224_QUESTIONS]
+  } else if (code === 'ANO-441' || code === 'ANO441' || code.includes('ANIMATION')) {
+    pool = [...ANO441_QUESTIONS]
   }
 
   if (extraApprovedQuestions && extraApprovedQuestions.length > 0) {

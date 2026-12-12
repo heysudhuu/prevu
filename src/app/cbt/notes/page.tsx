@@ -4,6 +4,7 @@ import { getUserBookmarkIds, getUserUpvotedResourceIds, getResourceUpvoteCounts 
 import StudyMaterialClient from '@/app/study-material/StudyMaterialClient'
 import { Metadata } from 'next'
 import { FALLBACK_SUBJECTS_LIST, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
+import { CBT_NOTES_LOCAL_RESOURCES } from '@/lib/cbt/cbtNotesResources'
 
 export const dynamic = 'force-dynamic'
 
@@ -71,7 +72,14 @@ export default async function CbtNotesPage({
           { id: 5, name: 'MCA' },
         ]
   const subjects = subjectsData && subjectsData.length > 0 ? subjectsData : FALLBACK_SUBJECTS_LIST
-  const allResources = (resourcesData || []).map(enrichResourceWithFallback)
+  const dbResources = (resourcesData || []).map(enrichResourceWithFallback)
+  const existingFilenames = new Set(
+    dbResources.map(r => (r.original_filename || '').toLowerCase())
+  )
+  const missingLocalCbtNotes = CBT_NOTES_LOCAL_RESOURCES.filter(
+    r => !existingFilenames.has(r.original_filename.toLowerCase())
+  )
+  const allResources = [...missingLocalCbtNotes, ...dbResources]
 
   return (
     <div className="min-h-screen flex flex-col bg-prevu-bg">

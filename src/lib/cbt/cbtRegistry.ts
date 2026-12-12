@@ -19,6 +19,7 @@ import { GPB502_QUESTIONS } from './questions/gpb502'
 import { FIN301_QUESTIONS } from './questions/fin301'
 import { CRM101_QUESTIONS } from './questions/crm101'
 import { UCT294_QUESTIONS } from './questions/uct294'
+import { GEE101_QUESTIONS } from './questions/gee101'
 
 /**
  * Registry of available CBT Mock Test subjects in Prevu
@@ -628,6 +629,58 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     credits: 2,
     isReady: true,
     badgeColor: 'from-teal-600 to-emerald-600'
+  },
+  {
+    code: 'GEE-101',
+    name: 'Gender Equity and Empowerment',
+    semester: 1,
+    year: 1,
+    category: 'uhv',
+    categoryLabel: 'UHV & Social Equity (CBT)',
+    totalQuestions: GEE101_QUESTIONS.length,
+    description:
+      'Complete 170-question CBT study compendium across Unit 1: Gender, Patriarchy, Unconscious Bias & LGBTQ+ Rights (45 MCQs), Unit 2: Status of Women, Workplace Strategies, Honor Killings & POSH Act (45 MCQs), Unit 3: Women\'s Right to Health, Digital Dignity & Leadership (30 MCQs), and 10 Unseen Comprehension Passages (50 MCQs).',
+    topics: [
+      'Unit 1: Gender, Patriarchy, Unconscious Bias & LGBTQ+ Rights',
+      'Unit 2: Status of Women, Workplace Strategies, Honor Killings & POSH',
+      'Unit 3: Women\'s Right to Health, Digital Dignity & Leadership',
+      'Part II: Unseen Comprehension Passages (Passages 1–10)'
+    ],
+    topicsList: [
+      {
+        id: 'all',
+        name: 'All Units & Passages (Mix Practice)',
+        count: GEE101_QUESTIONS.length,
+        description: 'Complete 170-question Gender Equity and Empowerment CBT bank across Units 1–3 and Passages 1–10'
+      },
+      {
+        id: 'unit-1-gender-bias',
+        name: 'Unit 1: Gender, Patriarchy, Unconscious Bias & LGBTQ+ Rights',
+        count: GEE101_QUESTIONS.filter(q => q.topic === 'unit-1-gender-bias').length,
+        description: 'Sex vs gender, patriarchy, unconscious/affinity/attribution bias, intersectionality, NALSA & Section 377 (MCQs 1–45)'
+      },
+      {
+        id: 'unit-2-women-society',
+        name: 'Unit 2: Status of Women, Workplace Strategies, Honor Killings & POSH',
+        count: GEE101_QUESTIONS.filter(q => q.topic === 'unit-2-women-society').length,
+        description: 'CEDAW, POSH Act 2013, honor killings, Shakti Vahini, PWDVA 2005, maternity benefit, mentorship vs sponsorship (MCQs 46–90)'
+      },
+      {
+        id: 'unit-3-health-digital-leadership',
+        name: 'Unit 3: Women\'s Right to Health, Digital Dignity & Leadership',
+        count: GEE101_QUESTIONS.filter(q => q.topic === 'unit-3-health-digital-leadership').length,
+        description: 'Bodily autonomy, period poverty, PCPNDT, MTP Act, digital dignity, doxxing, IT Act, EQ & inclusive leadership (MCQs 91–120)'
+      },
+      {
+        id: 'unseen-passages',
+        name: 'Part II: Unseen Comprehension Passages (1–10)',
+        count: GEE101_QUESTIONS.filter(q => q.topic === 'unseen-passages').length,
+        description: '10 full comprehension passages with 50 verified MCQs across all three curriculum units (MCQs 121–170)'
+      }
+    ],
+    credits: 2,
+    isReady: true,
+    badgeColor: 'from-rose-600 to-fuchsia-600'
   },
   {
     code: '23CSH-242',
@@ -1615,6 +1668,12 @@ export function getQuestionsForSubject(
     code.includes('RESEARCH METHODOLOGY')
   ) {
     pool = [...CRM101_QUESTIONS]
+  } else if (
+    code === 'GEE-101' ||
+    code === 'GEE101' ||
+    code.includes('GENDER EQUITY')
+  ) {
+    pool = [...GEE101_QUESTIONS]
   } else if (
     code === '25UCT-294' ||
     code === '25UCT294' ||

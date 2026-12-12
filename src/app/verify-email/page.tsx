@@ -4,12 +4,16 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import CodeSlots, { CodeSlotsStatus } from '@/components/ui/CodeSlots'
 import { sendVerificationOTP, verifyOTP } from './actions'
 
 export default function VerifyEmailPage() {
   const router = useRouter()
   const [step, setStep] = useState<1 | 2>(1)
   const [email, setEmail] = useState('')
+  const [otpCode, setOtpCode] = useState('')
+  const [otpStatus, setOtpStatus] = useState<CodeSlotsStatus>('idle')
+  const [verifying, setVerifying] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [simulatedOtp, setSimulatedOtp] = useState<string | null>(null) // Only for DEV/demo
 
@@ -22,6 +26,8 @@ export default function VerifyEmailPage() {
     if (result.error) {
       setError(result.error)
     } else if (result.success) {
+      setOtpCode('')
+      setOtpStatus('idle')
       setStep(2)
       if (result.simulatedOtp) {
         setSimulatedOtp(result.simulatedOtp)
@@ -29,18 +35,37 @@ export default function VerifyEmailPage() {
     }
   }
 
+  const submitOtpCode = async (codeToVerify: string) => {
+    setError(null)
+    if (!/^\d{6}$/.test(codeToVerify)) {
+      setOtpStatus('error')
+      setError('Please enter the 6-digit verification code.')
+      return
+    }
+    setVerifying(true)
+    try {
+      const formData = new FormData()
+      formData.append('otp', codeToVerify)
+      formData.append('cu_email', email)
+      const result = await verifyOTP(formData)
+
+      if (result.error) {
+        setOtpStatus('error')
+        setError(result.error)
+      } else if (result.success) {
+        setOtpStatus('success')
+        setTimeout(() => {
+          router.push('/upload')
+        }, 450)
+      }
+    } finally {
+      setVerifying(false)
+    }
+  }
+
   const handleVerifyOtp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setError(null)
-    const formData = new FormData(e.currentTarget)
-    formData.append('cu_email', email)
-    const result = await verifyOTP(formData)
-    
-    if (result.error) {
-      setError(result.error)
-    } else if (result.success) {
-      router.push('/upload')
-    }
+    await submitOtpCode(otpCode)
   }
 
   return (
@@ -74,18 +99,27 @@ export default function VerifyEmailPage() {
             </form>
           ) : (
             <form id="verify-otp-form" onSubmit={handleVerifyOtp} className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="otp">Verification Code</label>
-                <input 
-                  type="text" 
-                  id="otp" 
-                  name="otp" 
-                  required 
-                  maxLength={6}
-                  className="w-full px-3 py-2 bg-transparent border border-prevu-surface-light rounded-md focus:outline-none focus:ring-1 focus:ring-prevu-accent font-mono tracking-widest text-center"
-                />
+              <div className="space-y-3">
+                <label className="text-sm font-medium block text-center">Verification Code</label>
+                <div className="flex justify-center">
+                  <CodeSlots
+                    length={6}
+                    value={otpCode}
+                    status={otpStatus}
+                    disabled={verifying}
+                    autoFocus
+                    onChange={(code) => {
+                      setOtpCode(code)
+                      if (otpStatus === 'error') setOtpStatus('idle')
+                    }}
+                    onComplete={(code) => {
+                      submitOtpCode(code)
+                    }}
+                    ariaLabel="CU Email Verification Code"
+                  />
+                </div>
               </div>
-              {error && <p className="text-prevu-pending text-sm">{error}</p>}
+              {error && <p className="text-prevu-pending text-sm text-center">{error}</p>}
               
               {/* DEV ONLY: Show OTP to the user since there's no SMTP server */}
               {simulatedOtp && (
@@ -104,8 +138,8 @@ export default function VerifyEmailPage() {
             </Button>
           ) : (
             <>
-              <Button type="submit" form="verify-otp-form" className="w-full">
-                Verify
+              <Button type="submit" form="verify-otp-form" className="w-full" disabled={verifying || otpCode.length !== 6}>
+                {verifying ? 'Verifying...' : 'Verify'}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setStep(1)}>
                 Change Email

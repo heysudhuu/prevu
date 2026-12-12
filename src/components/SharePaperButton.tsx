@@ -33,11 +33,13 @@ interface SharePaperButtonProps {
     }
   }
   variant?: 'icon' | 'button'
+  placement?: 'bottom' | 'top' | 'auto'
 }
 
-export default function SharePaperButton({ resource, variant = 'icon' }: SharePaperButtonProps) {
+export default function SharePaperButton({ resource, variant = 'icon', placement = 'auto' }: SharePaperButtonProps) {
   const [copied, setCopied] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
+  const [openUpward, setOpenUpward] = useState(placement === 'top')
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -85,6 +87,17 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
       } catch {
         // Fallback to dropdown
       }
+    }
+
+    if (placement === 'top') {
+      setOpenUpward(true)
+    } else if (placement === 'bottom') {
+      setOpenUpward(false)
+    } else if (typeof window !== 'undefined' && menuRef.current) {
+      const rect = menuRef.current.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      const spaceAbove = rect.top
+      setOpenUpward(spaceBelow < 180 && spaceAbove > 180)
     }
 
     setShowMenu(prev => !prev)
@@ -142,7 +155,7 @@ export default function SharePaperButton({ resource, variant = 'icon' }: SharePa
       {showMenu && (
         <div 
           onClick={(e) => e.stopPropagation()}
-          className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-prevu-surface-light bg-[#11111a]/95 backdrop-blur-2xl shadow-2xl p-2 z-50 space-y-1 animate-scale-in"
+          className={`absolute right-0 ${openUpward ? 'bottom-full mb-2' : 'top-full mt-2'} w-56 rounded-2xl border border-prevu-surface-light bg-[#11111a]/95 backdrop-blur-2xl shadow-2xl p-2 z-50 space-y-1 animate-scale-in`}
         >
           <div className="px-2 py-1 text-[10px] font-mono font-bold text-prevu-text-muted uppercase tracking-wider border-b border-prevu-surface-light/60 mb-1">
             Share Question Paper

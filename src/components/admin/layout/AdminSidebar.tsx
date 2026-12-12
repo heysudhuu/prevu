@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -141,6 +141,15 @@ export function AdminSidebar({
   const router = useRouter()
   const currentTab = searchParams.get('tab')
 
+  useEffect(() => {
+    if (!isOpenMobile || !onCloseMobile) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpenMobile, onCloseMobile])
+
   const handleSignOut = async () => {
     try {
       await signOut(auth)
@@ -174,6 +183,7 @@ export function AdminSidebar({
         {onCloseMobile && (
           <button
             onClick={onCloseMobile}
+            aria-label="Close navigation menu"
             className="md:hidden p-1.5 rounded-lg text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light"
           >
             <X className="w-5 h-5" />
@@ -267,6 +277,7 @@ export function AdminSidebar({
           <button
             onClick={handleSignOut}
             title="Sign out of Admin Console"
+            aria-label="Sign out of Admin Console"
             className="p-1.5 rounded-lg text-prevu-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
           >
             <LogOut className="w-4 h-4" />
@@ -285,7 +296,12 @@ export function AdminSidebar({
 
       {/* Mobile Drawer */}
       {isOpenMobile && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin navigation"
+          className="md:hidden fixed inset-0 z-50 flex"
+        >
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={onCloseMobile}

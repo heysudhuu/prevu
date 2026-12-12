@@ -51,29 +51,9 @@ function getMimeType(filename: string, targetPath: string = ''): string {
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const params = await context.params
   const id = params.id
-  
-  const token = (await cookies()).get('firebase-token')?.value
-  let decoded = null
-  let isAdmin = false
-
   const supabaseAdmin = getSupabaseAdmin()
 
-  if (token) {
-    try {
-      decoded = await authAdmin.verifyIdToken(token)
-      const { data: userData } = await supabaseAdmin
-        .from('users')
-        .select('role')
-        .eq('id', decoded.uid)
-        .single()
-      
-      isAdmin = userData?.role === 'admin'
-    } catch {
-      // invalid token, treat as anonymous
-    }
-  }
-
-  // Fetch resource metadata
+  // Fetch resource metadata first so approved public resources skip auth overhead
   const { data: resource, error } = await supabaseAdmin
     .from('resources')
     .select('file_path, original_filename, status, uploaded_by')
@@ -94,8 +74,26 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     })
   }
 
-  // Only admins can preview pending/rejected, or the person who uploaded it
+  // Only verify auth when previewing pending/rejected resources
   if (resource.status !== 'approved') {
+    const token = (await cookies()).get('firebase-token')?.value
+    let decoded = null
+    let isAdmin = false
+
+    if (token) {
+      try {
+        decoded = await authAdmin.verifyIdToken(token)
+        const { data: userData } = await supabaseAdmin
+          .from('users')
+          .select('role')
+          .eq('id', decoded.uid)
+          .single()
+        isAdmin = userData?.role === 'admin'
+      } catch {
+        // invalid token, treat as anonymous
+      }
+    }
+
     if (!decoded || (!isAdmin && decoded.uid !== resource.uploaded_by)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -117,7 +115,27 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
   const ext = extractExtension(filename, targetPath)
   const isOfficeDoc = ['docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls'].includes(ext)
+  const isImageFile = ['jpg', 'jpeg', 'png', 'webp'].includes(ext)
+  const isThumbRequested = request.nextUrl.searchParams.get('thumb') === '1'
+  const hasGeneratedThumb = request.nextUrl.searchParams.get('hasThumb') === '1'
   const isCloudRequested = request.nextUrl.searchParams.get('viewer') === 'cloud'
+
+  // Fast-path for document/image thumbnails: redirect directly to Supabase Storage CDN
+  if (isThumbRequested && (hasGeneratedThumb || isImageFile)) {
+    const thumbStoragePath = hasGeneratedThumb ? `thumbnails/${id}.jpg` : targetPath
+    const { data: urlData, error: urlError } = await supabaseAdmin.storage
+      .from('resources')
+      .createSignedUrl(thumbStoragePath, 60 * 60)
+
+    if (!urlError && urlData?.signedUrl) {
+      return NextResponse.redirect(urlData.signedUrl, {
+        status: 307,
+        headers: {
+          'Cache-Control': 'public, max-age=3000, stale-while-revalidate=86400',
+        },
+      })
+    }
+  }
 
   // If file is an Office document (DOCX, PPTX, XLSX) or cloud viewer is requested,
   // embed via Google Docs Viewer so the browser renders it on screen instead of downloading

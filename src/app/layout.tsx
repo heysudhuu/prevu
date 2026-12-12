@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} (function(){var granted=false;try{var raw=localStorage.getItem('prevu_cookie_consent_v1');if(raw){var p=JSON.parse(raw);granted=Boolean(p&&p.analytics);}}catch(e){} gtag('consent','default',{analytics_storage:granted?'granted':'denied'});})(); gtag('js', new Date());`,
           }}
         />
         <script

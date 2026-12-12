@@ -40,7 +40,6 @@ import { WHATSAPP_COMMUNITY_URL } from '@/lib/constants/community'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import SmartExamAlertsModal from '@/components/notifications/SmartExamAlertsModal'
 import { getUnreadNotificationCountAction } from '@/app/requests/actions'
-import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
 
 interface HeaderNavProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,9 +65,6 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
 
   // Hover state for animated gliding motion pill
   const [hoveredNav, setHoveredNav] = useState<string | null>(null)
-
-  // Search inside CBT dropdown
-  const [cbtSearchQuery, setCbtSearchQuery] = useState('')
 
   const shouldReduceMotion = useReducedMotion()
 
@@ -139,7 +135,6 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
     setMoreMenuOpen(false)
     setUserMenuOpen(false)
     setMobileMenuOpen(false)
-    setCbtSearchQuery('')
   }, [pathname])
 
   // 1. STUDY HUB DESTINATIONS (2-Column Mega-Menu + All-in-One & Drive)
@@ -261,18 +256,6 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       icon: <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
     }
   ]
-
-  // Filter CBT subjects by search query and semester
-  const filteredCbtSubjects = CBT_SUBJECTS.filter(s => {
-    const q = cbtSearchQuery.trim().toLowerCase()
-    if (!q) return true
-    return s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
-  })
-
-  useDebouncedSearchTelemetry(cbtSearchQuery, filteredCbtSubjects.length)
-
-  const currentSemCbt = filteredCbtSubjects.filter(s => s.semester === activeSem)
-  const otherSemCbt = filteredCbtSubjects.filter(s => s.semester !== activeSem)
 
   // Active state helpers
   const isStudyHubActive = pathname === '/browse' || pathname.startsWith('/study-material') || pathname.startsWith('/subjects') || pathname.startsWith('/vault')
@@ -466,113 +449,80 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.12 }}
-                className="absolute top-full left-0 mt-2 w-72 p-2 rounded-xl bg-[#161b22]/98 backdrop-blur-xl border border-[#30363d] shadow-2xl shadow-black/80 z-50 space-y-1.5"
+                className="absolute top-full left-0 mt-2 w-72 p-2.5 rounded-2xl bg-[#161b22]/98 backdrop-blur-xl border border-[#30363d] shadow-2xl shadow-black/80 z-50 space-y-1.5"
               >
-                <div className="flex items-center justify-between border-b border-[#30363d]/60 pb-1.5 px-1">
+                <div className="flex items-center justify-between border-b border-[#30363d]/60 pb-2 px-1.5">
                   <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-cyan-300 uppercase tracking-wider">
                     <Sparkles className="w-3 h-3 text-cyan-400" />
-                    <span>CBT Mock Testing</span>
+                    <span>CBT Arena</span>
                   </div>
                   <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
-                    Sem {activeSem} Focus
+                    Exam Prep
                   </span>
                 </div>
 
-                {/* Instant Search Box */}
-                <div className="relative">
-                  <Search className="w-3 h-3 text-[#7d8590] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={cbtSearchQuery}
-                    onChange={e => setCbtSearchQuery(e.target.value)}
-                    placeholder="Search subject or code..."
-                    className="w-full pl-7 pr-2.5 py-1 text-xs rounded-lg bg-[#0d1117] border border-[#30363d] text-white placeholder:text-[#7d8590] focus:outline-none focus:border-cyan-500/60 font-mono"
-                    autoFocus
-                  />
-                </div>
-
-                {/* Subject List */}
-                <div className="max-h-48 overflow-y-auto space-y-0.5 pr-1 scrollbar-thin">
-                  {currentSemCbt.length > 0 && (
-                    <div className="text-[9px] font-mono text-[#7d8590] uppercase px-1 pt-0.5">
-                      Semester {activeSem} Subjects
+                <Link
+                  href="/cbt"
+                  onClick={() => setCbtMenuOpen(false)}
+                  className="p-2.5 rounded-xl flex items-center justify-between gap-2.5 bg-cyan-500/8 hover:bg-cyan-500/15 border border-cyan-500/25 hover:border-cyan-400/50 transition-all group"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+                      <Sparkles className="w-4 h-4" />
                     </div>
-                  )}
-
-                  {currentSemCbt.map(sub => (
-                    <Link
-                      key={sub.code}
-                      href={`/cbt?subject=${encodeURIComponent(sub.code)}`}
-                      onClick={() => setCbtMenuOpen(false)}
-                      className="p-1.5 rounded-lg flex items-center justify-between gap-2 hover:bg-[#21262d] text-[#8b949e] hover:text-white transition-colors group"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white group-hover:text-cyan-300 transition-colors truncate">
-                          {sub.name}
-                        </div>
-                        <div className="text-[10px] font-mono text-[#7d8590] flex items-center gap-1">
-                          <span className="text-cyan-400 font-bold">{sub.code}</span>
-                          <span>•</span>
-                          <span>{sub.totalQuestions} Qs</span>
-                        </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
+                        CBT Mock Test
                       </div>
-                      <ArrowRight className="w-3 h-3 text-[#7d8590] group-hover:text-cyan-400 shrink-0" />
-                    </Link>
-                  ))}
-
-                  {otherSemCbt.length > 0 && (
-                    <>
-                      <div className="text-[9px] font-mono text-[#7d8590] uppercase px-1 pt-1.5 border-t border-[#30363d]/50">
-                        All Electives &amp; Tests
+                      <div className="text-[11px] text-[#7d8590] truncate">
+                        Timed MCQ simulator &amp; instant score
                       </div>
-                      {otherSemCbt.map(sub => (
-                        <Link
-                          key={sub.code}
-                          href={`/cbt?subject=${encodeURIComponent(sub.code)}`}
-                          onClick={() => setCbtMenuOpen(false)}
-                          className="p-1.5 rounded-lg flex items-center justify-between gap-2 hover:bg-[#21262d] text-[#8b949e] hover:text-white transition-colors group"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-white group-hover:text-cyan-300 transition-colors truncate">
-                              {sub.name}
-                            </div>
-                            <div className="text-[10px] font-mono text-[#7d8590] flex items-center gap-1">
-                              <span className="text-purple-400 font-bold">{sub.code}</span>
-                              <span>•</span>
-                              <span>Sem {sub.semester} ({sub.totalQuestions} Qs)</span>
-                            </div>
-                          </div>
-                          <ArrowRight className="w-3 h-3 text-[#7d8590] group-hover:text-cyan-400 shrink-0" />
-                        </Link>
-                      ))}
-                    </>
-                  )}
-
-                  {filteredCbtSubjects.length === 0 && (
-                    <div className="text-center py-3 text-xs text-[#7d8590]">
-                      No CBT subject found
                     </div>
-                  )}
-                </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-cyan-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
 
-                {/* Footer Quick Links */}
-                <div className="pt-1.5 border-t border-[#30363d]/60 flex items-center justify-between text-[11px] font-semibold px-1">
-                  <Link
-                    href="/cbt"
-                    onClick={() => setCbtMenuOpen(false)}
-                    className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
-                  >
-                    <span>View All CBT Tests &rarr;</span>
-                  </Link>
-                  <Link
-                    href="/cbt/contribute"
-                    onClick={() => setCbtMenuOpen(false)}
-                    className="text-[#8b949e] hover:text-white flex items-center gap-0.5"
-                  >
-                    <Plus className="w-3 h-3" />
-                    <span>Add MCQs</span>
-                  </Link>
-                </div>
+                <Link
+                  href="/cbt/notes"
+                  onClick={() => setCbtMenuOpen(false)}
+                  className="p-2.5 rounded-xl flex items-center justify-between gap-2.5 hover:bg-[#21262d] border border-transparent hover:border-[#30363d] transition-all group"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
+                        CBT MCQ Note
+                      </div>
+                      <div className="text-[11px] text-[#7d8590] truncate">
+                        All MCQ PDFs &amp; question banks
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#7d8590] group-hover:text-emerald-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+
+                <Link
+                  href="/cbt/contribute"
+                  onClick={() => setCbtMenuOpen(false)}
+                  className="p-2.5 rounded-xl flex items-center justify-between gap-2.5 hover:bg-[#21262d] border border-transparent hover:border-[#30363d] transition-all group"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-purple-500/12 border border-purple-500/25 flex items-center justify-center text-purple-400 shrink-0">
+                      <Plus className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white group-hover:text-purple-300 transition-colors">
+                        Add Your MCQ
+                      </div>
+                      <div className="text-[11px] text-[#7d8590] truncate">
+                        Submit MCQs for batchmates
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#7d8590] group-hover:text-purple-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </motion.div>
             )}
           </AnimatePresence>
@@ -963,15 +913,23 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
                 className="p-2.5 rounded-xl text-xs font-bold text-cyan-300 bg-cyan-950/30 border border-cyan-500/30 flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4 text-cyan-400" />
-                <span>Open All CBT Mock Tests</span>
+                <span>CBT Mock Test</span>
+              </Link>
+              <Link
+                href="/cbt/notes"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2 rounded-xl text-xs font-semibold text-[#8b949e] hover:text-white flex items-center gap-2"
+              >
+                <FileText className="w-4 h-4 text-emerald-400" />
+                <span>CBT MCQ Note</span>
               </Link>
               <Link
                 href="/cbt/contribute"
                 onClick={() => setMobileMenuOpen(false)}
                 className="p-2 rounded-xl text-xs font-semibold text-[#8b949e] hover:text-white flex items-center gap-2"
               >
-                <Plus className="w-4 h-4 text-cyan-400" />
-                <span>Contribute MCQ Questions</span>
+                <Plus className="w-4 h-4 text-purple-400" />
+                <span>Add Your MCQ</span>
               </Link>
             </div>
 

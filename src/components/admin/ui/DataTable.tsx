@@ -17,6 +17,7 @@ export interface Column<T> {
   header: React.ReactNode
   render?: (item: T) => React.ReactNode
   sortable?: boolean
+  sortValue?: (item: T) => string | number | null | undefined
   className?: string
   width?: string
 }
@@ -53,6 +54,12 @@ export function DataTable<T>({
   const [currentPage, setCurrentPage] = useState(1)
   const [sortKey, setSortKey] = useState<string | null>(null)
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
+  const [prevData, setPrevData] = useState(data)
+
+  if (prevData !== data) {
+    setPrevData(data)
+    setCurrentPage(1)
+  }
 
   // Handle Sort
   const handleSort = (key: string) => {
@@ -71,11 +78,12 @@ export function DataTable<T>({
   // Sorted Data
   const sortedData = useMemo(() => {
     if (!sortKey) return data
+    const activeCol = columns.find(c => c.key === sortKey)
     return [...data].sort((a, b) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const aVal = (a as any)[sortKey]
+      const aVal = activeCol?.sortValue ? activeCol.sortValue(a) : (a as any)[sortKey]
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const bVal = (b as any)[sortKey]
+      const bVal = activeCol?.sortValue ? activeCol.sortValue(b) : (b as any)[sortKey]
 
       if (aVal === bVal) return 0
       if (aVal === null || aVal === undefined) return 1
@@ -89,15 +97,16 @@ export function DataTable<T>({
 
       return sortDirection === 'asc' ? (aVal > bVal ? 1 : -1) : (aVal < bVal ? 1 : -1)
     })
-  }, [data, sortKey, sortDirection])
+  }, [data, columns, sortKey, sortDirection])
 
   // Paginated Data
   const totalPages = Math.max(1, Math.ceil(sortedData.length / pageSize))
+  const safePage = Math.min(currentPage, totalPages)
   const paginatedData = useMemo(() => {
     if (!showPagination) return sortedData
-    const start = (currentPage - 1) * pageSize
+    const start = (safePage - 1) * pageSize
     return sortedData.slice(start, start + pageSize)
-  }, [sortedData, currentPage, pageSize, showPagination])
+  }, [sortedData, safePage, pageSize, showPagination])
 
   // Select all on current page
   const pageItemIds = useMemo(() => paginatedData.map(keyExtractor), [paginatedData, keyExtractor])
@@ -255,11 +264,11 @@ export function DataTable<T>({
             <div>
               Showing{' '}
               <span className="font-semibold text-prevu-text">
-                {Math.min((currentPage - 1) * pageSize + 1, sortedData.length)}
+                {Math.min((safePage - 1) * pageSize + 1, sortedData.length)}
               </span>{' '}
               to{' '}
               <span className="font-semibold text-prevu-text">
-                {Math.min(currentPage * pageSize, sortedData.length)}
+                {Math.min(safePage * pageSize, sortedData.length)}
               </span>{' '}
               of <span className="font-semibold text-prevu-text">{sortedData.length}</span> records
             </div>
@@ -267,15 +276,15 @@ export function DataTable<T>({
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setCurrentPage(1)}
-                disabled={currentPage === 1}
+                disabled={safePage === 1}
                 className="p-1.5 rounded-lg border border-prevu-surface-light hover:bg-prevu-surface-light disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title="First page"
               >
                 <ChevronsLeft className="w-3.5 h-3.5" />
               </button>
               <button
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
+                disabled={safePage === 1}
                 className="p-1.5 rounded-lg border border-prevu-surface-light hover:bg-prevu-surface-light disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title="Previous page"
               >
@@ -283,12 +292,12 @@ export function DataTable<T>({
               </button>
 
               <span className="px-3 py-1 font-mono text-prevu-text">
-                Page {currentPage} of {totalPages}
+                Page {safePage} of {totalPages}
               </span>
 
               <button
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
+                disabled={safePage === totalPages}
                 className="p-1.5 rounded-lg border border-prevu-surface-light hover:bg-prevu-surface-light disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title="Next page"
               >
@@ -296,7 +305,7 @@ export function DataTable<T>({
               </button>
               <button
                 onClick={() => setCurrentPage(totalPages)}
-                disabled={currentPage === totalPages}
+                disabled={safePage === totalPages}
                 className="p-1.5 rounded-lg border border-prevu-surface-light hover:bg-prevu-surface-light disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title="Last page"
               >

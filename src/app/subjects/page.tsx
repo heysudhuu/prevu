@@ -54,10 +54,8 @@ export default async function SubjectsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-prevu-bg text-prevu-text">
       <Header />
-      <main className="flex-1 py-8 px-4 sm:px-6">
-        <div className="container mx-auto max-w-6xl">
-          <SubjectsClient initialSubjects={subjects} />
-        </div>
+      <main className="flex-1">
+        <SubjectsClient initialSubjects={subjects} />
       </main>
     </div>
   )

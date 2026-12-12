@@ -7,11 +7,6 @@ const GlobalCommandPalette = dynamic(
   { ssr: false }
 )
 
-const GlobalAcademicChatbot = dynamic(
-  () => import('@/components/ai/GlobalAcademicChatbot'),
-  { ssr: false }
-)
-
 const GlobalDownloadFeedbackToast = dynamic(
   () => import('@/components/feedback/GlobalDownloadFeedbackToast'),
   { ssr: false }
@@ -22,13 +17,18 @@ const PWAProvider = dynamic(
   { ssr: false }
 )
 
+const CookieConsent = dynamic(
+  () => import('@/components/privacy/CookieConsent'),
+  { ssr: false }
+)
+
 export default function RootOverlays() {
   return (
     <>
       <GlobalCommandPalette />
       <PWAProvider />
-      <GlobalAcademicChatbot />
       <GlobalDownloadFeedbackToast />
+      <CookieConsent />
     </>
   )
 }

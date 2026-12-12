@@ -27,6 +27,7 @@ import {
 } from '@/app/login/actions'
 import { getFriendlyAuthErrorMessage } from '@/lib/firebase/auth-errors'
 import { Button } from '@/components/ui/Button'
+import CodeSlots, { CodeSlotsStatus } from '@/components/ui/CodeSlots'
 import { 
   Mail, 
   Lock, 
@@ -45,7 +46,9 @@ import {
   GraduationCap,
   Layers,
   KeyRound,
-  Hash
+  Hash,
+  X,
+  Info
 } from 'lucide-react'
 import Link from 'next/link'
 import SignOutButton from '@/components/auth/SignOutButton'
@@ -145,6 +148,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
   const [signupStep, setSignupStep] = useState<'email' | 'details'>('email')
   const [otpSent, setOtpSent] = useState(false)
   const [otpCode, setOtpCode] = useState('')
+  const [otpStatus, setOtpStatus] = useState<CodeSlotsStatus>('idle')
   const [resendCooldown, setResendCooldown] = useState(0)
 
   const [showPassword, setShowPassword] = useState(false)
@@ -153,6 +157,8 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [consentAccepted, setConsentAccepted] = useState(false)
+  const [whyAskOpen, setWhyAskOpen] = useState(false)
 
   useEffect(() => {
     if (resendCooldown <= 0) return
@@ -259,6 +265,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       setSignupStep('email')
       setOtpSent(false)
       setOtpCode('')
+      setOtpStatus('idle')
     }
   }
 
@@ -269,6 +276,10 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       setError('Please enter a valid email address.')
       return
     }
+    if (!consentAccepted) {
+      setError('Please accept the data & privacy consent to continue.')
+      return
+    }
     setLoading(true)
     try {
       const res = await sendSignupOtp(cleanEmail)
@@ -277,6 +288,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       } else {
         setEmail(cleanEmail)
         setOtpSent(true)
+        setOtpStatus('idle')
         setResendCooldown(60)
         setSuccessMessage(
           res.devMode
@@ -291,27 +303,38 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
     }
   }
 
-  const handleVerifyOtp = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const verifyOtpCode = async (rawCode: string) => {
+    const clean = rawCode.trim()
     clearMessages()
-    if (!/^\d{6}$/.test(otpCode.trim())) {
+    if (!/^\d{6}$/.test(clean)) {
+      setOtpStatus('error')
       setError('Please enter the 6-digit verification code.')
       return
     }
     setLoading(true)
     try {
-      const res = await verifySignupOtp(email.trim().toLowerCase(), otpCode.trim())
+      const res = await verifySignupOtp(email.trim().toLowerCase(), clean)
       if (res.error) {
+        setOtpStatus('error')
         setError(res.error)
       } else {
-        setSignupStep('details')
-        setSuccessMessage('Email verified! Complete your profile and set your password below.')
+        setOtpStatus('success')
+        setTimeout(() => {
+          setSignupStep('details')
+          setSuccessMessage('Email verified! Complete your profile and set your password below.')
+        }, 450)
       }
     } catch {
+      setOtpStatus('error')
       setError('Could not verify the code. Please try again.')
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleVerifyOtp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    await verifyOtpCode(otpCode)
   }
 
   const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -322,6 +345,10 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
     // SIGN UP FLOW
     // -------------------------------------------------------------
     if (mode === 'signup') {
+      if (!consentAccepted) {
+        setError('Please accept the data & privacy consent to continue.')
+        return
+      }
       if (!name.trim()) {
         setError('Please enter your full name.')
         return
@@ -854,21 +881,53 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
             </div>
 
             {!otpSent ? (
-              <Button
-                type="button"
-                onClick={handleSendOtp}
-                className="w-full py-2.5"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Sending Code...
-                  </>
-                ) : (
-                  'Send Verification Code'
-                )}
-              </Button>
+              <div className="space-y-3">
+                <div className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2.5 flex items-start gap-2.5">
+                  <input
+                    id="signup-consent-step1"
+                    type="checkbox"
+                    checked={consentAccepted}
+                    onChange={(e) => {
+                      setConsentAccepted(e.target.checked)
+                      if (e.target.checked && error?.includes('consent')) setError(null)
+                    }}
+                    className="mt-0.5 h-4 w-4 rounded border-white/30 bg-black text-white accent-white cursor-pointer shrink-0"
+                  />
+                  <label htmlFor="signup-consent-step1" className="text-[11px] leading-relaxed text-neutral-300 cursor-pointer select-none">
+                    I consent to Prevu using my email, name, UID, and academic details solely for account verification and personalized study resources.{' '}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        setWhyAskOpen(true)
+                      }}
+                      className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-neutral-200 font-medium"
+                    >
+                      Why we ask
+                    </button>
+                    {' · '}
+                    <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-neutral-200 font-medium">
+                      Privacy
+                    </Link>
+                  </label>
+                </div>
+
+                <Button
+                  type="button"
+                  onClick={handleSendOtp}
+                  className="w-full py-2.5"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Sending Code...
+                    </>
+                  ) : (
+                    'Send Verification Code'
+                  )}
+                </Button>
+              </div>
             ) : (
               <>
                 <motion.div
@@ -889,18 +948,21 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                       {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Code'}
                     </button>
                   </div>
-                  <div className="relative">
-                    <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted" />
-                    <input
-                      type="text"
-                      id="signup-otp"
-                      inputMode="numeric"
-                      maxLength={6}
+                  <div className="flex justify-center pt-1">
+                    <CodeSlots
+                      length={6}
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      placeholder="••••••"
-                      required
-                      className="w-full pl-10 pr-4 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-base font-mono font-bold tracking-[0.4em] text-center text-prevu-text placeholder:text-prevu-text-muted/40 focus:outline-none focus:border-prevu-accent transition-colors"
+                      status={otpStatus}
+                      disabled={loading}
+                      autoFocus
+                      onChange={(code) => {
+                        setOtpCode(code)
+                        if (otpStatus === 'error') setOtpStatus('idle')
+                      }}
+                      onComplete={(code) => {
+                        verifyOtpCode(code)
+                      }}
+                      ariaLabel="6-digit email verification code"
                     />
                   </div>
                 </motion.div>
@@ -1064,7 +1126,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                         id="student-uid"
                         value={studentUid}
                         onChange={(e) => setStudentUid(e.target.value.toUpperCase().replace(/\s+/g, ''))}
-                        placeholder="e.g. 23BCS14344"
+                        placeholder="e.g. 23BCSXXXXX"
                         required
                         className={`w-full pl-10 pr-4 py-2.5 bg-prevu-bg border rounded-xl text-sm text-prevu-text placeholder:text-prevu-text-muted/50 focus:outline-none transition-colors font-mono text-[13px] uppercase ${
                           uidStatus === 'available'
@@ -1209,6 +1271,38 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
             </div>
 
             {/* Submit Button */}
+            {mode === 'signup' && (
+              <div className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2.5 flex items-start gap-2.5">
+                <input
+                  id="signup-consent-step2"
+                  type="checkbox"
+                  checked={consentAccepted}
+                  onChange={(e) => {
+                    setConsentAccepted(e.target.checked)
+                    if (e.target.checked && error?.includes('consent')) setError(null)
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded border-white/30 bg-black text-white accent-white cursor-pointer shrink-0"
+                />
+                <label htmlFor="signup-consent-step2" className="text-[11px] leading-relaxed text-neutral-300 cursor-pointer select-none">
+                  I agree to Prevu&apos;s data usage for verification and personalized study tools.{' '}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setWhyAskOpen(true)
+                    }}
+                    className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-neutral-200 font-medium"
+                  >
+                    Why we ask
+                  </button>
+                  {' · '}
+                  <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-neutral-200 font-medium">
+                    Privacy
+                  </Link>
+                </label>
+              </div>
+            )}
+
             <Button type="submit" className="w-full py-2.5 mt-1" disabled={loading}>
               {loading ? (
                 <>
@@ -1263,9 +1357,131 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
       </div>
 
       {/* Footer Helper Note */}
-      <p className="text-center text-xs text-prevu-text-muted mt-4">
-        Student-run initiative for BE-CSE • Chandigarh University
-      </p>
+      <div className="text-center text-xs text-prevu-text-muted mt-4 space-y-1">
+        <p>Student-run initiative for BE-CSE • Chandigarh University</p>
+        <p className="text-[11px] text-neutral-500">
+          <button
+            type="button"
+            onClick={() => setWhyAskOpen(true)}
+            className="hover:text-white underline underline-offset-2 transition-colors"
+          >
+            Why we collect your info
+          </button>
+          {' · '}
+          <Link href="/privacy" className="hover:text-white underline underline-offset-2 transition-colors">
+            Privacy Policy
+          </Link>
+        </p>
+      </div>
+
+      {/* Why We Ask & Data Consent Modal */}
+      <AnimatePresence>
+        {whyAskOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={() => setWhyAskOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-white/15 bg-neutral-950 p-5 sm:p-6 text-white shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="why-ask-title"
+            >
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <h3 id="why-ask-title" className="text-sm font-semibold text-white">
+                      Why We Ask for Your Info
+                    </h3>
+                    <p className="text-[11px] text-neutral-400">
+                      Transparent student-first data usage on Prevu
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setWhyAskOpen(false)}
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2.5 text-xs text-neutral-300 max-h-[60vh] overflow-y-auto pr-1">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <p className="font-semibold text-white mb-0.5">Email Address</p>
+                  <p className="text-neutral-400 leading-relaxed">
+                    Used to send your 6-digit verification code, sign you in securely, and recover your account if you forget your password.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <p className="font-semibold text-white mb-0.5">Full Name &amp; @username</p>
+                  <p className="text-neutral-400 leading-relaxed">
+                    Credits you on study notes, PYQs, or MCQs you contribute and gives you a unique handle for quick login.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <p className="font-semibold text-white mb-0.5">University UID (e.g. 23BCSXXXXX)</p>
+                  <p className="text-neutral-400 leading-relaxed">
+                    Prevents duplicate/spam accounts, lets you sign in directly with your UID, and verifies Chandigarh University student access.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <p className="font-semibold text-white mb-0.5">Branch &amp; Semester</p>
+                  <p className="text-neutral-400 leading-relaxed">
+                    Automatically personalizes your dashboard, PYQs, notes, and CBT mock tests to your current semester and subjects.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <p className="font-semibold text-white mb-0.5">Password &amp; Google Sign-In</p>
+                  <p className="text-neutral-400 leading-relaxed">
+                    Handled by Firebase Authentication with industry-standard encryption. Prevu never stores or sees your raw password.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/15 bg-white/[0.05] p-3 flex items-start gap-2">
+                  <Info className="w-4 h-4 text-white shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-neutral-300 leading-relaxed">
+                    We <span className="text-white font-medium">never sell or share</span> your personal information with third-party advertisers. You can request account &amp; data deletion anytime.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                <Link
+                  href="/privacy"
+                  className="text-xs text-neutral-300 hover:text-white underline underline-offset-2"
+                >
+                  Read full Privacy Policy
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setWhyAskOpen(false)}
+                  className="px-4 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition-colors"
+                >
+                  Got it
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

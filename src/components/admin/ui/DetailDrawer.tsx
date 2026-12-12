@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 
 interface DetailDrawerProps {
@@ -22,6 +22,19 @@ export function DetailDrawer({
   width = 'md',
   footer
 }: DetailDrawerProps) {
+  const titleId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null
+      panelRef.current?.focus()
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus()
+      previousFocusRef.current = null
+    }
+  }, [isOpen])
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return
@@ -50,12 +63,17 @@ export function DetailDrawer({
 
       <div className="fixed inset-y-0 right-0 flex pl-10 max-w-full">
         <div
-          className={`w-screen ${widthClass} bg-prevu-surface border-l border-prevu-surface-light shadow-2xl flex flex-col animate-in slide-in-from-right duration-200`}
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
+          className={`w-screen ${widthClass} bg-prevu-surface border-l border-prevu-surface-light shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 outline-none`}
         >
           {/* Header */}
           <div className="p-5 border-b border-prevu-surface-light flex items-center justify-between gap-4 bg-prevu-bg/50">
             <div>
-              <h2 className="text-base font-bold text-prevu-text">{title}</h2>
+              <h2 id={titleId} className="text-base font-bold text-prevu-text">{title}</h2>
               {subtitle && (
                 <p className="text-xs text-prevu-text-muted mt-0.5">{subtitle}</p>
               )}
@@ -63,6 +81,7 @@ export function DetailDrawer({
 
             <button
               onClick={onClose}
+              aria-label="Close drawer"
               className="p-2 rounded-xl text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light transition-colors"
             >
               <X className="w-4 h-4" />

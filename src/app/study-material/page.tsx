@@ -41,12 +41,27 @@ export default async function StudyMaterialPage({
     { data: branchesData },
     { data: subjectsData },
     { data: examTypesData },
-    { data: resourcesData }
+    primaryResourcesRes
   ] = await Promise.all([
     supabase.from('branches').select('*').order('name'),
     supabase.from('subjects').select('*').order('name'),
     supabase.from('exam_types').select('*').order('id'),
     supabase
+      .from('resources')
+      .select(`
+        id, exam_year, file_path, file_type, original_filename, thumbnail_path, created_at, download_count, subject_id, exam_type_id, uploaded_by,
+        subjects ( id, name, code, semester, year, branch_id ),
+        exam_types ( id, name ),
+        users ( name, cu_verified, username, role )
+      `)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+  ])
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let resourcesData: any[] | null = primaryResourcesRes.data
+  if (primaryResourcesRes.error) {
+    const fallbackRes = await supabase
       .from('resources')
       .select(`
         id, exam_year, file_path, file_type, original_filename, created_at, download_count, subject_id, exam_type_id, uploaded_by,
@@ -56,7 +71,8 @@ export default async function StudyMaterialPage({
       `)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
-  ])
+    resourcesData = fallbackRes.data
+  }
 
   const defaultBranches = [
     { id: 1, name: 'BE-CSE' },
@@ -86,6 +102,13 @@ export default async function StudyMaterialPage({
       <Header />
       <main className="flex-1">
         <StudyMaterialClient
+          mode={
+            params.category?.toLowerCase() === 'notes'
+              ? 'notes_only'
+              : params.category?.toLowerCase() === 'book'
+                ? 'books_only'
+                : 'all_in_one'
+          }
           initialMaterials={studyMaterials}
           allResources={allResources}
           subjects={subjects}

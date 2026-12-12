@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { Button } from '@/components/ui/Button'
 import Link from 'next/link'
 import Header from '@/components/Header'
+import StudyMaterialClient from '@/app/study-material/StudyMaterialClient'
 import { getUserBookmarkIds, getUserUpvotedResourceIds, getResourceUpvoteCounts } from '@/app/dashboard/actions'
 import BrowseFilterBar from '@/components/browse/BrowseFilterBar'
 import CourseWorkspaceDeck from '@/components/browse/CourseWorkspaceDeck'
@@ -66,6 +67,61 @@ export default async function BrowsePage({
     { id: 5, name: 'MCA' }
   ]
   const branches = (branchesData && branchesData.length > 0) ? branchesData : defaultBranches
+
+  // Dedicated compact vault layout for All-Year PYQs (/browse?type=pyq), YouTube Playlists (/browse?type=20), & Google Drive (/browse?type=drive)
+  if (typeGroup === 'pyq' || typeGroup === 'drive' || typeFilter === 20) {
+    const primaryRes = await supabase
+      .from('resources')
+      .select(`
+        id, exam_year, file_path, file_type, original_filename, thumbnail_path, created_at, download_count, subject_id, exam_type_id, uploaded_by,
+        subjects ( id, name, code, semester, year, branch_id ),
+        exam_types ( id, name ),
+        users ( name, cu_verified, username, role )
+      `)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let vaultRaw: any[] | null = primaryRes.data
+    if (primaryRes.error) {
+      const fallbackRes = await supabase
+        .from('resources')
+        .select(`
+          id, exam_year, file_path, file_type, original_filename, created_at, download_count, subject_id, exam_type_id, uploaded_by,
+          subjects ( id, name, code, semester, year, branch_id ),
+          exam_types ( id, name ),
+          users ( name, cu_verified, username, role )
+        `)
+        .eq('status', 'approved')
+        .order('created_at', { ascending: false })
+      vaultRaw = fallbackRes.data
+    }
+
+    const enrichedAll = (vaultRaw || []).map(enrichResourceWithFallback)
+    const resolvedSubjects = (subjectsData && subjectsData.length > 0) ? subjectsData : FALLBACK_SUBJECTS_LIST
+    const vaultMode =
+      typeFilter === 20 ? 'youtube_only' : typeGroup === 'drive' ? 'gdrive_only' : 'pyq_only'
+
+    return (
+      <div className="min-h-screen flex flex-col bg-prevu-bg">
+        <Header />
+        <main className="flex-1">
+          <StudyMaterialClient
+            mode={vaultMode}
+            initialMaterials={enrichedAll}
+            allResources={enrichedAll}
+            subjects={resolvedSubjects}
+            branches={branches}
+            bookmarkIds={bookmarkIds}
+            userUpvotedIds={userUpvotedIds}
+            upvoteCounts={upvoteCounts}
+            initialYear={yearFilter}
+            initialSearch={searchFilter}
+          />
+        </main>
+      </div>
+    )
+  }
 
   const resolvedExamTypes = (examTypesData && examTypesData.length > 0) ? examTypesData : FALLBACK_EXAM_TYPES
   const hasDatabaseSubjects = Boolean(subjectsData && subjectsData.length > 0)
@@ -167,11 +223,7 @@ export default async function BrowsePage({
   }
 
   if (subjectFilter) query = query.eq('subject_id', subjectFilter)
-  if (typeGroup === 'pyq') {
-    query = query.in('exam_type_id', [1, 2, 3, 13, 15])
-  } else if (typeGroup === 'drive') {
-    query = query.in('exam_type_id', [21, 22])
-  } else if (typeFilter) {
+  if (typeFilter) {
     query = query.eq('exam_type_id', typeFilter)
   }
 

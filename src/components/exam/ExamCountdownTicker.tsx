@@ -1,45 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Clock, Calendar, ChevronDown, ChevronUp, Sparkles, BookOpen, Flame } from 'lucide-react'
+import { useState, useEffect, useMemo } from 'react'
+import { Clock, Calendar, ChevronDown, ChevronUp, Sparkles, BookOpen } from 'lucide-react'
 import Link from 'next/link'
-
-interface ExamEvent {
-  id: string
-  name: string
-  shortName: string
-  date: string // ISO string or YYYY-MM-DD
-  type: 'IST1' | 'PIST' | 'IST2' | 'PEST' | 'EST'
-  color: string
-}
-
-// Academic Examination Calendar for Chandigarh University (Odd Sem Jul-Dec 2026) [Version: 1.3]
-const UPCOMING_CU_EXAMS: ExamEvent[] = [
-  {
-    id: 'ist2',
-    name: 'In Semester Test 2 (IST-2)',
-    shortName: 'IST-2',
-    date: '2026-10-12T09:30:00+05:30',
-    type: 'IST2',
-    color: 'from-purple-500 to-indigo-500 text-purple-300 border-purple-500/30'
-  },
-  {
-    id: 'pest',
-    name: 'End Sem. Practical Exam & Project Evaluation',
-    shortName: 'Practical EST',
-    date: '2026-11-16T09:30:00+05:30',
-    type: 'PEST',
-    color: 'from-cyan-500 to-blue-500 text-cyan-300 border-cyan-500/30'
-  },
-  {
-    id: 'est',
-    name: 'End Sem Theory Exams (EST Final)',
-    shortName: 'EST Theory',
-    date: '2026-11-23T09:30:00+05:30',
-    type: 'EST',
-    color: 'from-rose-500 to-pink-500 text-rose-300 border-rose-500/30'
-  }
-]
+import Counter from '@/components/ui/Counter'
+import { CU_ACADEMIC_EVENTS, CuAcademicEvent, getUpcomingCuEvents } from '@/lib/cu-academic-calendar'
 
 // Department of Computer Science & Engineering - Student Guidelines (Jul-Dec 2026)
 const CSE_GUIDELINES = [
@@ -58,20 +23,25 @@ const CSE_GUIDELINES = [
 export default function ExamCountdownTicker() {
   const [mounted, setMounted] = useState(false)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
-  const [activeExam, setActiveExam] = useState<ExamEvent>(UPCOMING_CU_EXAMS[0])
+  const [activeExam, setActiveExam] = useState<CuAcademicEvent>(CU_ACADEMIC_EVENTS[0])
   const [showSchedule, setShowSchedule] = useState(false)
   const [activeTab, setActiveTab] = useState<'calendar' | 'guidelines'>('calendar')
 
+  const upcomingEvents = useMemo(() => {
+    const now = mounted ? Date.now() : new Date('2026-12-12T00:00:00+05:30').getTime()
+    const list = CU_ACADEMIC_EVENTS.filter((e) => new Date(e.date).getTime() > now)
+    return list.length > 0 ? list : CU_ACADEMIC_EVENTS.slice(-2)
+  }, [mounted])
+
   useEffect(() => {
     setMounted(true)
-    // Find next upcoming exam
-    const now = new Date().getTime()
-    const upcoming = UPCOMING_CU_EXAMS.find(e => new Date(e.date).getTime() > now) || UPCOMING_CU_EXAMS[UPCOMING_CU_EXAMS.length - 1]
+    const now = Date.now()
+    const upcoming = getUpcomingCuEvents(now, 1)[0] || CU_ACADEMIC_EVENTS[CU_ACADEMIC_EVENTS.length - 1]
     setActiveExam(upcoming)
 
     const updateCountdown = () => {
       const target = new Date(upcoming.date).getTime()
-      const current = new Date().getTime()
+      const current = Date.now()
       const diff = target - current
 
       if (diff > 0) {
@@ -86,7 +56,10 @@ export default function ExamCountdownTicker() {
     }
 
     updateCountdown()
-    const timer = setInterval(updateCountdown, 1000)
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      updateCountdown()
+    }, 1000)
     return () => clearInterval(timer)
   }, [])
 
@@ -101,58 +74,106 @@ export default function ExamCountdownTicker() {
       {/* Ticker Pill */}
       <button
         onClick={() => setShowSchedule(prev => !prev)}
-        className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-prevu-surface/90 border border-purple-500/30 hover:border-purple-500/60 shadow-sm transition-all duration-200 cursor-pointer text-xs group"
+        className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#16080b] border border-red-800/60 hover:border-red-600/80 shadow-sm transition-all duration-200 cursor-pointer text-xs group"
         title="View Chandigarh University Exam Schedule & Department Guidelines"
       >
-        <div className="flex items-center gap-1.5 text-purple-300 font-bold">
-          <Clock className="w-3.5 h-3.5 text-purple-400 group-hover:rotate-45 transition-transform" />
+        <div className="flex items-center gap-1.5 text-red-400 font-bold">
+          <Clock className="w-3.5 h-3.5 text-red-500 group-hover:rotate-45 transition-transform" />
           <span className="hidden lg:inline">{activeExam.shortName} in</span>
           <span className="lg:hidden">{activeExam.shortName}:</span>
         </div>
 
-        {/* Live Timer Counter */}
+        {/* Live Rolling Counter */}
         <div className="flex items-center gap-1 font-mono font-bold text-white text-[11px]">
-          <span className="bg-purple-950/70 border border-purple-500/30 px-1.5 py-0.5 rounded text-purple-200">
-            {timeLeft.days}d {timeLeft.hours}h
+          <span className="bg-red-950/70 border border-red-800/60 px-1.5 py-0.5 rounded text-red-200 inline-flex items-center gap-1 overflow-hidden">
+            <Counter
+              value={timeLeft.days}
+              fontSize={11}
+              fontWeight={700}
+              duration={0.4}
+              bounce={0.12}
+              motionBlur={false}
+              fade={0}
+              intro={false}
+              suffix="d"
+            />
+            <Counter
+              value={timeLeft.hours}
+              minDigits={2}
+              fontSize={11}
+              fontWeight={700}
+              duration={0.4}
+              bounce={0.12}
+              motionBlur={false}
+              fade={0}
+              intro={false}
+              suffix="h"
+            />
+            <span className="hidden sm:inline-flex items-center gap-1">
+              <Counter
+                value={timeLeft.minutes}
+                minDigits={2}
+                fontSize={11}
+                fontWeight={700}
+                duration={0.4}
+                bounce={0.12}
+                motionBlur={false}
+                fade={0}
+                intro={false}
+                suffix="m"
+              />
+              <Counter
+                value={timeLeft.seconds}
+                minDigits={2}
+                fontSize={11}
+                fontWeight={700}
+                duration={0.32}
+                bounce={0.12}
+                motionBlur={false}
+                fade={0}
+                intro={false}
+                suffix="s"
+              />
+            </span>
           </span>
         </div>
 
         {showSchedule ? (
-          <ChevronUp className="w-3 h-3 text-prevu-text-muted" />
+          <ChevronUp className="w-3 h-3 text-red-400" />
         ) : (
-          <ChevronDown className="w-3 h-3 text-prevu-text-muted" />
+          <ChevronDown className="w-3 h-3 text-red-400" />
         )}
       </button>
 
       {/* Dropdown Exam Schedule & Guidelines Drawer */}
       {showSchedule && (
         <div 
-          className="absolute right-0 top-full mt-2 w-88 rounded-3xl border border-purple-500/30 bg-[#11111a]/98 backdrop-blur-2xl shadow-2xl p-4 z-50 space-y-3 animate-scale-in"
+          className="absolute right-0 top-full mt-2 w-[min(92vw,24rem)] rounded-2xl border border-red-800/50 bg-[#12080a]/98 backdrop-blur-2xl shadow-2xl p-4 z-50 space-y-3 animate-scale-in"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-prevu-surface-light pb-2.5">
+          <div className="flex items-center justify-between border-b border-red-900/40 pb-2.5">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-purple-400" />
+              <Calendar className="w-4 h-4 text-red-400" />
               <div>
                 <h4 className="text-xs font-bold text-white uppercase tracking-wider">
                   Chandigarh University
                 </h4>
-                <div className="text-[10px] text-prevu-text-muted">BE-CSE (Jul - Dec 2026 Session)</div>
+                <div className="text-[10px] text-prevu-text-muted">BE-CSE (2026 – 2027 Academic Calendar)</div>
               </div>
             </div>
-            <span className="text-[10px] font-mono text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full border border-purple-500/30">
-              v1.3 Official
+            <span className="text-[10px] font-mono text-red-300 bg-red-950/60 px-2 py-0.5 rounded-full border border-red-800/50">
+              Even Sem 2027
             </span>
           </div>
 
           {/* Tab Switcher */}
-          <div className="flex p-0.5 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light text-xs font-semibold">
+          <div className="flex p-0.5 rounded-xl bg-black/50 border border-red-900/40 text-xs font-semibold">
             <button
               onClick={() => setActiveTab('calendar')}
               className={`flex-1 py-1 rounded-lg text-center transition-all ${
                 activeTab === 'calendar'
-                  ? 'bg-purple-600 text-white shadow-sm'
+                  ? 'bg-red-700 text-white shadow-sm'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
@@ -162,7 +183,7 @@ export default function ExamCountdownTicker() {
               onClick={() => setActiveTab('guidelines')}
               className={`flex-1 py-1 rounded-lg text-center transition-all ${
                 activeTab === 'guidelines'
-                  ? 'bg-purple-600 text-white shadow-sm'
+                  ? 'bg-red-700 text-white shadow-sm'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
@@ -172,68 +193,111 @@ export default function ExamCountdownTicker() {
 
           {/* TAB 1: ACADEMIC EXAM CALENDAR */}
           {activeTab === 'calendar' ? (
-            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-              {UPCOMING_CU_EXAMS.map((exam) => {
-                const dateStr = new Date(exam.date).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric'
-                })
-                const isCurrent = exam.id === activeExam.id
-
-                return (
-                  <div
-                    key={exam.id}
-                    className={`p-2.5 rounded-2xl border transition-all ${
-                      isCurrent
-                        ? 'bg-purple-950/40 border-purple-500/50 shadow-md shadow-purple-500/10'
-                        : 'bg-prevu-surface/60 border-prevu-surface-light text-prevu-text-muted'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        {isCurrent && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />}
-                        {exam.name}
-                      </span>
-                      <span className="text-[11px] font-mono font-semibold text-purple-300">
-                        {dateStr}
+            <div className="space-y-2.5">
+              {/* Live Rolling Counter Card (Pinned at top) */}
+              <div className="p-3 rounded-2xl border border-red-800/40 bg-red-950/20 space-y-2">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="font-mono uppercase tracking-wider text-red-400 font-bold">
+                    Countdown · {activeExam.shortName}
+                  </span>
+                  <span className="font-mono text-prevu-text-muted">{activeExam.dateRangeLabel}</span>
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 text-center">
+                  {[
+                    { label: 'Days', val: timeLeft.days, min: 1 },
+                    { label: 'Hrs', val: timeLeft.hours, min: 2 },
+                    { label: 'Min', val: timeLeft.minutes, min: 2 },
+                    { label: 'Sec', val: timeLeft.seconds, min: 2 },
+                  ].map((unit) => (
+                    <div
+                      key={unit.label}
+                      className="rounded-xl bg-black/50 border border-white/10 py-1.5 px-1 flex flex-col items-center justify-center"
+                    >
+                      <Counter
+                        value={unit.val}
+                        minDigits={unit.min}
+                        fontSize={18}
+                        fontWeight={700}
+                        textColor="#ffffff"
+                        duration={0.4}
+                        bounce={0.16}
+                        motionBlur={false}
+                        intro={false}
+                      />
+                      <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400 mt-0.5">
+                        {unit.label}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[10px] text-prevu-text-muted">
-                      <span>9:30 AM Shift</span>
-                      <Link
-                        href={`/browse?search=${exam.shortName}`}
-                        onClick={() => setShowSchedule(false)}
-                        className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1"
-                      >
-                        <BookOpen className="w-3 h-3" />
-                        Revise Papers
-                      </Link>
-                    </div>
-                  </div>
-                )
-              })}
+                  ))}
+                </div>
+              </div>
 
-              {/* Key Milestones */}
-              <div className="p-2.5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/40 space-y-1.5 text-[11px]">
-                <div className="flex justify-between text-prevu-text-muted">
-                  <span>Last Teaching Day</span>
-                  <span className="font-mono text-white">13-11-2026</span>
-                </div>
-                <div className="flex justify-between text-prevu-text-muted">
-                  <span>Winter Term</span>
-                  <span className="font-mono text-white">15-12-2026 to 28-12-2026</span>
-                </div>
-                <div className="flex justify-between text-prevu-text-muted">
-                  <span>Results Announcement</span>
-                  <span className="font-mono text-emerald-400 font-bold">02-01-2027</span>
-                </div>
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {upcomingEvents.map((exam, idx) => {
+                  const isNext = idx === 0
+                  const isSecond = idx === 1
+
+                  return (
+                    <div
+                      key={exam.id}
+                      className={`p-3 rounded-xl border transition-all space-y-1.5 ${
+                        isNext
+                          ? 'bg-red-950/35 border-red-700/60 shadow-md shadow-red-950/30'
+                          : isSecond
+                          ? 'bg-red-950/15 border-red-900/45'
+                          : 'bg-white/[0.025] border-white/10 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider border ${
+                            isNext
+                              ? 'bg-red-950/90 text-red-300 border-red-700/60'
+                              : isSecond
+                              ? 'bg-red-950/60 text-red-400 border-red-900/50'
+                              : 'bg-white/[0.05] text-neutral-400 border-white/10'
+                          }`}
+                        >
+                          {isNext && <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />}
+                          {isSecond && <span className="w-1.5 h-1.5 rounded-full bg-red-400/70 shrink-0" />}
+                          {isNext ? 'Next Up' : isSecond ? 'Upcoming #2' : exam.category}
+                        </span>
+
+                        <span className="text-[10px] font-mono font-medium text-red-200/90 bg-red-950/40 border border-red-900/40 px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap">
+                          {exam.dateRangeLabel}
+                        </span>
+                      </div>
+
+                      <p className="text-xs font-semibold text-white leading-snug">
+                        {exam.title}
+                      </p>
+
+                      {(exam.tentative || exam.searchQuery) && (
+                        <div className="flex items-center justify-between pt-0.5 text-[10px]">
+                          <span className="font-mono text-neutral-500">
+                            {exam.tentative ? '*Tentative date' : ''}
+                          </span>
+                          {exam.searchQuery && (
+                            <Link
+                              href={`/browse?search=${exam.searchQuery}`}
+                              onClick={() => setShowSchedule(false)}
+                              className="text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 ml-auto"
+                            >
+                              <BookOpen className="w-3 h-3" />
+                              Revise Papers
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           ) : (
             /* TAB 2: DEPARTMENT GUIDELINES */
             <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-              <div className="text-[11px] text-purple-300 bg-purple-500/10 border border-purple-500/20 p-2 rounded-xl">
+              <div className="text-[11px] text-red-300 bg-red-950/40 border border-red-800/40 p-2.5 rounded-xl">
                 ⚠️ <strong>Key Reminder:</strong> Gate closes at <strong>9:25 AM</strong>. Uniform mandatory on <strong>Wednesdays</strong> (₹200 fine).
               </div>
               {CSE_GUIDELINES.map((item) => (
@@ -253,7 +317,7 @@ export default function ExamCountdownTicker() {
             <Link
               href="/exam-prep"
               onClick={() => setShowSchedule(false)}
-              className="text-xs font-bold text-purple-400 hover:text-purple-300"
+              className="text-xs font-bold text-red-400 hover:text-red-300"
             >
               Open Exam Prep Hub →
             </Link>

@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { CONSENT_CHANGED_EVENT, readCookieConsent } from '@/lib/cookie-consent'
 
 const VISITOR_STORAGE_KEY = 'prevu_vid_v1'
 const VISITOR_COOKIE_NAME = 'prevu_vid'
@@ -61,8 +62,20 @@ function sendBeaconOrFetch(payload: Record<string, unknown>, preferBeacon = fals
 export function SiteAnalyticsTracker() {
   const pathname = usePathname()
   const lastTrackedPath = useRef<string | null>(null)
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(false)
 
   useEffect(() => {
+    const syncConsent = () => {
+      const prefs = readCookieConsent()
+      setAnalyticsAllowed(Boolean(prefs?.analytics))
+    }
+    syncConsent()
+    window.addEventListener(CONSENT_CHANGED_EVENT, syncConsent)
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, syncConsent)
+  }, [])
+
+  useEffect(() => {
+    if (!analyticsAllowed) return
     // Do not count admin console navigation as public student traffic
     if (!pathname || pathname.startsWith('/admin')) return
 
@@ -122,7 +135,7 @@ export function SiteAnalyticsTracker() {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('pagehide', handlePageHide)
     }
-  }, [pathname])
+  }, [pathname, analyticsAllowed])
 
   return null
 }

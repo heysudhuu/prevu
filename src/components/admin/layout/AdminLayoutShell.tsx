@@ -56,7 +56,7 @@ export function AdminLayoutShell({
       {/* Main Content Area with Desktop Sidebar offset */}
       <div className="flex-1 flex flex-col md:pl-64 min-w-0 relative">
         <div
-          className="pointer-events-none fixed top-0 left-64 right-0 h-72 opacity-30 blur-[120px] z-0"
+          className="pointer-events-none fixed top-0 left-0 md:left-64 right-0 h-72 opacity-30 blur-[120px] z-0"
           style={{
             background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.08), transparent)'
           }}

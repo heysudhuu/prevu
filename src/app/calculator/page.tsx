@@ -23,6 +23,7 @@ export default async function CalculatorPage({
   searchParams: Promise<{ tab?: string; type?: string; pattern?: string }>
 }) {
   const params = await searchParams
+  let isAuthenticated = false
   let userName: string | undefined
   let defaultSemester = 1
   let defaultYear = 1
@@ -33,6 +34,7 @@ export default async function CalculatorPage({
   if (token) {
     try {
       const decoded = await authAdmin.verifyIdToken(token)
+      isAuthenticated = Boolean(decoded?.uid)
       const supabase = getSupabaseAdmin()
       const [userRes, subjectsRes, cbtAttempts] = await Promise.all([
         supabase
@@ -101,6 +103,7 @@ export default async function CalculatorPage({
 
       <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-6 max-w-7xl relative z-10">
         <CalculatorClient
+          isAuthenticated={isAuthenticated}
           userName={userName}
           defaultSemester={defaultSemester}
           defaultYear={defaultYear}

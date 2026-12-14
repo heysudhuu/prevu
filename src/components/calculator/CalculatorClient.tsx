@@ -19,6 +19,9 @@ import {
   CheckCircle2,
   AlertTriangle,
   Info,
+  Lock,
+  LogIn,
+  UserPlus,
 } from 'lucide-react'
 import {
   ScoreReportData,
@@ -52,6 +55,7 @@ export interface LatestCbtAttemptSummary {
 }
 
 interface CalculatorClientProps {
+  isAuthenticated?: boolean
   userName?: string
   defaultSemester?: number
   defaultYear?: number
@@ -79,6 +83,7 @@ function PredictionDisclaimer() {
 }
 
 export default function CalculatorClient({
+  isAuthenticated = false,
   userName,
   defaultSemester = 1,
   defaultYear = 1,
@@ -568,6 +573,43 @@ export default function CalculatorClient({
             transition={{ duration: 0.2 }}
             className="space-y-4"
           >
+            {activeTab === 'basket' && !isAuthenticated ? (
+              <div className="relative rounded-3xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-2xl p-6 sm:p-10 text-center max-w-xl mx-auto space-y-5 overflow-hidden">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300">
+                    Account Required · Save Subjects &amp; Live SGPA
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-black text-white">
+                    Sign in or Create Your Prevu Account
+                  </h2>
+                  <p className="text-xs sm:text-sm text-prevu-text-muted leading-relaxed">
+                    Sign in to your existing account or create a free Prevu student account to save subjects, track your live Approx SGPA, and sync your data. All other calculator sections are free for everyone.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                  <Link
+                    href="/login?redirect=%2Fcalculator%3Ftab%3Dbasket"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Sign In to Existing Account
+                  </Link>
+                  <Link
+                    href="/signup?redirect=%2Fcalculator%3Ftab%3Dbasket"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.12] text-xs font-bold text-white flex items-center justify-center gap-2 transition-all"
+                  >
+                    <UserPlus className="w-4 h-4 text-emerald-400" />
+                    Create Free Account
+                  </Link>
+                </div>
+              </div>
+            ) : (
+            <>
             {/* Highlighted Step 1: Academic Year Selector */}
             <div className="relative rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/[0.08] via-emerald-500/[0.05] to-white/[0.02] backdrop-blur-2xl p-3.5 sm:p-4 shadow-[0_0_24px_rgba(245,158,11,0.08)] overflow-hidden">
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-400/60 via-emerald-400/50 to-transparent" />
@@ -1130,6 +1172,8 @@ export default function CalculatorClient({
                 </>
               )}
             </div>
+            )}
+            </>
             )}
           </motion.div>
         )}

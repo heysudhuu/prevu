@@ -34,7 +34,8 @@ import {
   LayoutGrid,
   PlaySquare,
   HardDrive,
-  ArrowUpRight
+  ArrowUpRight,
+  Calculator
 } from 'lucide-react'
 import { WHATSAPP_COMMUNITY_URL } from '@/lib/constants/community'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -102,14 +103,36 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       return
     }
 
-    const fetchUnread = () => {
+    const UNREAD_CACHE_KEY = `unread_count:${user.uid}`
+    const fetchUnread = (force = false) => {
+      if (!force && typeof document !== 'undefined' && document.hidden) return
+      try {
+        const cachedRaw = !force ? sessionStorage.getItem(UNREAD_CACHE_KEY) : null
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw) as { count: number; expiresAt: number }
+          if (Date.now() < parsed.expiresAt) {
+            setUnreadCount(parsed.count)
+            return
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
       getUnreadNotificationCountAction()
-        .then(count => setUnreadCount(count || 0))
+        .then(count => {
+          const safeCount = count || 0
+          setUnreadCount(safeCount)
+          try {
+            sessionStorage.setItem(UNREAD_CACHE_KEY, JSON.stringify({ count: safeCount, expiresAt: Date.now() + 120000 }))
+          } catch {
+            // ignore
+          }
+        })
         .catch(() => setUnreadCount(0))
     }
 
-    fetchUnread()
-    const timer = setInterval(fetchUnread, 45000)
+    fetchUnread(false)
+    const timer = setInterval(() => fetchUnread(true), 180000)
     return () => clearInterval(timer)
   }, [user])
 
@@ -191,6 +214,14 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
       label: 'Offline Vault',
       desc: 'Zero-network cached papers',
       icon: <WifiOff className="w-3.5 h-3.5 text-purple-400" />
+    },
+    {
+      href: '/calculator',
+      label: 'Marks & CGPA Calculator',
+      desc: 'Internal, External, CBT, SGPA & CGPA',
+      icon: <Calculator className="w-3.5 h-3.5 text-emerald-400" />,
+      badge: 'New',
+      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
     },
     {
       href: '/browse?type=drive',

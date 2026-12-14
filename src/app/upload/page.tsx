@@ -147,6 +147,7 @@ function uploadFileWithProgress(
               .from('resources')
               .uploadToSignedUrl(prepared.filePath, prepared.token, file, {
                 contentType: prepared.mimeType,
+                cacheControl: '31536000',
                 upsert: false
               })
 
@@ -175,6 +176,7 @@ function uploadFileWithProgress(
             .from('resources')
             .uploadToSignedUrl(prepared.filePath, prepared.token, file, {
               contentType: prepared.mimeType,
+              cacheControl: '31536000',
               upsert: false
             })
 
@@ -258,6 +260,45 @@ function UploadFormContent() {
   const [currentFileIndex, setCurrentFileIndex] = useState(0)
   const [fileProgressMap, setFileProgressMap] = useState<Record<string, number>>({})
   const [autoDetected, setAutoDetected] = useState<DetectedMetadata | null>(null)
+  const [autoAppliedFields, setAutoAppliedFields] = useState<string[]>([])
+  const [preservedUserFields, setPreservedUserFields] = useState<string[]>([])
+  const touchedFieldsRef = useRef<Set<string>>(new Set())
+  const preAutoFillSnapshotRef = useRef<{
+    subjectName: string
+    subjectCode: string
+    selectedYear: number
+    selectedSemester: number
+    examYear: number
+    uploadCategory: 'exam_paper' | 'study_material'
+    examType: string
+    materialType: string
+    unitNumber: string
+  } | null>(null)
+  const formValuesRef = useRef({
+    subjectName,
+    subjectCode,
+    selectedYear,
+    selectedSemester,
+    examYear,
+    uploadCategory,
+    examType,
+    materialType,
+    unitNumber,
+  })
+  formValuesRef.current = {
+    subjectName,
+    subjectCode,
+    selectedYear,
+    selectedSemester,
+    examYear,
+    uploadCategory,
+    examType,
+    materialType,
+    unitNumber,
+  }
+  const markFieldTouched = useCallback((field: string) => {
+    touchedFieldsRef.current.add(field)
+  }, [])
   const [qualityMap, setQualityMap] = useState<Record<string, QualityAnalysisResult>>({})
   const [enhancingIndex, setEnhancingIndex] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -347,18 +388,89 @@ function UploadFormContent() {
       try {
         const detected = await detectMetadataFromFile(primary, subjects)
         if (detected) {
-          setAutoDetected(detected)
+          const cur = formValuesRef.current
+          preAutoFillSnapshotRef.current = { ...cur }
+          const touched = touchedFieldsRef.current
+          const applied: string[] = []
+          const preserved: string[] = []
 
-          // Pre-fill form fields automatically
-          if (detected.subjectName) setSubjectName(detected.subjectName)
-          if (detected.subjectCode) setSubjectCode(detected.subjectCode)
-          if (detected.year) setSelectedYear(detected.year)
-          if (detected.semester) setSelectedSemester(detected.semester)
-          if (detected.examYear) setExamYear(detected.examYear)
-          if (detected.category) setUploadCategory(detected.category)
-          if (detected.examType) setExamType(detected.examType)
-          if (detected.materialType) setMaterialType(detected.materialType)
-          if (detected.unit) setUnitNumber(detected.unit)
+          // Only fill fields the user hasn't manually edited/filled yet
+          if (detected.subjectName) {
+            if (!touched.has('subjectName') && !cur.subjectName.trim()) {
+              setSubjectName(detected.subjectName)
+              applied.push('subjectName')
+            } else if (cur.subjectName.trim().toLowerCase() !== detected.subjectName.toLowerCase()) {
+              preserved.push('Subject')
+            }
+          }
+          if (detected.subjectCode) {
+            if (!touched.has('subjectCode') && !cur.subjectCode.trim()) {
+              setSubjectCode(detected.subjectCode)
+              applied.push('subjectCode')
+            } else if (cur.subjectCode.trim().toUpperCase() !== detected.subjectCode.toUpperCase()) {
+              preserved.push('Code')
+            }
+          }
+          if (detected.year) {
+            if (!touched.has('year')) {
+              setSelectedYear(detected.year)
+              applied.push('year')
+            } else if (cur.selectedYear !== detected.year) {
+              preserved.push('Year')
+            }
+          }
+          if (detected.semester) {
+            if (!touched.has('semester')) {
+              setSelectedSemester(detected.semester)
+              applied.push('semester')
+            } else if (cur.selectedSemester !== detected.semester) {
+              preserved.push('Semester')
+            }
+          }
+          if (detected.examYear) {
+            if (!touched.has('examYear')) {
+              setExamYear(detected.examYear)
+              applied.push('examYear')
+            } else if (cur.examYear !== detected.examYear) {
+              preserved.push('Exam Year')
+            }
+          }
+          if (detected.category) {
+            if (!touched.has('category')) {
+              setUploadCategory(detected.category)
+              applied.push('category')
+            } else if (cur.uploadCategory !== detected.category) {
+              preserved.push('Category')
+            }
+          }
+          if (detected.examType) {
+            if (!touched.has('examType')) {
+              setExamType(detected.examType)
+              applied.push('examType')
+            } else if (cur.examType !== detected.examType) {
+              preserved.push('Exam Type')
+            }
+          }
+          if (detected.materialType) {
+            if (!touched.has('materialType')) {
+              setMaterialType(detected.materialType)
+              applied.push('materialType')
+            } else if (cur.materialType !== detected.materialType) {
+              preserved.push('Material Type')
+            }
+          }
+          if (detected.unit) {
+            if (!touched.has('unit')) {
+              setUnitNumber(detected.unit)
+              applied.push('unit')
+            } else if (cur.unitNumber !== detected.unit) {
+              preserved.push('Unit')
+            }
+          }
+
+          setAutoAppliedFields(applied)
+          setPreservedUserFields(preserved)
+          setAutoDetected(detected)
         }
       } catch (detectErr) {
         console.warn('Auto-detection error:', detectErr)
@@ -846,6 +958,10 @@ function UploadFormContent() {
             setTotalBytesOverall(0)
             setFileProgressMap({})
             setAutoDetected(null)
+            setAutoAppliedFields([])
+            setPreservedUserFields([])
+            touchedFieldsRef.current.clear()
+            preAutoFillSnapshotRef.current = null
             setQualityMap({})
             setEnhancingIndex(null)
           }}
@@ -988,7 +1104,10 @@ function UploadFormContent() {
                 <div className="p-1 bg-prevu-bg/90 rounded-2xl border border-prevu-surface-light flex items-center gap-1 shadow-inner">
                   <button
                     type="button"
-                    onClick={() => setUploadCategory('exam_paper')}
+                    onClick={() => {
+                      markFieldTouched('category')
+                      setUploadCategory('exam_paper')
+                    }}
                     className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                       !isStudy
                         ? 'bg-prevu-accent text-white shadow-lg shadow-prevu-accent/30'
@@ -1001,7 +1120,10 @@ function UploadFormContent() {
 
                   <button
                     type="button"
-                    onClick={() => setUploadCategory('study_material')}
+                    onClick={() => {
+                      markFieldTouched('category')
+                      setUploadCategory('study_material')
+                    }}
                     className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                       isStudy
                         ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/25'
@@ -1072,34 +1194,166 @@ function UploadFormContent() {
 
             <form id="upload-form" onSubmit={handleSubmit} className="space-y-5">
               
-              {/* Smart Auto-Detected Metadata Alert (Feature 1) */}
+              {/* Smart Auto-Detected Metadata Alert & Suggestion Chips */}
               {autoDetected && (
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-500/15 via-prevu-accent/10 to-prevu-bg border border-prevu-accent/35 flex items-center justify-between gap-3 shadow-lg shadow-purple-500/5 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-prevu-accent/20 text-prevu-accent flex items-center justify-center shrink-0 border border-prevu-accent/30">
-                      <Wand2 className="w-4 h-4 text-prevu-accent" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-white flex items-center gap-1">
-                          Smart Auto-Fill Applied
-                        </span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-prevu-accent/20 text-prevu-accent font-semibold border border-prevu-accent/30">
-                          {autoDetected.confidenceScore}% Match
-                        </span>
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-500/15 via-prevu-accent/10 to-prevu-bg border border-prevu-accent/35 space-y-2.5 shadow-lg shadow-purple-500/5 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-prevu-accent/20 text-prevu-accent flex items-center justify-center shrink-0 border border-prevu-accent/30 mt-0.5">
+                        <Wand2 className="w-4 h-4 text-prevu-accent" />
                       </div>
-                      <p className="text-[11px] text-prevu-text-muted truncate max-w-[280px] sm:max-w-md">
-                        Detected from {(autoDetected.detectedFrom || []).join(' • ') || 'document analysis'}. Fields have been automatically selected.
-                      </p>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-bold text-white">
+                            {autoAppliedFields.length > 0
+                              ? 'Smart Auto-Fill Applied'
+                              : 'File Suggestions (Your Inputs Kept)'}
+                          </span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-prevu-accent/20 text-prevu-accent font-semibold border border-prevu-accent/30">
+                            {autoDetected.confidenceScore}% Match
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-prevu-text-muted truncate max-w-[260px] sm:max-w-lg mt-0.5">
+                          {autoDetected.sourceName ? `From "${autoDetected.sourceName}" • ` : ''}
+                          {preservedUserFields.length > 0
+                            ? `Kept your filled ${preservedUserFields.join(', ')}. Click a suggestion below to override.`
+                            : `Detected ${(autoDetected.detectedFrom || []).join(' • ') || 'from document'}.`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {autoAppliedFields.length > 0 && preAutoFillSnapshotRef.current && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const snap = preAutoFillSnapshotRef.current
+                            if (!snap) return
+                            setSubjectName(snap.subjectName)
+                            setSubjectCode(snap.subjectCode)
+                            setSelectedYear(snap.selectedYear)
+                            setSelectedSemester(snap.selectedSemester)
+                            setExamYear(snap.examYear)
+                            setUploadCategory(snap.uploadCategory)
+                            setExamType(snap.examType)
+                            setMaterialType(snap.materialType)
+                            setUnitNumber(snap.unitNumber)
+                            setAutoAppliedFields([])
+                          }}
+                          className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors cursor-pointer"
+                        >
+                          Undo
+                        </button>
+                      )}
+                      {preservedUserFields.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (autoDetected.subjectName) setSubjectName(autoDetected.subjectName)
+                            if (autoDetected.subjectCode) setSubjectCode(autoDetected.subjectCode)
+                            if (autoDetected.year) setSelectedYear(autoDetected.year)
+                            if (autoDetected.semester) setSelectedSemester(autoDetected.semester)
+                            if (autoDetected.examYear) setExamYear(autoDetected.examYear)
+                            if (autoDetected.category) setUploadCategory(autoDetected.category)
+                            if (autoDetected.examType) setExamType(autoDetected.examType)
+                            if (autoDetected.materialType) setMaterialType(autoDetected.materialType)
+                            if (autoDetected.unit) setUnitNumber(autoDetected.unit)
+                            setPreservedUserFields([])
+                            setAutoAppliedFields(['all'])
+                          }}
+                          className="text-[11px] font-semibold text-prevu-accent hover:text-white px-2.5 py-1 rounded-lg bg-prevu-accent/15 hover:bg-prevu-accent/25 border border-prevu-accent/30 transition-colors cursor-pointer"
+                        >
+                          Apply All
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setAutoDetected(null)}
+                        className="text-[11px] text-prevu-text-muted hover:text-white px-2 py-1 rounded-lg hover:bg-prevu-surface transition-colors cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setAutoDetected(null)}
-                    className="text-[11px] text-prevu-text-muted hover:text-white px-2 py-1 rounded-lg hover:bg-prevu-surface transition-colors cursor-pointer shrink-0"
-                  >
-                    Dismiss
-                  </button>
+
+                  {/* Clickable Suggestion Chips from Filename / Path */}
+                  <div className="flex flex-wrap gap-1.5 pl-10">
+                    {autoDetected.subjectName && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubjectName(autoDetected.subjectName!)
+                          if (autoDetected.subjectCode) setSubjectCode(autoDetected.subjectCode)
+                        }}
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                          subjectName === autoDetected.subjectName
+                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                            : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-accent/50'
+                        }`}
+                      >
+                        {subjectName === autoDetected.subjectName ? '✓ ' : '+ '}Subject: {autoDetected.subjectName}
+                      </button>
+                    )}
+                    {autoDetected.category && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUploadCategory(autoDetected.category!)
+                          if (autoDetected.materialType) setMaterialType(autoDetected.materialType)
+                          if (autoDetected.examType) setExamType(autoDetected.examType)
+                        }}
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                          uploadCategory === autoDetected.category
+                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                            : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-accent/50'
+                        }`}
+                      >
+                        {uploadCategory === autoDetected.category ? '✓ ' : '+ '}
+                        {autoDetected.materialType || autoDetected.examType || (autoDetected.category === 'study_material' ? 'Study Material' : 'Exam Paper')}
+                      </button>
+                    )}
+                    {autoDetected.semester && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (autoDetected.year) setSelectedYear(autoDetected.year)
+                          setSelectedSemester(autoDetected.semester!)
+                        }}
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                          selectedSemester === autoDetected.semester
+                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                            : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-accent/50'
+                        }`}
+                      >
+                        {selectedSemester === autoDetected.semester ? '✓ ' : '+ '}Year {autoDetected.year || Math.ceil(autoDetected.semester / 2)} · Sem {autoDetected.semester}
+                      </button>
+                    )}
+                    {autoDetected.examYear && (
+                      <button
+                        type="button"
+                        onClick={() => setExamYear(autoDetected.examYear!)}
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                          examYear === autoDetected.examYear
+                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                            : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-accent/50'
+                        }`}
+                      >
+                        {examYear === autoDetected.examYear ? '✓ ' : '+ '}Year: {autoDetected.examYear}
+                      </button>
+                    )}
+                    {autoDetected.unit && (
+                      <button
+                        type="button"
+                        onClick={() => setUnitNumber(autoDetected.unit!)}
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                          unitNumber === autoDetected.unit
+                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                            : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-accent/50'
+                        }`}
+                      >
+                        {unitNumber === autoDetected.unit ? '✓ ' : '+ '}{autoDetected.unit}
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -1114,6 +1368,8 @@ function UploadFormContent() {
                     value={selectedYear}
                     onChange={(e) => {
                       const yr = Number(e.target.value)
+                      markFieldTouched('year')
+                      markFieldTouched('semester')
                       setSelectedYear(yr)
                       setSelectedSemester(yr * 2 - 1)
                     }}
@@ -1132,7 +1388,10 @@ function UploadFormContent() {
                   <select 
                     id="semester" 
                     value={selectedSemester}
-                    onChange={(e) => setSelectedSemester(Number(e.target.value))}
+                    onChange={(e) => {
+                      markFieldTouched('semester')
+                      setSelectedSemester(Number(e.target.value))
+                    }}
                     className="w-full px-3 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-sm text-prevu-text focus:outline-none focus:border-prevu-accent transition-colors cursor-pointer"
                   >
                     {[selectedYear * 2 - 1, selectedYear * 2].map(s => (
@@ -1157,7 +1416,10 @@ function UploadFormContent() {
                       type="text"
                       id="subject_name"
                       value={subjectName}
-                      onChange={(e) => setSubjectName(e.target.value)}
+                      onChange={(e) => {
+                        markFieldTouched('subjectName')
+                        setSubjectName(e.target.value)
+                      }}
                       placeholder="e.g. Operating Systems, DBMS, DSA..."
                       list="subjects-datalist"
                       required
@@ -1179,7 +1441,10 @@ function UploadFormContent() {
                     type="text"
                     id="subject_code"
                     value={subjectCode}
-                    onChange={(e) => setSubjectCode(e.target.value.toUpperCase())}
+                    onChange={(e) => {
+                      markFieldTouched('subjectCode')
+                      setSubjectCode(e.target.value.toUpperCase())
+                    }}
                     placeholder="e.g. 21CS201"
                     className="w-full px-3 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-sm text-prevu-text placeholder:text-prevu-text-muted/40 focus:outline-none focus:border-prevu-accent transition-colors font-mono uppercase"
                   />
@@ -1207,7 +1472,10 @@ function UploadFormContent() {
                     <FigmaDropdown
                       label="Study Material Type"
                       value={materialType}
-                      onChange={(val) => setMaterialType(val)}
+                      onChange={(val) => {
+                        markFieldTouched('materialType')
+                        setMaterialType(val)
+                      }}
                       options={STUDY_MATERIAL_OPTIONS}
                       variant="emerald"
                       icon={<BookOpen className="w-4 h-4 text-emerald-400" />}
@@ -1220,7 +1488,10 @@ function UploadFormContent() {
                     <FigmaDropdown
                       label="Exam Type"
                       value={examType}
-                      onChange={(val) => setExamType(val)}
+                      onChange={(val) => {
+                        markFieldTouched('examType')
+                        setExamType(val)
+                      }}
                       options={EXAM_TYPE_OPTIONS}
                       variant="violet"
                       icon={<Layers className="w-4 h-4 text-prevu-accent" />}
@@ -1234,7 +1505,10 @@ function UploadFormContent() {
                   <FigmaDropdown
                     label={isReappear ? 'Target Academic Year' : (isStudy ? 'Academic Session / Year' : 'Exam Year')}
                     value={examYear}
-                    onChange={(val) => setExamYear(Number(val))}
+                    onChange={(val) => {
+                      markFieldTouched('examYear')
+                      setExamYear(Number(val))
+                    }}
                     options={EXAM_YEAR_OPTIONS}
                     variant={isReappear ? 'amber' : (isStudy ? 'emerald' : 'violet')}
                     icon={<Calendar className="w-4 h-4 text-prevu-text-muted" />}
@@ -1257,7 +1531,10 @@ function UploadFormContent() {
                       <button
                         key={u}
                         type="button"
-                        onClick={() => setUnitNumber(u)}
+                        onClick={() => {
+                          markFieldTouched('unit')
+                          setUnitNumber(u)
+                        }}
                         className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-150 cursor-pointer ${
                           unitNumber === u
                             ? 'bg-emerald-600 border-emerald-500 text-white shadow-md shadow-emerald-500/20'

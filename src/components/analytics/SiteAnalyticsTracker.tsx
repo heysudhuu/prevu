@@ -94,7 +94,7 @@ export function SiteAnalyticsTracker() {
       })
     }
 
-    // 2. Periodic heartbeat while tab is active and visible
+    // 2. Periodic heartbeat while tab is active and visible (2 min to minimize DB writes/egress)
     const heartbeatInterval = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         sendBeaconOrFetch({
@@ -104,7 +104,7 @@ export function SiteAnalyticsTracker() {
           action: 'heartbeat'
         })
       }
-    }, 30000) // Heartbeat every 30 seconds
+    }, 120000) // Heartbeat every 2 minutes
 
     // 3. Tab visibility and unload handling
     const handleVisibilityChange = () => {

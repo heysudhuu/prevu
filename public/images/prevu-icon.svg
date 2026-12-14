@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#18202c" stroke="#334155" stroke-width="3"/>
+  <!-- Emerald corner brackets -->
+  <path d="M28 46V34C28 30.686 30.686 28 34 28H46" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82 28H94C97.314 28 100 30.686 100 34V46" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 82V94C28 97.314 30.686 100 34 100H46" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82 100H94C97.314 100 100 97.314 100 94V82" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- White terminal prompt >_ -->
+  <path d="M44 50L60 64L44 78" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="65" y1="78" x2="84" y2="78" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+</svg>

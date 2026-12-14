@@ -145,12 +145,13 @@ export default function AnalyticsClient({
     }
   }, [])
 
-  // Auto-refresh timer every 8 seconds
+  // Auto-refresh timer every 30 seconds when tab is visible
   useEffect(() => {
     if (!autoRefresh) return
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
       refreshTraffic()
-    }, 8000)
+    }, 30000)
     return () => clearInterval(interval)
   }, [autoRefresh, refreshTraffic])
 

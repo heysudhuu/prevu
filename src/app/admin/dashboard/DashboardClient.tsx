@@ -54,7 +54,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
       }
     }
 
-    const interval = setInterval(fetchLiveTraffic, 20000)
+    const interval = setInterval(fetchLiveTraffic, 45000)
     return () => {
       active = false
       clearInterval(interval)

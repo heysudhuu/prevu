@@ -25,6 +25,7 @@ export interface DetectedMetadata {
   confidenceScore: number // 0 to 100
   matchedSubjectId?: number
   detectedFrom: string[] // List of fields detected
+  sourceName?: string // Filename or relative path analyzed
 }
 
 /**
@@ -59,26 +60,47 @@ export async function detectMetadataFromFile(
   if (!file) return null
 
   const fileName = file.name
+  const relativePath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || ''
+  const pathAndName = relativePath ? `${relativePath} ${fileName}` : fileName
   const headerContent = file.type === 'application/pdf' || file.name.endsWith('.pdf')
     ? await extractHeaderSnippet(file)
     : ''
 
-  // Combine filename with header text for comprehensive detection
-  const combinedText = `${fileName} ${headerContent}`
+  // Combine path/filename with header text for comprehensive detection
+  const combinedText = `${pathAndName} ${headerContent}`
   const normalizedText = normalize(combinedText)
-  const normalizedFileName = normalize(fileName)
+  const normalizedFileName = normalize(pathAndName)
 
   const detected: DetectedMetadata = {
     confidenceScore: 0,
-    detectedFrom: []
+    detectedFrom: [],
+    sourceName: relativePath || fileName
   }
 
   // 1. Detect Exam Year (2018 - 2029)
-  const yearMatch = fileName.match(/\b(201[8-9]|202[0-9])\b/) || combinedText.match(/\b(201[8-9]|202[0-9])\b/)
+  const yearMatch = pathAndName.match(/\b(201[8-9]|202[0-9])\b/) || combinedText.match(/\b(201[8-9]|202[0-9])\b/)
   if (yearMatch) {
     detected.examYear = parseInt(yearMatch[1], 10)
     detected.confidenceScore += 20
     detected.detectedFrom.push(`Year (${detected.examYear})`)
+  }
+
+  // 1b. Detect Semester / Academic Year from filename or folder path
+  const semMatch = normalizedFileName.match(/\b(?:sem|semester)\s*([1-8])\b/)
+  if (semMatch) {
+    const sem = parseInt(semMatch[1], 10)
+    detected.semester = sem
+    detected.year = Math.ceil(sem / 2)
+    detected.confidenceScore += 15
+    detected.detectedFrom.push(`Sem ${sem}`)
+  } else {
+    const acadYrMatch = normalizedFileName.match(/\b(?:([1-4])(?:st|nd|rd|th)?\s*(?:year|yr)|year\s*([1-4]))\b/)
+    if (acadYrMatch) {
+      const yr = parseInt(acadYrMatch[1] || acadYrMatch[2], 10)
+      detected.year = yr
+      detected.confidenceScore += 10
+      detected.detectedFrom.push(`Year ${yr}`)
+    }
   }
 
   // 2. Detect Category & Exam/Material Type
@@ -147,9 +169,17 @@ export async function detectMetadataFromFile(
   }
 
   // 4. Match against Known Subjects
+  const STOP_TOKENS = new Set([
+    'old', 'new', 'notes', 'note', 'paper', 'papers', 'exam', 'unit', 'part',
+    'lab', 'book', 'guide', 'intro', 'introduction', 'basics', 'basic',
+    'fundamentals', 'theory', 'science', 'engineering', 'management',
+    'system', 'systems', 'design', 'technology', 'applications', 'application',
+    'and', 'for', 'the', 'with', 'using', 'into', 'from'
+  ])
+
   if (knownSubjects && knownSubjects.length > 0) {
     let bestMatch: SubjectOption | null = null
-    let highestTokenOverlap = 0
+    let bestScore = 0
 
     for (const sub of knownSubjects) {
       const subNameNorm = normalize(sub.name)
@@ -158,37 +188,46 @@ export async function detectMetadataFromFile(
       // Direct exact or code match
       if (subCodeNorm && subCodeNorm.length >= 3 && normalizedText.includes(subCodeNorm)) {
         bestMatch = sub
-        highestTokenOverlap = 99
+        bestScore = 100
         break
       }
 
-      // Check tokens of subject name
-      const tokens = subNameNorm.split(' ').filter(t => t.length > 3)
-      if (tokens.length === 0) continue
+      // Check meaningful tokens of subject name using word boundaries
+      const allTokens = subNameNorm.split(/\s+/).filter(t => t.length > 2)
+      const meaningfulTokens = allTokens.filter(t => !STOP_TOKENS.has(t))
+      const tokensToCheck = meaningfulTokens.length > 0 ? meaningfulTokens : allTokens
+      if (tokensToCheck.length === 0) continue
 
       let matchCount = 0
-      for (const token of tokens) {
-        if (normalizedText.includes(token)) {
+      for (const token of tokensToCheck) {
+        const tokenRe = new RegExp(`\\b${token}\\b`)
+        if (tokenRe.test(normalizedFileName) || tokenRe.test(normalizedText)) {
           matchCount++
         }
       }
 
-      if (matchCount > highestTokenOverlap) {
-        highestTokenOverlap = matchCount
-        bestMatch = sub
+      // Require at least 2 meaningful tokens OR 100% of a 1-token subject name
+      const minRequired = tokensToCheck.length === 1 ? 1 : 2
+      if (matchCount >= minRequired) {
+        const ratioScore = Math.round((matchCount / tokensToCheck.length) * 60) + matchCount * 5
+        if (ratioScore > bestScore) {
+          bestScore = ratioScore
+          bestMatch = sub
+        }
       }
     }
 
-    if (bestMatch && highestTokenOverlap >= 1) {
+    if (bestMatch && bestScore > 0) {
       detected.subjectName = bestMatch.name
       detected.subjectCode = bestMatch.code
-      detected.year = bestMatch.year
-      detected.semester = bestMatch.semester
+      if (!detected.year) detected.year = bestMatch.year
+      if (!detected.semester) detected.semester = bestMatch.semester
       detected.matchedSubjectId = bestMatch.id
       detected.detectedFrom.push(`Subject (${bestMatch.name})`)
-      detected.confidenceScore += 40
+      detected.confidenceScore += bestScore >= 90 ? 45 : 35
     }
   }
 
+  detected.confidenceScore = Math.min(100, detected.confidenceScore)
   return detected.confidenceScore >= 20 ? detected : null
 }

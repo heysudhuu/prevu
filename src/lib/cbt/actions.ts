@@ -266,8 +266,9 @@ async function fetchAttemptsWithProfiles(subjectCode?: string): Promise<CbtLeade
 
     if (subjectCode) {
       const clean = subjectCode.trim()
-      query = query.or(`subject_code.eq.${clean},subject_code.ilike.${clean}`).limit(200)
+      query = query.or(`subject_code.eq.${clean},subject_code.ilike.${clean}`)
     }
+    query = query.limit(200)
 
     const { data: attempts, error } = await query
 
@@ -567,9 +568,10 @@ export async function getApprovedContributedQuestions(subjectCode?: string) {
       const supabase = getSupabaseAdmin()
       let query = supabase
         .from('cbt_questions_contributed')
-        .select('*')
+        .select('id, subject_code, unit, question, options, correct_index, explanation, difficulty, status, created_by, created_at')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
+        .limit(500)
 
       if (subjectCode) {
         query = query.eq('subject_code', subjectCode.toUpperCase())
@@ -993,10 +995,16 @@ export async function getCbtOverrides(): Promise<{
     const [subjRes, quesRes] = await Promise.all([
       isSchemaMarkedMissing(CBT_SUBJ_OVERRIDES_MISSING_KEY)
         ? Promise.resolve({ data: null, error: null })
-        : supabase.from('cbt_subject_overrides').select('*'),
+        : supabase
+            .from('cbt_subject_overrides')
+            .select('subject_code, name, description, semester, year, category, category_label, credits, is_ready, badge_color, is_custom, is_archived, updated_by, updated_at')
+            .limit(300),
       isSchemaMarkedMissing(CBT_QUES_OVERRIDES_MISSING_KEY)
         ? Promise.resolve({ data: null, error: null })
-        : supabase.from('cbt_question_overrides').select('*')
+        : supabase
+            .from('cbt_question_overrides')
+            .select('question_id, subject_code, subject_name, semester, category, topic, topic_name, part_name, section_name, passage, question, type, options_json, correct_answers_json, explanation, difficulty, is_custom, is_archived, updated_by, updated_at')
+            .limit(1000)
     ])
 
     if (subjRes.error && isMissingSchemaObjectError(subjRes.error)) {

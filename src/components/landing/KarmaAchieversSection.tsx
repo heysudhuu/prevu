@@ -50,7 +50,7 @@ export default async function KarmaAchieversSection() {
   const otherRankers = contributors.slice(1, 4)
 
   return (
-    <section className="py-20 bg-gradient-to-b from-prevu-bg via-[#0c0c14] to-prevu-bg border-b border-prevu-surface-light relative overflow-hidden">
+    <section className="py-10 sm:py-14 bg-[#010409] border-b border-[#30363d]/60 relative overflow-hidden">
       {/* Dynamic Background Glows */}
       <div className="absolute left-1/4 top-1/2 -translate-y-1/2 -z-10 h-[350px] w-[500px] rounded-full bg-amber-500/10 blur-[140px] pointer-events-none" />
       <div className="absolute right-1/4 top-1/2 -translate-y-1/2 -z-10 h-[350px] w-[500px] rounded-full bg-purple-600/10 blur-[140px] pointer-events-none" />
@@ -58,7 +58,7 @@ export default async function KarmaAchieversSection() {
       <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px]">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 uppercase tracking-wider mb-2">
               <Trophy className="w-3.5 h-3.5 text-amber-400" />

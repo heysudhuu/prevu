@@ -68,7 +68,7 @@ export function AdminHeader({
     }
 
     fetchLiveCount()
-    const interval = setInterval(fetchLiveCount, 20000)
+    const interval = setInterval(fetchLiveCount, 60000)
     return () => {
       isMounted = false
       clearInterval(interval)

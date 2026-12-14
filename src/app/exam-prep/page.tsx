@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import Header from '@/components/Header'
 import ExamPrepClient, { ExamPrepSubject } from './ExamPrepClient'
 import { getUserBookmarkIds } from '@/app/dashboard/actions'
+import { getCachedAcademicCatalog } from '@/lib/supabase/catalogCache'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,31 +28,27 @@ export default async function ExamPrepPage({ searchParams }: ExamPrepPageProps) 
   const supabase = getSupabaseAdmin()
   const bookmarkIds = await getUserBookmarkIds()
 
-  // 1. Fetch all subjects
-  const { data: subjectsData } = await supabase
-    .from('subjects')
-    .select('id, name, code, semester, year')
-    .order('semester', { ascending: true })
-    .order('name', { ascending: true })
+  const [{ subjects: catalogSubjects }, { data: papersData }] = await Promise.all([
+    getCachedAcademicCatalog(),
+    supabase
+      .from('resources')
+      .select(`
+        id,
+        subject_id,
+        exam_year,
+        file_path,
+        file_type,
+        original_filename,
+        subjects ( name, code, semester, year ),
+        exam_types ( name ),
+        users ( name, cu_verified, username, role )
+      `)
+      .eq('status', 'approved')
+      .order('exam_year', { ascending: false })
+      .limit(500),
+  ])
 
-  const subjects: ExamPrepSubject[] = subjectsData || []
-
-  // 2. Fetch approved papers
-  const { data: papersData } = await supabase
-    .from('resources')
-    .select(`
-      id,
-      subject_id,
-      exam_year,
-      file_path,
-      file_type,
-      original_filename,
-      subjects ( name, code, semester, year ),
-      exam_types ( name ),
-      users ( name, cu_verified, username, role )
-    `)
-    .eq('status', 'approved')
-    .order('exam_year', { ascending: false })
+  const subjects: ExamPrepSubject[] = catalogSubjects
 
   const papers = papersData || []
 

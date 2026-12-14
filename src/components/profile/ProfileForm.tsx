@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { updateUserProfile } from '@/app/profile/actions'
+import ProfileLanyardCard from '@/components/profile/ProfileLanyardCard'
 import { 
   User, 
   AtSign, 
@@ -123,7 +124,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
   const [success, setSuccess] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
-  const [sectionFilter, setSectionFilter] = useState<ProfileSectionFilter>('all')
+  const [sectionFilter, setSectionFilter] = useState<ProfileSectionFilter>('identity')
 
   // On mobile viewports, default to a single focused section tab to eliminate 6-screen mega-scroll
   useEffect(() => {
@@ -224,7 +225,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
 
     // Client-side domain safety check
     if (hasInvalidCuDomain) {
-      setError('Chandigarh University email must end with @cuchd.in, or leave it blank if you do not have one yet.')
+      setError('University email must end with @cuchd.in, or leave it blank if you do not have one yet.')
       return
     }
 
@@ -280,7 +281,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
   const nextMissingStep = completenessChecks.find(c => !c.done)?.label
 
   const showIdentity = sectionFilter === 'all' || sectionFilter === 'identity'
-  const showAcademics = sectionFilter === 'all' || sectionFilter === 'academics'
+  const showAcademics = sectionFilter === 'all' || sectionFilter === 'identity' || sectionFilter === 'academics'
   const showSecurity = sectionFilter === 'all' || sectionFilter === 'security'
 
   return (
@@ -294,248 +295,44 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
         onChange={handlePhotoChange}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         
         {/* ========================================================
-            LEFT COLUMN: HOLOGRAPHIC DIGITAL STUDENT ID CARD & STATS
+            LEFT COLUMN: 3D IDENTITY LANYARD & STANDING (EQUAL HEIGHT)
             ======================================================== */}
         <motion.div
           initial={{ opacity: 0, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 self-start"
+          className="lg:col-span-5 flex flex-col gap-4"
         >
           
-          {/* Digital Student Card Container */}
-          <div
-            onMouseMove={handleIdCardMove}
-            onMouseLeave={handleIdCardLeave}
-            className="relative group/idcard"
-          >
-            {/* Ambient Background Glow */}
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-600/30 via-indigo-600/20 to-cyan-500/25 rounded-3xl blur-xl opacity-70 group-hover/idcard:opacity-100 transition duration-700 -z-10" />
-
-            <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-br from-zinc-900/95 via-prevu-surface to-zinc-950 p-6 shadow-2xl backdrop-blur-2xl relative overflow-hidden">
-              {/* Subtle Architectural Grid Texture */}
-              <div
-                className="absolute inset-0 opacity-[0.12] pointer-events-none"
-                style={{
-                  backgroundImage: 'radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)',
-                  backgroundSize: '18px 18px'
-                }}
-              />
-
-              {/* Cursor Holographic Sheen */}
-              {!prefersReduced && (
-                <motion.div
-                  className="absolute inset-0 pointer-events-none opacity-0 group-hover/idcard:opacity-100 transition-opacity duration-300"
-                  style={{ background: idCardSheen }}
-                />
-              )}
-
-              {/* Subtle ambient blur lights */}
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-purple-500/12 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-indigo-500/12 rounded-full blur-3xl pointer-events-none" />
-
-              {/* ID Card Top Header */}
-              <div className="flex items-center justify-between pb-5 border-b border-white/10 relative z-10">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300 shadow-inner">
-                    <Sparkles className="w-4 h-4 text-purple-400" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-purple-400 font-bold block leading-none">
-                      PREVU IDENTITY
-                    </span>
-                    <span className="text-xs font-semibold text-white tracking-tight">
-                      Chandigarh University
-                    </span>
-                  </div>
-                </div>
-
-                {/* Status Indicator */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>ACTIVE</span>
-                </div>
-              </div>
-
-              {/* ID Card Body: Avatar + Names */}
-              <div className="py-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-                
-                {/* Interactive Avatar with Animated Ring & Camera Overlay */}
-                <div 
-                  className="relative group/avatar cursor-pointer shrink-0" 
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Click to change photo"
-                >
-                  <motion.div
-                    className="absolute -inset-1 rounded-2xl opacity-60 group-hover/avatar:opacity-100 blur-[1px] transition-opacity"
-                    style={{ background: 'conic-gradient(from 0deg, #a855f7, #06b6d4, #238636, #f59e0b, #a855f7)' }}
-                    animate={prefersReduced ? undefined : { rotate: 360 }}
-                    transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-                  />
-                  <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-gradient-to-br from-purple-600 via-indigo-600 to-violet-800 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl ${collaboratorTier.ringColor} ${collaboratorTier.glowColor} relative border-2 border-zinc-950`}>
-                    {displayAvatar ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img 
-                        src={displayAvatar} 
-                        alt="Profile Avatar" 
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span>{name ? name.charAt(0).toUpperCase() : 'S'}</span>
-                    )}
-
-                    {/* Camera Overlay on Hover */}
-                    <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-semibold gap-1">
-                      <Camera className="w-6 h-6 text-purple-300" />
-                      <span>Change Photo</span>
-                    </div>
-                  </div>
-
-                  {/* Corner Collaborator Tier Badge */}
-                  <div 
-                    className="absolute -bottom-2 -right-2 p-1.5 rounded-xl bg-zinc-950 border border-white/20 text-white shadow-lg flex items-center justify-center text-xs z-10"
-                    title={`${collaboratorTier.title} (${userKarma} Karma pts)`}
-                  >
-                    <span>{collaboratorTier.icon}</span>
-                  </div>
-                </div>
-
-                {/* Identity Information */}
-                <div className="text-center sm:text-left space-y-1.5 flex-1 min-w-0">
-                  <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight truncate">
-                    {name || 'Student Name'}
-                  </h3>
-                  
-                  <div className="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                      <AtSign className="w-3 h-3" />
-                      <span>{username || 'username'}</span>
-                    </div>
-                    <CollaboratorBadge karma={userKarma} size="sm" />
-                  </div>
-
-                  <p className="text-xs text-prevu-text-muted flex items-center justify-center sm:justify-start gap-1.5 pt-1">
-                    <Building2 className="w-3.5 h-3.5 text-prevu-accent shrink-0" />
-                    <span className="truncate">{selectedBranchLabel}</span>
-                  </p>
-
-                  <div className="pt-2 flex flex-wrap gap-2 items-center justify-center sm:justify-start">
-                    <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => fileInputRef.current?.click()}
-                        className="h-7 text-[11px] font-semibold flex items-center gap-1.5 border-prevu-surface-light hover:border-purple-500/60"
-                      >
-                        <Camera className="w-3 h-3 text-purple-400" />
-                        <span>Update Photo</span>
-                      </Button>
-                    </motion.div>
-
-                    <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleCopyProfile}
-                        className="h-7 text-[11px] text-prevu-text-muted hover:text-white flex items-center gap-1.5"
-                      >
-                        {copiedLink ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-400" />
-                            <span className="text-emerald-400">Copied!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            <span>Share Link</span>
-                          </>
-                        )}
-                      </Button>
-                    </motion.div>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* ID Card Academic Grid */}
-              <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-3 text-xs relative z-10 font-mono">
-                <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-0.5">
-                  <span className="text-[10px] text-prevu-text-muted uppercase block">University UID</span>
-                  <span className="text-white font-bold tracking-wider truncate block">
-                    {studentUid || 'NOT SET'}
-                  </span>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-0.5">
-                  <span className="text-[10px] text-prevu-text-muted uppercase block">Academic Standing</span>
-                  <span className="text-purple-300 font-bold truncate block">
-                    Sem {currentSemester} (Year {Math.ceil(currentSemester / 2)})
-                  </span>
-                </div>
-
-                <div className="col-span-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-prevu-text-muted uppercase block">Campus Verification</span>
-                    {isCUVerified ? (
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold flex items-center gap-1 font-mono">
-                        <CheckCircle2 className="w-3 h-3" /> VERIFIED
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-bold font-mono">
-                        UNVERIFIED
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-white text-xs font-mono block truncate">
-                    {trimmedCuEmail || 'No official @cuchd.in linked yet'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Profile Completeness Meter */}
-              <div className="mt-4 pt-3.5 border-t border-white/10 relative z-10 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-prevu-text-muted uppercase tracking-wider">ID Completeness</span>
-                  <span className={`font-bold ${completenessPct === 100 ? 'text-emerald-400' : 'text-purple-300'}`}>
-                    {completenessPct}%
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-white/5 overflow-hidden border border-white/10">
-                  <motion.div
-                    className={`h-full rounded-full ${
-                      completenessPct === 100
-                        ? 'bg-gradient-to-r from-emerald-500 to-cyan-400'
-                        : 'bg-gradient-to-r from-purple-500 via-indigo-400 to-cyan-400'
-                    }`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${completenessPct}%` }}
-                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-                {nextMissingStep ? (
-                  <p className="text-[10px] text-prevu-text-muted">
-                    Next step: <span className="text-purple-300 font-semibold">{nextMissingStep}</span>
-                  </p>
-                ) : (
-                  <p className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
-                    <ShieldCheck className="w-3 h-3" /> Your Digital Student ID is 100% verified &amp; complete.
-                  </p>
-                )}
-              </div>
-
-            </div>
-          </div>
+          {/* Interactive 3D Prevu Identity Lanyard (User's Own Photo + Live Details) */}
+          <ProfileLanyardCard
+            name={name}
+            username={username}
+            uid={studentUid}
+            branchLabel={selectedBranchLabel}
+            semester={currentSemester}
+            year={Math.ceil(currentSemester / 2)}
+            karma={userKarma}
+            tierTitle={collaboratorTier.title}
+            cuVerified={Boolean(user?.cu_verified)}
+            avatarUrl={displayAvatar}
+            onUploadPhoto={() => fileInputRef.current?.click()}
+          />
 
           {/* Student Engagement & Activity Summary */}
-          <div className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/75 backdrop-blur-xl p-5 shadow-lg space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-3xl border border-white/[0.06] hover:border-white/[0.14] bg-white/[0.02] backdrop-blur-2xl p-5 shadow-xl shadow-black/30 space-y-4 transition-colors duration-300 relative overflow-hidden"
+          >
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5 uppercase tracking-wider font-mono">
-                <Award className="w-4 h-4 text-purple-400" /> Prevu Standing
+                <Award className="w-4 h-4 text-emerald-400" /> Prevu Standing
               </span>
               <span className="text-[11px] text-prevu-text-muted font-mono">
                 {isAdmin ? 'System Admin' : 'Scholar Tier'}
@@ -560,10 +357,10 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
               <motion.div
                 whileHover={{ y: -2 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                className="p-3 rounded-xl bg-prevu-bg/85 border border-prevu-surface-light hover:border-purple-500/40 space-y-1 transition-colors"
+                className="p-3 rounded-xl bg-prevu-bg/85 border border-prevu-surface-light hover:border-emerald-500/40 space-y-1 transition-colors"
               >
                 <div className="flex items-center justify-center gap-1 text-prevu-text-muted text-[11px]">
-                  <BookOpen className="w-3.5 h-3.5 text-purple-400" />
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Shared</span>
                 </div>
                 <div className="text-xl font-bold text-white font-mono">
@@ -602,14 +399,14 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
             </div>
 
             {/* Handle Change Counter Notice */}
-            <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/15 flex items-start gap-2.5 text-xs">
-              <AtSign className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-start gap-2.5 text-xs">
+              <AtSign className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <div className="space-y-0.5 text-prevu-text-muted leading-relaxed">
                 <span className="text-white font-medium block">Handle Security Policy</span>
-                <span>You have <strong className="text-purple-300 font-mono">{changesLeft}</strong> of 3 handle changes remaining. Handles must remain unique across campus.</span>
+                <span>You have <strong className="text-emerald-300 font-mono">{changesLeft}</strong> of 3 handle changes remaining. Handles must remain unique across campus.</span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
         </motion.div>
 
@@ -620,17 +417,242 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7 space-y-6"
+          className="lg:col-span-7 flex flex-col gap-3.5"
         >
+          {/* Digital Student Card Container */}
+          <div
+            onMouseMove={handleIdCardMove}
+            onMouseLeave={handleIdCardLeave}
+            className="relative group/idcard"
+          >
+            {/* Ambient Background Glow */}
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-emerald-600/20 via-teal-600/15 to-cyan-500/15 rounded-3xl blur-2xl opacity-60 group-hover/idcard:opacity-100 transition duration-700 -z-10" />
+
+            <div className="rounded-3xl border border-white/[0.06] hover:border-white/[0.14] bg-white/[0.02] p-5 shadow-2xl shadow-black/40 backdrop-blur-2xl relative overflow-hidden transition-colors duration-300">
+              {/* Animated Top Hairline Shimmer */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/45 to-transparent" />
+              {/* Subtle Architectural Grid Texture */}
+              <div
+                className="absolute inset-0 opacity-[0.07] pointer-events-none"
+                style={{
+                  backgroundImage: 'radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)',
+                  backgroundSize: '18px 18px'
+                }}
+              />
+
+              {/* Cursor Holographic Sheen */}
+              {!prefersReduced && (
+                <motion.div
+                  className="absolute inset-0 pointer-events-none opacity-0 group-hover/idcard:opacity-100 transition-opacity duration-300"
+                  style={{ background: idCardSheen }}
+                />
+              )}
+
+              {/* Subtle ambient blur lights */}
+              <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/12 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-teal-500/12 rounded-full blur-3xl pointer-events-none" />
+
+              {/* ID Card Top Header */}
+              <div className="flex items-center justify-between pb-4 border-b border-white/10 relative z-10">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/images/prevu-icon.svg"
+                    alt="Prevu Logo"
+                    className="w-8 h-8 rounded-xl shrink-0 shadow-inner"
+                  />
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-emerald-400 font-bold block leading-none">
+                      PREVU IDENTITY
+                    </span>
+                    <span className="text-xs font-black tracking-tight">
+                      <span className="text-white">PRE</span>
+                      <span className="text-emerald-400">VU_</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Status Indicator */}
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>ACTIVE</span>
+                </div>
+              </div>
+
+              {/* ID Card Body: Avatar + Names */}
+              <div className="py-4 flex flex-col sm:flex-row items-center sm:items-start gap-4 relative z-10">
+                
+                {/* Interactive Avatar with Animated Ring & Camera Overlay */}
+                <div 
+                  className="relative group/avatar cursor-pointer shrink-0" 
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Click to change photo"
+                >
+                  <motion.div
+                    className="absolute -inset-1 rounded-2xl opacity-60 group-hover/avatar:opacity-100 blur-[1px] transition-opacity"
+                    style={{ background: 'conic-gradient(from 0deg, #a855f7, #06b6d4, #238636, #f59e0b, #a855f7)' }}
+                    animate={prefersReduced ? undefined : { rotate: 360 }}
+                    transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+                  />
+                  <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-violet-800 flex items-center justify-center text-white text-3xl font-extrabold shadow-xl ${collaboratorTier.ringColor} ${collaboratorTier.glowColor} relative border-2 border-zinc-950`}>
+                    {displayAvatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img 
+                        src={displayAvatar} 
+                        alt="Profile Avatar" 
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span>{name ? name.charAt(0).toUpperCase() : 'S'}</span>
+                    )}
+
+                    {/* Camera Overlay on Hover */}
+                    <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-semibold gap-1">
+                      <Camera className="w-6 h-6 text-emerald-300" />
+                      <span>Change Photo</span>
+                    </div>
+                  </div>
+
+                  {/* Corner Collaborator Tier Badge */}
+                  <div 
+                    className="absolute -bottom-2 -right-2 p-1.5 rounded-xl bg-zinc-950 border border-white/20 text-white shadow-lg flex items-center justify-center text-xs z-10"
+                    title={`${collaboratorTier.title} (${userKarma} Karma pts)`}
+                  >
+                    <span>{collaboratorTier.icon}</span>
+                  </div>
+                </div>
+
+                {/* Identity Information */}
+                <div className="text-center sm:text-left space-y-1.5 flex-1 min-w-0">
+                  <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight truncate">
+                    {name || 'Student Name'}
+                  </h3>
+                  
+                  <div className="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      <AtSign className="w-3 h-3" />
+                      <span>{username || 'username'}</span>
+                    </div>
+                    <CollaboratorBadge karma={userKarma} size="sm" />
+                  </div>
+
+                  <p className="text-xs text-prevu-text-muted flex items-center justify-center sm:justify-start gap-1.5 pt-1">
+                    <Building2 className="w-3.5 h-3.5 text-prevu-accent shrink-0" />
+                    <span className="truncate">{selectedBranchLabel}</span>
+                  </p>
+
+                  <div className="pt-2 flex flex-wrap gap-2 items-center justify-center sm:justify-start">
+                    <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => fileInputRef.current?.click()}
+                        className="h-7 text-[11px] font-semibold flex items-center gap-1.5 border-prevu-surface-light hover:border-emerald-500/60"
+                      >
+                        <Camera className="w-3 h-3 text-emerald-400" />
+                        <span>Update Photo</span>
+                      </Button>
+                    </motion.div>
+
+                    <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleCopyProfile}
+                        className="h-7 text-[11px] text-prevu-text-muted hover:text-white flex items-center gap-1.5"
+                      >
+                        {copiedLink ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-400" />
+                            <span className="text-emerald-400">Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>Share Link</span>
+                          </>
+                        )}
+                      </Button>
+                    </motion.div>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* ID Card Academic Grid (Compact 3-column bento row) */}
+              <div className="pt-3 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs relative z-10 font-mono">
+                <div className="p-2 rounded-xl bg-white/[0.025] border border-white/[0.05] space-y-0.5">
+                  <span className="text-[9px] text-prevu-text-muted uppercase block">University UID</span>
+                  <span className="text-white font-bold tracking-wider truncate block text-[11px]">
+                    {studentUid || 'NOT SET'}
+                  </span>
+                </div>
+
+                <div className="p-2 rounded-xl bg-white/[0.025] border border-white/[0.05] space-y-0.5">
+                  <span className="text-[9px] text-prevu-text-muted uppercase block">Academic Standing</span>
+                  <span className="text-emerald-300 font-bold truncate block text-[11px]">
+                    Sem {currentSemester} · Year {Math.ceil(currentSemester / 2)}
+                  </span>
+                </div>
+
+                <div className="p-2 rounded-xl bg-white/[0.025] border border-white/[0.05] space-y-0.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[9px] text-prevu-text-muted uppercase block">Campus ID</span>
+                    {isCUVerified ? (
+                      <span className="text-emerald-400 text-[9px] font-bold flex items-center gap-0.5">
+                        <CheckCircle2 className="w-2.5 h-2.5" /> VERIFIED
+                      </span>
+                    ) : (
+                      <span className="text-amber-400 text-[9px] font-bold">UNVERIFIED</span>
+                    )}
+                  </div>
+                  <span className="text-zinc-300 text-[11px] block truncate">
+                    {trimmedCuEmail || 'No @cuchd.in linked'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Profile Completeness Meter */}
+              <div className="mt-3 pt-2.5 border-t border-white/[0.06] relative z-10 flex items-center gap-3">
+                <span className="text-[10px] font-mono text-prevu-text-muted uppercase tracking-wider shrink-0">
+                  ID {completenessPct}%
+                </span>
+                <div className="flex-1 h-1.5 rounded-full bg-white/5 overflow-hidden border border-white/10">
+                  <motion.div
+                    className={`h-full rounded-full ${
+                      completenessPct === 100
+                        ? 'bg-gradient-to-r from-emerald-500 to-cyan-400'
+                        : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400'
+                    }`}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${completenessPct}%` }}
+                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+                {nextMissingStep ? (
+                  <span className="text-[10px] text-emerald-300 font-semibold shrink-0">
+                    Next: {nextMissingStep}
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium shrink-0">
+                    <ShieldCheck className="w-3 h-3" /> Complete
+                  </span>
+                )}
+              </div>
+
+            </div>
+          </div>
+
           {/* Quick Section Filter Pill Bar */}
-          <div className="p-1.5 rounded-2xl bg-prevu-surface/75 border border-prevu-surface-light backdrop-blur-xl shadow-lg overflow-x-auto scrollbar-thin">
+          <div className="p-1.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-2xl shadow-lg shadow-black/25 overflow-x-auto scrollbar-thin">
             <div className="flex items-center gap-1.5 min-w-max">
               {(
                 [
-                  { id: 'all', label: 'All Settings' },
-                  { id: 'identity', label: 'Identity & Handle' },
-                  { id: 'academics', label: 'University & Program' },
-                  { id: 'security', label: 'Contact & Danger Zone' }
+                  { id: 'identity', label: 'Identity & Academics' },
+                  { id: 'academics', label: 'Program Only' },
+                  { id: 'security', label: 'Contact & Danger Zone' },
+                  { id: 'all', label: 'All Settings' }
                 ] as { id: ProfileSectionFilter; label: string }[]
               ).map((tab) => {
                 const isActive = sectionFilter === tab.id
@@ -647,7 +669,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                       <motion.div
                         layoutId="profile-section-filter-pill"
                         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                        className="absolute inset-0 rounded-xl bg-purple-600 shadow-md shadow-purple-600/30"
+                        className="absolute inset-0 rounded-xl bg-emerald-600 shadow-md shadow-emerald-600/30"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -657,7 +679,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
             </div>
           </div>
 
-          <form id="profile-form" onSubmit={handleSubmit} className="space-y-6">
+          <form id="profile-form" onSubmit={handleSubmit} className="space-y-3">
 
             {/* SECTION 1: PUBLIC IDENTITY */}
             {showIdentity && (
@@ -666,31 +688,29 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <Card className="border-prevu-surface-light bg-prevu-surface/75 backdrop-blur-xl shadow-xl overflow-hidden">
-                  <CardHeader className="border-b border-prevu-surface-light/60 pb-4">
-                    <div className="flex items-center gap-2 text-purple-400 text-xs font-semibold uppercase tracking-wider font-mono">
-                      <User className="w-4 h-4" />
-                      <span>Public Identity</span>
+                <Card className="relative border-white/[0.06] hover:border-white/[0.12] bg-white/[0.02] backdrop-blur-2xl shadow-xl shadow-black/30 overflow-hidden transition-colors duration-300">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
+                  <CardHeader className="border-b border-white/[0.06] p-3 sm:px-4 sm:py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
+                        <User className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Student Name &amp; Handle</span>
+                      </CardTitle>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Public Identity</span>
                     </div>
-                    <CardTitle className="text-lg font-bold text-white">
-                      Student Name &amp; Handle
-                    </CardTitle>
-                    <CardDescription className="text-xs text-prevu-text-muted">
-                      How your profile and community contributions appear to classmates and professors.
-                    </CardDescription>
                   </CardHeader>
 
-                  <CardContent className="p-6 space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <CardContent className="p-3.5 sm:p-4 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       
                       {/* Full Name */}
-                      <div className="space-y-2">
-                        <label className="text-xs font-semibold text-prevu-text flex items-center gap-1.5" htmlFor="name">
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-semibold text-prevu-text flex items-center gap-1" htmlFor="name">
                           Full Name <span className="text-red-400">*</span>
                         </label>
                         <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-prevu-text-muted">
-                            <User className="w-4 h-4 text-purple-400" />
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-prevu-text-muted">
+                            <User className="w-3.5 h-3.5 text-emerald-400" />
                           </div>
                           <input 
                             type="text"
@@ -699,18 +719,18 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                             onChange={e => setName(e.target.value)}
                             placeholder="e.g. Sudhanshu Yadav"
                             required
-                            className="w-full pl-10 pr-3.5 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all"
+                            className="w-full pl-9 pr-3 py-1.5 bg-prevu-bg/90 border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                           />
                         </div>
                       </div>
 
                       {/* Username / Handle */}
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="text-xs font-semibold text-prevu-text flex items-center gap-1.5" htmlFor="username">
+                          <label className="text-[11px] font-semibold text-prevu-text flex items-center gap-1" htmlFor="username">
                             Username / Handle <span className="text-red-400">*</span>
                           </label>
-                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full border ${
                             changesLeft > 1 
                               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
                               : changesLeft === 1 
@@ -722,8 +742,8 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                         </div>
 
                         <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-prevu-text-muted">
-                            <AtSign className="w-4 h-4 text-purple-400" />
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-prevu-text-muted">
+                            <AtSign className="w-3.5 h-3.5 text-emerald-400" />
                           </div>
                           <input 
                             type="text"
@@ -733,14 +753,14 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                             disabled={isUsernameLocked}
                             placeholder="e.g. sudhanshu"
                             required
-                            className={`w-full pl-10 pr-10 py-2.5 bg-prevu-bg/90 border rounded-xl text-sm font-mono text-white placeholder-zinc-500 focus:outline-none transition-all ${
+                            className={`w-full pl-9 pr-9 py-1.5 bg-prevu-bg/90 border rounded-xl text-xs font-mono text-white placeholder-zinc-500 focus:outline-none transition-all ${
                               isUsernameLocked 
                                 ? 'border-zinc-800 text-zinc-500 bg-zinc-900/40 cursor-not-allowed' 
-                                : 'border-prevu-surface-light focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20'
+                                : 'border-white/[0.08] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
                             }`}
                           />
                           {isUsernameLocked && (
-                            <Lock className="w-4 h-4 text-zinc-500 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                            <Lock className="w-3.5 h-3.5 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2" />
                           )}
                         </div>
                       </div>
@@ -758,24 +778,22 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <Card className="border-prevu-surface-light bg-prevu-surface/75 backdrop-blur-xl shadow-xl overflow-hidden">
-                  <CardHeader className="border-b border-prevu-surface-light/60 pb-4">
-                    <div className="flex items-center gap-2 text-purple-400 text-xs font-semibold uppercase tracking-wider font-mono">
-                      <GraduationCap className="w-4 h-4" />
-                      <span>Academic Enrollment</span>
+                <Card className="relative border-white/[0.06] hover:border-white/[0.12] bg-white/[0.02] backdrop-blur-2xl shadow-xl shadow-black/30 overflow-hidden transition-colors duration-300">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-400/40 to-transparent" />
+                  <CardHeader className="border-b border-white/[0.06] p-3 sm:px-4 sm:py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
+                        <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>University &amp; Program Details</span>
+                      </CardTitle>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Academics</span>
                     </div>
-                    <CardTitle className="text-lg font-bold text-white">
-                      University &amp; Program Details
-                    </CardTitle>
-                    <CardDescription className="text-xs text-prevu-text-muted">
-                      Powers customized question papers, exam countdowns, and branch-specific study notes.
-                    </CardDescription>
                   </CardHeader>
 
-                  <CardContent className="p-6 space-y-6">
+                  <CardContent className="p-3.5 sm:p-4 space-y-3.5">
                     
                     {/* University UID & Branch */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       
                       {/* Student UID */}
                       <div className="space-y-2">
@@ -784,7 +802,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                         </label>
                         <div className="relative">
                           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-prevu-text-muted">
-                            <Hash className="w-4 h-4 text-purple-400" />
+                            <Hash className="w-4 h-4 text-emerald-400" />
                           </div>
                           <input 
                             type="text"
@@ -792,11 +810,11 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                             value={studentUid}
                             onChange={e => setStudentUid(e.target.value.toUpperCase())}
                             placeholder="e.g. 23BCS10890"
-                            className="w-full pl-10 pr-3.5 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-sm font-mono uppercase text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all"
+                            className="w-full pl-10 pr-3.5 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-sm font-mono uppercase text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                           />
                         </div>
                         <p className="text-[11px] text-prevu-text-muted">
-                          Your official Chandigarh University student registration code.
+                          Your official University student registration code.
                         </p>
                       </div>
 
@@ -807,13 +825,13 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                         </label>
                         <div className="relative">
                           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-prevu-text-muted">
-                            <GraduationCap className="w-4 h-4 text-purple-400" />
+                            <GraduationCap className="w-4 h-4 text-emerald-400" />
                           </div>
                           <select 
                             id="branch"
                             value={branch}
                             onChange={e => setBranch(e.target.value)}
-                            className="w-full pl-10 pr-8 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-sm text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
+                            className="w-full pl-10 pr-8 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer"
                           >
                             {branches.map(b => (
                               <option key={b.id} value={b.id} className="bg-zinc-900 text-white">{b.label}</option>
@@ -828,9 +846,9 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-prevu-text flex items-center gap-1.5">
-                          <Layers className="w-4 h-4 text-purple-400" /> Current Semester
+                          <Layers className="w-4 h-4 text-emerald-400" /> Current Semester
                         </label>
-                        <span className="text-xs font-mono text-purple-300 font-semibold">
+                        <span className="text-xs font-mono text-emerald-300 font-semibold">
                           Semester {currentSemester} &bull; Year {Math.ceil(currentSemester / 2)}
                         </span>
                       </div>
@@ -847,19 +865,19 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                               onClick={() => setCurrentSemester(sem)}
                               className={`relative py-2 px-1 text-center rounded-xl border transition-colors cursor-pointer ${
                                 isSelected
-                                  ? 'border-purple-400/60 text-white'
-                                  : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-purple-500/40'
+                                  ? 'border-emerald-400/60 text-white'
+                                  : 'bg-prevu-bg/80 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-emerald-500/40'
                               }`}
                             >
                               {isSelected && (
                                 <motion.div
                                   layoutId="profile-semester-pill"
                                   transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                                  className="absolute inset-0 rounded-xl bg-purple-600 shadow-lg shadow-purple-600/35"
+                                  className="absolute inset-0 rounded-xl bg-emerald-600 shadow-lg shadow-emerald-600/35"
                                 />
                               )}
                               <span className="relative z-10 block text-xs font-bold font-mono">Sem {sem}</span>
-                              <span className={`relative z-10 block text-[10px] ${isSelected ? 'text-purple-200' : 'text-zinc-500'}`}>
+                              <span className={`relative z-10 block text-[10px] ${isSelected ? 'text-emerald-200' : 'text-zinc-500'}`}>
                                 Y{Math.ceil(sem / 2)}
                               </span>
                             </motion.button>
@@ -875,11 +893,11 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                           transition={{ duration: 0.18 }}
-                          className="p-3.5 rounded-xl bg-purple-500/5 border border-purple-500/15 space-y-2 mt-2"
+                          className="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/15 space-y-2 mt-2"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-purple-300 flex items-center gap-1.5">
-                              <BookOpen className="w-3.5 h-3.5 text-purple-400" />
+                            <span className="font-semibold text-emerald-300 flex items-center gap-1.5">
+                              <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
                               <span>Curriculum for Semester {currentSemester}</span>
                             </span>
                             <Link 
@@ -906,71 +924,58 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                     </div>
 
                     {/* Email Credentials Split: Login Email vs CU Campus Email */}
-                    <div className="pt-2 border-t border-prevu-surface-light/60 space-y-4">
+                    <div className="pt-2.5 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-3">
                       
                       {/* Account Login Identity (Read Only) */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="text-xs font-semibold text-prevu-text flex items-center gap-1.5">
-                            <Mail className="w-3.5 h-3.5 text-zinc-400" /> Primary Account Email
+                          <label className="text-[11px] font-semibold text-prevu-text flex items-center gap-1.5">
+                            <Mail className="w-3 h-3 text-zinc-400" /> Primary Email
                           </label>
-                          <span className="text-[10px] font-mono text-zinc-400 flex items-center gap-1 bg-zinc-800/80 px-2 py-0.5 rounded-full">
-                            <Lock className="w-3 h-3" /> Login Credential
+                          <span className="text-[9px] font-mono text-zinc-400 flex items-center gap-1 bg-white/[0.04] px-1.5 py-0.5 rounded-full">
+                            <Lock className="w-2.5 h-2.5" /> Login
                           </span>
                         </div>
-                        <div className="px-3.5 py-2.5 bg-zinc-900/60 border border-zinc-800 rounded-xl text-sm font-mono text-zinc-400 flex items-center justify-between gap-2">
-                          <span className="truncate">{accountLoginEmail || 'No login email'}</span>
-                          <span className="text-[11px] text-zinc-500 shrink-0">Managed via Firebase Auth</span>
+                        <div className="px-3 py-1.5 bg-zinc-900/50 border border-white/[0.06] rounded-xl text-xs font-mono text-zinc-400 truncate">
+                          {accountLoginEmail || 'No login email'}
                         </div>
                       </div>
 
                       {/* Chandigarh University Campus Email (@cuchd.in) */}
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <label className="text-xs font-semibold text-prevu-text flex items-center gap-1.5" htmlFor="cu_email">
-                            <GraduationCap className="w-3.5 h-3.5 text-purple-400" /> Chandigarh University Email <span className="text-[11px] text-zinc-500 font-normal">(Optional)</span>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <label className="text-[11px] font-semibold text-prevu-text flex items-center gap-1.5" htmlFor="cu_email">
+                            <GraduationCap className="w-3 h-3 text-emerald-400" /> CU Email <span className="text-[10px] text-zinc-500 font-normal">(Opt.)</span>
                           </label>
                           {isCUVerified ? (
-                            <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                              <CheckCircle2 className="w-3 h-3" /> Verified CU Domain
+                            <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                              <CheckCircle2 className="w-2.5 h-2.5" /> Verified
                             </span>
                           ) : hasInvalidCuDomain ? (
-                            <span className="text-[11px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 flex items-center gap-1 font-mono">
-                              <ShieldAlert className="w-3 h-3" /> Must end in @cuchd.in
+                            <span className="text-[10px] text-amber-400 font-mono">
+                              @cuchd.in only
                             </span>
-                          ) : (
-                            <span className="text-[11px] text-zinc-400 bg-zinc-800/60 px-2 py-0.5 rounded-full border border-zinc-700/50">
-                              Leave blank if no CU email
-                            </span>
-                          )}
+                          ) : null}
                         </div>
 
                         <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-prevu-text-muted">
-                            <Mail className="w-4 h-4 text-purple-400" />
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-prevu-text-muted">
+                            <Mail className="w-3.5 h-3.5 text-emerald-400" />
                           </div>
                           <input 
                             type="email"
                             id="cu_email"
                             value={cuEmail}
                             onChange={e => setCuEmail(e.target.value.toLowerCase())}
-                            placeholder="e.g. 23bcs10890@cuchd.in (Optional)"
-                            className={`w-full pl-10 pr-3.5 py-2.5 bg-prevu-bg/90 border rounded-xl text-sm font-mono text-white placeholder-zinc-500 focus:outline-none transition-all ${
+                            placeholder="23bcs10890@cuchd.in"
+                            className={`w-full pl-9 pr-3 py-1.5 bg-prevu-bg/90 border rounded-xl text-xs font-mono text-white placeholder-zinc-500 focus:outline-none transition-all ${
                               hasInvalidCuDomain
                                 ? 'border-amber-500/60 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20'
-                                : 'border-prevu-surface-light focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20'
+                                : 'border-white/[0.08] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
                             }`}
                           />
                         </div>
-
-                        <div className="flex items-start gap-1.5 text-[11px] text-prevu-text-muted">
-                          <Info className="w-3.5 h-3.5 text-zinc-500 shrink-0 mt-0.5" />
-                          <span>
-                            Enter your official campus ID (ends in <strong>@cuchd.in</strong>) to earn the Verified Student badge. You can leave this empty if you only use your personal Google account.
-                          </span>
-                        </div>
                       </div>
-
                     </div>
 
                   </CardContent>
@@ -985,38 +990,27 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <Card className="border-prevu-surface-light bg-prevu-surface/75 backdrop-blur-xl shadow-xl overflow-hidden">
-                  <CardHeader className="border-b border-prevu-surface-light/60 pb-4">
-                    <div className="flex items-center gap-2 text-purple-400 text-xs font-semibold uppercase tracking-wider font-mono">
-                      <Phone className="w-4 h-4" />
-                      <span>Contact &amp; Communications</span>
-                    </div>
-                    <CardTitle className="text-lg font-bold text-white">
-                      Phone Number
-                    </CardTitle>
-                    <CardDescription className="text-xs text-prevu-text-muted">
-                      Used for urgent academic paper alerts and verification requests. Kept strictly private.
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardContent className="p-6">
-                    <div className="space-y-2 max-w-md">
-                      <label className="text-xs font-semibold text-prevu-text flex items-center gap-1.5" htmlFor="phone_number">
-                        Phone Number <span className="text-prevu-text-muted text-[11px] font-normal">(Optional)</span>
+                <Card className="relative border-white/[0.06] hover:border-white/[0.12] bg-white/[0.02] backdrop-blur-2xl shadow-xl shadow-black/30 overflow-hidden transition-colors duration-300">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/35 to-transparent" />
+                  <CardContent className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-white flex items-center gap-1.5" htmlFor="phone_number">
+                        <Phone className="w-3.5 h-3.5 text-emerald-400" /> Phone Number <span className="text-prevu-text-muted text-[10px] font-normal">(Optional)</span>
                       </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-prevu-text-muted">
-                          <Phone className="w-4 h-4 text-purple-400" />
-                        </div>
-                        <input 
-                          type="tel"
-                          id="phone_number"
-                          value={phoneNumber}
-                          onChange={e => setPhoneNumber(e.target.value)}
-                          placeholder="e.g. +91 96847XXXXX"
-                          className="w-full pl-10 pr-3.5 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all"
-                        />
+                      <p className="text-[11px] text-prevu-text-muted">Private academic alerts &amp; verification only.</p>
+                    </div>
+                    <div className="relative w-full sm:w-64">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-prevu-text-muted">
+                        <Phone className="w-3.5 h-3.5 text-emerald-400" />
                       </div>
+                      <input 
+                        type="tel"
+                        id="phone_number"
+                        value={phoneNumber}
+                        onChange={e => setPhoneNumber(e.target.value)}
+                        placeholder="e.g. +91 96847XXXXX"
+                        className="w-full pl-9 pr-3 py-1.5 bg-prevu-bg/90 border border-white/[0.08] rounded-xl text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -1057,8 +1051,8 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
             </AnimatePresence>
 
             {/* ACTION BAR FOOTER */}
-            <Card className="border-prevu-surface-light bg-prevu-surface/80 backdrop-blur-xl shadow-xl overflow-hidden">
-              <CardFooter className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 mt-0 border-t-0">
+            <Card className="relative border-white/[0.06] hover:border-white/[0.12] bg-white/[0.025] backdrop-blur-2xl shadow-xl shadow-black/30 overflow-hidden transition-colors duration-300">
+              <CardFooter className="p-3 sm:px-4 sm:py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 mt-0 border-t-0">
                 <div className="flex items-center gap-2 text-xs text-prevu-text-muted">
                   {isDirty ? (
                     <span className="flex items-center gap-1.5 text-amber-400 font-medium">
@@ -1093,7 +1087,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
                       type="submit" 
                       form="profile-form" 
                       disabled={isSaving}
-                      className="w-full sm:w-auto px-6 py-2.5 text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-600/30 font-bold rounded-xl transition-all cursor-pointer"
+                      className="w-full sm:w-auto px-6 py-2.5 text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/30 font-bold rounded-xl transition-all cursor-pointer"
                     >
                       {isSaving ? (
                         <>
@@ -1123,8 +1117,8 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
             >
-              <Card className="border-rose-500/25 bg-rose-950/10 backdrop-blur-md rounded-3xl overflow-hidden">
-                <CardHeader className="pb-3 border-b border-rose-500/15">
+              <Card className="border-rose-500/15 hover:border-rose-500/30 bg-rose-950/[0.08] backdrop-blur-2xl rounded-3xl overflow-hidden transition-colors duration-300">
+                <CardHeader className="pb-3 border-b border-rose-500/10">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-rose-400">
                       <AlertTriangle className="w-4 h-4" />
@@ -1173,7 +1167,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#0d1117]/95 border border-purple-500/40 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#0d1117]/95 border border-emerald-500/40 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
           >
             <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-300 whitespace-nowrap">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
@@ -1195,7 +1189,7 @@ export default function ProfileForm({ user, stats }: ProfileFormProps) {
               type="submit"
               form="profile-form"
               disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-purple-600/30 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
             >
               {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               <span>{isSaving ? 'Saving...' : 'Save'}</span>

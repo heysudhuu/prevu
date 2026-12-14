@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { revalidatePath } from 'next/cache'
 import { isSuperAdminEmail } from '@/lib/auth/admin-check'
 import { parseGDriveUrl, parseYouTubeUrl } from '@/lib/links/urlParsers'
+import { getCachedAcademicCatalog } from '@/lib/supabase/catalogCache'
 
 export async function checkHashExists(hash: string) {
   const supabase = getSupabaseAdmin()
@@ -28,17 +29,7 @@ export async function checkHashExists(hash: string) {
 }
 
 export async function getFormDataOptions() {
-  const supabase = getSupabaseAdmin()
-  
-  // Fetch branches
-  const { data: branches } = await supabase.from('branches').select('*')
-  
-  // Fetch subjects
-  const { data: subjects } = await supabase.from('subjects').select('*').order('name')
-  
-  // Fetch exam types
-  const { data: examTypes } = await supabase.from('exam_types').select('*').order('id')
-  
+  const { branches, subjects, examTypes } = await getCachedAcademicCatalog()
   return { branches, subjects, examTypes }
 }
 
@@ -259,6 +250,7 @@ export async function uploadResource(formData: FormData) {
         .from('resources')
         .upload(filePath, buffer, {
           contentType: mimeType,
+          cacheControl: '31536000',
           upsert: false
         })
 

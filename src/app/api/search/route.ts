@@ -192,11 +192,18 @@ export async function GET(request: NextRequest) {
     searchUserId
   )
 
-  return NextResponse.json({
-    query: q,
-    papers: scoredPapers,
-    cbt: scoredCbt,
-    courses: scoredCourses,
-    tookMs
-  })
+  return NextResponse.json(
+    {
+      query: q,
+      papers: scoredPapers,
+      cbt: scoredCbt,
+      courses: scoredCourses,
+      tookMs,
+    },
+    {
+      headers: {
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      },
+    }
+  )
 }

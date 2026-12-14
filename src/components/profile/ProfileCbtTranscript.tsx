@@ -119,7 +119,8 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
       className="space-y-5"
     >
       {/* SECTION HEADER */}
-      <div className="relative p-6 rounded-3xl bg-gradient-to-r from-prevu-surface via-prevu-surface/90 to-prevu-surface border border-prevu-surface-light backdrop-blur-xl shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
+      <div className="relative p-6 rounded-3xl bg-white/[0.02] border border-white/[0.06] hover:border-white/[0.12] backdrop-blur-2xl shadow-2xl shadow-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden transition-colors duration-300">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
         <div className="absolute -right-10 -top-10 w-44 h-44 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
 
         <div className="relative z-10 flex items-start sm:items-center gap-3.5">
@@ -157,7 +158,7 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
       </div>
 
       {totalAttempts === 0 ? (
-        <div className="p-8 sm:p-10 rounded-3xl bg-prevu-surface/60 border border-prevu-surface-light backdrop-blur-xl text-center space-y-4 shadow-xl">
+        <div className="p-8 sm:p-10 rounded-3xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-2xl text-center space-y-4 shadow-xl shadow-black/30">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center mx-auto text-amber-400">
             <GraduationCap className="w-7 h-7" />
           </div>
@@ -184,7 +185,7 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
             <motion.div
               whileHover={{ y: -2 }}
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-              className="p-4 rounded-2xl bg-prevu-surface/70 border border-prevu-surface-light hover:border-amber-500/30 backdrop-blur-md space-y-1 transition-colors"
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-amber-500/30 backdrop-blur-xl space-y-1 transition-colors"
             >
               <div className="text-[10px] font-mono uppercase text-prevu-text-muted flex items-center gap-1">
                 <Zap className="w-3 h-3 text-amber-400" /> Tests Taken
@@ -198,7 +199,7 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
             <motion.div
               whileHover={{ y: -2 }}
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-              className="p-4 rounded-2xl bg-prevu-surface/70 border border-prevu-surface-light hover:border-amber-400/40 backdrop-blur-md space-y-1 transition-colors"
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-amber-400/40 backdrop-blur-xl space-y-1 transition-colors"
             >
               <div className="text-[10px] font-mono uppercase text-prevu-text-muted flex items-center gap-1">
                 <Trophy className="w-3 h-3 text-amber-400" /> Best Score
@@ -212,7 +213,7 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
             <motion.div
               whileHover={{ y: -2 }}
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-              className="p-4 rounded-2xl bg-prevu-surface/70 border border-prevu-surface-light hover:border-emerald-400/40 backdrop-blur-md space-y-1 transition-colors"
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-400/40 backdrop-blur-xl space-y-1 transition-colors"
             >
               <div className="text-[10px] font-mono uppercase text-prevu-text-muted flex items-center gap-1">
                 <Award className="w-3 h-3 text-emerald-400" /> Avg Accuracy
@@ -226,7 +227,7 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
             <motion.div
               whileHover={{ y: -2 }}
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-              className="p-4 rounded-2xl bg-prevu-surface/70 border border-prevu-surface-light hover:border-cyan-400/40 backdrop-blur-md space-y-1 transition-colors"
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-cyan-400/40 backdrop-blur-xl space-y-1 transition-colors"
             >
               <div className="text-[10px] font-mono uppercase text-prevu-text-muted flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3 text-cyan-400" /> MCQs Solved
@@ -254,7 +255,7 @@ export default function ProfileCbtTranscript({ attempts = [] }: ProfileCbtTransc
                   key={attempt.id || attempt.subjectCode}
                   variants={cardItem}
                   whileHover={{ y: -3, transition: { type: 'spring', stiffness: 420, damping: 22 } }}
-                  className="p-5 rounded-3xl bg-prevu-surface/75 border border-prevu-surface-light hover:border-amber-500/40 backdrop-blur-xl transition-colors flex flex-col justify-between space-y-4 shadow-xl"
+                  className="p-5 rounded-3xl bg-white/[0.02] border border-white/[0.06] hover:border-amber-500/30 backdrop-blur-2xl transition-colors flex flex-col justify-between space-y-4 shadow-xl shadow-black/30"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2.5">

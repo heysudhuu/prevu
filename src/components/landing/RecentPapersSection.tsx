@@ -71,7 +71,7 @@ export default async function RecentPapersSection() {
     }))
 
     return (
-      <section className="py-16 border-b border-prevu-surface-light bg-[#09090d] overflow-hidden">
+      <section className="py-10 sm:py-14 border-b border-[#30363d]/60 bg-[#0d1117] overflow-hidden">
         <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px]">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2.5">

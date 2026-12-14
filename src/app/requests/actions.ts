@@ -487,6 +487,7 @@ export async function submitBatchmateHelp(formData: FormData) {
           .from('resources')
           .upload(storagePath, buffer, {
             contentType: currentFile.type || 'application/octet-stream',
+            cacheControl: '31536000',
             upsert: true
           })
 

@@ -30,11 +30,14 @@ import {
   RotateCw,
   Cpu,
   Command,
-  Activity
+  Activity,
+  Calculator
 } from 'lucide-react'
 import InteractiveTerminalConsole from '@/components/terminal/InteractiveTerminalConsole'
 import ElasticSearchBar from '@/components/search/ElasticSearchBar'
 import AcademicCommitSnake from '@/components/landing/AcademicCommitSnake'
+import CursorGrid from '@/components/ui/CursorGrid'
+import CurvedLoop from '@/components/ui/CurvedLoop'
 import { RealLiveLog, RealPlatformStats, RealPeerReview } from '@/app/actions/homepage'
 import { LeaderboardUser } from '@/app/leaderboard/actions'
 import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
@@ -344,17 +347,24 @@ export default function LandingPageContent({
       {/* ============================================================ */}
       <section className="relative overflow-hidden pt-6 pb-8 lg:pt-8 lg:pb-12 border-b border-[#30363d]/60">
         
-        {/* Subtle Isometric Coordinate Grid */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-20"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px)
-            `,
-            backgroundSize: '48px 48px'
-          }}
-        />
+        {/* Interactive WebGL2 CursorGrid Background */}
+        <div className="absolute inset-0 pointer-events-none">
+          <CursorGrid
+            cellSize={54}
+            color="#34d399"
+            gridColor="#ffffff"
+            highlight="area"
+            gridStyle="lines"
+            radius={150}
+            holdTime={400}
+            fadeDuration={800}
+            fillOpacity={0.07}
+            gridOpacity={0.07}
+            spotlight={0.65}
+            edgeFade={0.2}
+            clickPulse
+          />
+        </div>
 
         {/* Ambient Emerald Terminal Ambient Glow */}
         <div className="absolute left-1/2 -top-20 -translate-x-1/2 w-[750px] h-[380px] bg-emerald-500/10 blur-[140px] pointer-events-none" />
@@ -440,6 +450,47 @@ export default function LandingPageContent({
               </button>
             ))}
           </div>
+
+          {/* Marks & CGPA Calculator Feature Spotlight */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.12 }}
+            className="w-full max-w-2xl mb-5"
+          >
+            <Link
+              href="/calculator"
+              className="group relative flex items-center justify-between gap-3 p-3 sm:px-4 sm:py-3 rounded-2xl bg-[#161b22]/90 backdrop-blur-md border border-emerald-500/35 hover:border-emerald-400/70 hover:bg-[#161b22] hover:shadow-[0_8px_30px_-8px_rgba(16,185,129,0.28)] transition-all duration-300 overflow-hidden"
+            >
+              <div className="pointer-events-none absolute -inset-full top-0 block h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-emerald-400/[0.08] to-transparent opacity-0 group-hover:opacity-100 group-hover:translate-x-[320%] transition-all duration-1000 ease-out" />
+
+              <div className="relative z-10 flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                  <Calculator className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs sm:text-sm font-bold text-white tracking-tight font-sans">
+                      Marks &amp; CGPA Calculator
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      New
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#8b949e] truncate font-sans mt-0.5">
+                    Internal, External, CBT, SGPA &amp; CGPA Estimator
+                  </p>
+                </div>
+              </div>
+
+              <span className="relative z-10 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#238636] group-hover:bg-[#2ea44f] text-white text-[11px] font-mono font-bold shrink-0 shadow-md shadow-[#238636]/25 transition-all">
+                <span className="hidden sm:inline">Open Calculator</span>
+                <span className="sm:hidden">Open</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </motion.div>
 
           {/* Mobile 2x2 Bento Quick-Launch Grid */}
           <motion.div
@@ -739,173 +790,32 @@ export default function LandingPageContent({
       </section>
 
       {/* ============================================================ */}
-      {/* 2. GIT BRANCH CONNECTED SPINE & DUAL CODE CARDS              */}
+      {/* 2. KINETIC CURVED LOOP MARQUEE DIVIDER                       */}
       {/* ============================================================ */}
-      <section className="py-12 sm:py-16 relative border-b border-[#30363d]/60 bg-[#0d1117]">
-        
-        {/* Animated Git Signal Pulse Line running down the section */}
-        <div className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[1px] bg-gradient-to-b from-emerald-500/40 via-cyan-500/30 to-transparent pointer-events-none hidden lg:block">
-          <motion.div 
-            animate={{ y: ['0%', '100%'] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-            className="w-1.5 h-8 -ml-[2px] bg-gradient-to-b from-transparent via-emerald-400 to-transparent rounded-full blur-[1px]"
-          />
-        </div>
-
-        <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px] relative z-10">
-          
-          {/* Connected Git Header */}
-          <div className="flex flex-col items-center text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161b22] border border-[#30363d] text-xs font-mono text-[#7d8590] mb-3">
-              <GitBranch className="w-3.5 h-3.5 text-emerald-400" />
-              <span>git pull origin cu-engineering</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-              An ecosystem built for <span className="text-emerald-400">academic agility.</span>
-            </h2>
-            <p className="text-[#7d8590] text-xs sm:text-sm mt-2 max-w-xl font-mono">
-              From verified semester past papers to live CBT practice and peer bounties, everything syncs to your engineering journey.
-            </p>
-          </div>
-
-          {/* Dual GitHub Showcase Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            
-            {/* Showcase Card 1: Verified PYQ Explorer */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(35,134,54,0.15)] transition-all flex flex-col justify-between group">
-              <div>
-                {/* Code Window Header */}
-                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#30363d]">
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <div className="flex gap-1.5 shrink-0">
-                      <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                    </div>
-                    <span className="font-mono text-xs text-[#7d8590] ml-1 flex items-center gap-1.5 min-w-0 truncate">
-                      <FileText className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <span className="truncate">23CST-204 // Operating_Systems_EST_2024.pdf</span>
-                    </span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#238636]/20 text-emerald-300 border border-[#238636]/40 shrink-0">
-                    verified_key
-                  </span>
-                </div>
-
-                <div className="space-y-3 font-mono text-xs mb-6">
-                  <div className="p-3.5 rounded-xl bg-[#0d1117] border border-[#30363d] text-[#e6edf3] leading-relaxed">
-                    <span className="text-emerald-400 font-bold">[MST-1 &bull; Q2.b]</span> Calculate turnaround time for SJF non-preemptive with processes P1(6), P2(8), P3(7), P4(3).
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#0d1117] border border-[#30363d] text-[#7d8590] flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-emerald-400 flex items-center gap-1.5 font-bold">
-                      <Check className="w-3.5 h-3.5 shrink-0" /> Full handwritten working included
-                    </span>
-                    <span className="text-[11px] text-[#7d8590]">42 Upvotes</span>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-white mb-2 font-mono">
-                  Academic Paper Vault
-                </h3>
-                <p className="text-xs sm:text-sm text-[#7d8590] leading-relaxed mb-6 font-mono">
-                  Browse {(stats?.totalPapers ?? 0).toLocaleString()} approved question papers with solved theory solutions, numerical derivations, and senior advice.
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[#30363d] flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPreviewModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#238636] hover:bg-[#2ea44f] text-white transition-all cursor-pointer font-mono shadow-md shadow-[#238636]/30"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>Preview Live Paper</span>
-                </button>
-                <Link href="/browse" className="text-xs font-mono text-emerald-400 hover:text-white flex items-center gap-1">
-                  View all 8 semesters <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Showcase Card 2: Interactive CBT Arena Simulator */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all flex flex-col justify-between group">
-              <div>
-                {/* Window Header */}
-                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#30363d]">
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span className="font-mono text-xs text-[#7d8590] truncate">
-                      cbt.simulator // APT 301 Speed Math
-                    </span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1 shrink-0">
-                    <Clock className="w-3 h-3 text-cyan-400" /> 13:13 Left
-                  </span>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#0d1117] border border-[#30363d] mb-4 font-mono">
-                  <div className="text-[11px] text-[#7d8590] mb-2 flex items-center justify-between">
-                    <span>Question 14 of 30</span>
-                    <span className="text-cyan-400 font-bold">+1 / -0.25</span>
-                  </div>
-                  <p className="text-xs sm:text-sm font-semibold text-white mb-3 leading-relaxed">
-                    A train 240m long passes a pole in 24 seconds. How long will it take to pass a platform 650m long?
-                  </p>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    {[
-                      { id: 'A', text: '65 seconds' },
-                      { id: 'B', text: '89 seconds (Correct)' },
-                      { id: 'C', text: '100 seconds' },
-                      { id: 'D', text: '120 seconds' }
-                    ].map(opt => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setCbtOption(opt.id)}
-                        className={`p-2.5 rounded-lg border text-left transition-all ${
-                          cbtOption === opt.id
-                            ? 'bg-[#238636]/20 border-[#2ea44f] text-emerald-300 font-bold shadow-sm'
-                            : 'bg-[#161b22] border-[#30363d] text-[#7d8590] hover:text-white'
-                        }`}
-                      >
-                        <span className="font-bold mr-1.5">{opt.id}.</span> {opt.text}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-white mb-2 font-mono">
-                  CBT Arena Simulator
-                </h3>
-                <p className="text-xs sm:text-sm text-[#7d8590] leading-relaxed mb-6 font-mono">
-                  Hardware-accelerated exam practice with instantaneous scoring, zero client leakage, and full-length tests.
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[#30363d] flex flex-wrap items-center justify-between gap-3">
-                <Button
-                  onClick={handleSimulateCbt}
-                  size="sm"
-                  className="px-4 py-2 text-xs font-bold rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-400/40 cursor-pointer font-mono shadow-md shadow-cyan-600/30"
-                >
-                  {simulatedScore ? '✓ 100% Score Verified!' : 'Simulate 100% Score'}
-                </Button>
-                <Link href="/cbt" className="text-xs font-mono text-cyan-400 hover:text-white flex items-center gap-1">
-                  Launch CBT Arena <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
+      <section className="border-b border-[#30363d]/60 bg-[#010409] py-2 sm:py-3 overflow-hidden">
+        <CurvedLoop
+          marqueeText="MST-1 & MST-2 PYQs ✦ EST Question Banks ✦ CBT Mock Arena ✦ SGPA & CGPA Predictor ✦ Topper Notes"
+          shape="wave"
+          speed={1.6}
+          curveAmount={150}
+          direction="left"
+          fontSize={52}
+          fontWeight={800}
+          letterSpacing={2}
+          separator="✦"
+          color="#d1d5db"
+          separatorColor="#10b981"
+          edgeFade={0.42}
+          scrollBoost={1.2}
+          pauseOnHover={true}
+          interactive={true}
+        />
       </section>
 
       {/* ============================================================ */}
       {/* 3. GITHUB CONTRIBUTION HEATMAP & VELOCITY METRICS            */}
       {/* ============================================================ */}
-      <section className="py-12 sm:py-16 border-b border-[#30363d]/60 bg-[#010409]">
+      <section className="py-10 sm:py-14 border-b border-[#30363d]/60 bg-[#0d1117]">
         <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px]">
           
           {/* Interactive GitHub Contribution Snake Game & Heatmap */}
@@ -985,7 +895,7 @@ export default function LandingPageContent({
       {/* ============================================================ */}
       {/* 4. REAL STUDENT DISCUSSIONS & PEER ENDORSEMENTS              */}
       {/* ============================================================ */}
-      <section className="py-12 sm:py-16 border-b border-[#30363d]/60 bg-[#010409]">
+      <section className="py-10 sm:py-14 border-b border-[#30363d]/60 bg-[#010409]">
         <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px]">
           
           <div className="text-center max-w-2xl mx-auto mb-10">
@@ -1090,34 +1000,6 @@ export default function LandingPageContent({
             </span>
           </div>
 
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 6. BOTTOM GITHUB CALL TO ACTION                              */}
-      {/* ============================================================ */}
-      <section className="py-12 sm:py-16 bg-[#0d1117] relative">
-        <div className="container mx-auto px-4 max-w-4xl 2xl:max-w-5xl text-center">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight mb-3">
-            Let&apos;s excel from here.
-          </h2>
-          <p className="text-xs sm:text-sm text-[#7d8590] max-w-lg mx-auto mb-6 font-mono">
-            Join hundreds of Chandigarh University engineering scholars studying smarter before exams.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto">
-            <Button size="lg" className="w-full sm:w-auto px-7 font-bold bg-[#238636] hover:bg-[#2ea44f] text-white rounded-xl shadow-lg shadow-[#238636]/30 cursor-pointer font-mono" asChild>
-              <Link href="/browse" className="flex items-center justify-center gap-2">
-                <span>Explore Study Hub</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto px-6 font-bold border-[#30363d] bg-[#161b22] text-[#7d8590] hover:text-white hover:border-[#7d8590] rounded-xl cursor-pointer font-mono" asChild>
-              <Link href="/cbt">
-                <span>Start CBT Arena</span>
-              </Link>
-            </Button>
-          </div>
         </div>
       </section>
 

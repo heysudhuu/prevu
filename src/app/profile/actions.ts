@@ -80,7 +80,7 @@ export async function updateUserProfile(formData: FormData) {
 
     const { error: uploadError } = await supabase.storage
       .from('resources')
-      .upload(avatarPath, avatarFile, { upsert: true })
+      .upload(avatarPath, avatarFile, { cacheControl: '31536000', upsert: true })
 
     if (!uploadError) {
       const { data: publicUrlData } = supabase.storage

@@ -310,6 +310,7 @@ export default function RequestsPageClient({
             .from('resources')
             .uploadToSignedUrl(slot.path, slot.token, fileObj, {
               contentType: fileObj.type || 'application/octet-stream',
+              cacheControl: '31536000',
               upsert: true
             })
 

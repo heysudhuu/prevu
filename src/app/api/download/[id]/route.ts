@@ -33,7 +33,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     decoded = await authAdmin.verifyIdToken(token)
     const { data: userData } = await supabaseAdmin
       .from('users')
-      .select('*')
+      .select('status, suspended_until, role')
       .eq('id', decoded.uid)
       .maybeSingle()
 
@@ -202,7 +202,19 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
   if (isPdfFile) {
     try {
-      const fileRes = await fetch(urlData.signedUrl)
+      let fileRes: Response | null = null
+      if (resource.status === 'approved') {
+        const { data: pubData } = supabaseAdmin.storage
+          .from('resources')
+          .getPublicUrl(resource.file_path)
+        if (pubData?.publicUrl) {
+          const pubRes = await fetch(pubData.publicUrl)
+          if (pubRes.ok) fileRes = pubRes
+        }
+      }
+      if (!fileRes) {
+        fileRes = await fetch(urlData.signedUrl)
+      }
       if (fileRes.ok) {
         const contentType = fileRes.headers.get('content-type') || ''
         if (contentType.includes('pdf') || prevuDownloadName.toLowerCase().endsWith('.pdf')) {

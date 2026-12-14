@@ -77,7 +77,7 @@ export default function ThemeSelectorSection() {
   }
 
   return (
-    <section id="themes" className="py-12 sm:py-16 border-b border-[#30363d]/60 bg-[#0d1117] relative overflow-hidden font-mono">
+    <section id="themes" className="py-10 sm:py-14 border-b border-[#30363d]/60 bg-[#0d1117] relative overflow-hidden font-mono">
       
       {/* Background Subtle Grid */}
       <div 

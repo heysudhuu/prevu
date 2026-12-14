@@ -1,10 +1,10 @@
 import { Suspense } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { Terminal } from 'lucide-react'
+import { Terminal, Globe, Upload } from 'lucide-react'
+import { WhatsAppIcon, InstagramIcon, RedditIcon } from '@/components/ui/SocialIcons'
 import Header from '@/components/Header'
 import LandingPageContent from '@/components/LandingPageContent'
-import CurriculumPyqSection from '@/components/landing/CurriculumPyqSection'
 import RecentPapersSection from '@/components/landing/RecentPapersSection'
 import LazyRoamingRobot from '@/components/mascot/LazyRoamingRobot'
 import { getHomepageData } from '@/app/actions/homepage'
@@ -12,6 +12,7 @@ import { getHomepageData } from '@/app/actions/homepage'
 const KarmaAchieversSection = dynamic(() => import('@/components/landing/KarmaAchieversSection'))
 const ThemeSelectorSection = dynamic(() => import('@/components/theme/ThemeSelectorSection'))
 const CommunityAndFaqSection = dynamic(() => import('@/components/landing/CommunityAndFaqSection'))
+const SocialHubSection = dynamic(() => import('@/components/landing/SocialHubSection'))
 
 export default async function Home() {
   const homepageData = await getHomepageData()
@@ -28,22 +29,22 @@ export default async function Home() {
         recentPeerReviews={homepageData.recentPeerReviews}
       />
 
-      {/* 2. Official Examination Vault — Previous Year Questions (PYQs) for All Semesters 1 - 8 */}
-      <CurriculumPyqSection />
-
-      {/* 3. Real Contributor Hall of Fame & Top Karma Achievers */}
-      <KarmaAchieversSection />
-
-      {/* 6. Compact Visual Theme Engine Workbench (10 Palettes) */}
-      <ThemeSelectorSection />
-
-      {/* 3. Fresh Vault Additions — Recent Paper Carousels */}
+      {/* 2. Fresh Vault Additions — Recent Paper Carousels */}
       <Suspense fallback={null}>
         <RecentPapersSection />
       </Suspense>
 
-      {/* 4. Consolidated FAQs, Community Channels & Feedback Box */}
+      {/* 3. Real Contributor Hall of Fame & Top Karma Achievers */}
+      <KarmaAchieversSection />
+
+      {/* 4. Compact Visual Theme Engine Workbench (10 Palettes) */}
+      <ThemeSelectorSection />
+
+      {/* 5. Consolidated FAQs, Community Channels & Feedback Box */}
       <CommunityAndFaqSection />
+
+      {/* 6. Official Social Media & Community Channels Hub */}
+      <SocialHubSection />
 
       {/* 5. GitHub-Style Academic Footer */}
       <footer className="py-12 border-t border-[#30363d]/60 relative overflow-hidden text-xs text-[#7d8590] bg-[#010409]">
@@ -70,7 +71,7 @@ export default async function Home() {
             <div>
               <div className="font-mono text-[11px] font-bold uppercase text-white/80 tracking-widest mb-3">Academic Vault</div>
               <ul className="space-y-2 text-xs font-mono">
-                <li><Link href="#curriculum-pyqs" className="hover:text-emerald-400 transition-colors">Question Papers (PYQs)</Link></li>
+                <li><Link href="/browse" className="hover:text-emerald-400 transition-colors">Question Papers (PYQs)</Link></li>
                 <li><Link href="#curriculum-study-material" className="hover:text-cyan-400 transition-colors">Curated Study Notes</Link></li>
                 <li><Link href="#reappear-rescue" className="text-amber-400 hover:text-amber-300 font-bold transition-colors">Reappear &amp; Remedial Vault</Link></li>
                 <li><Link href="/exam-prep" className="hover:text-emerald-400 transition-colors">Exam Prep Workspace</Link></li>
@@ -92,11 +93,37 @@ export default async function Home() {
             {/* Social & Connect */}
             <div>
               <div className="font-mono text-[11px] font-bold uppercase text-white/80 tracking-widest mb-3">Community Channels</div>
-              <ul className="space-y-2 text-xs font-mono">
-                <li><a href="https://www.instagram.com/cu.exclusive?igsi=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" className="hover:text-pink-400 transition-colors">📸 @cu.exclusive</a></li>
-                <li><a href="https://www.instagram.com/cuupdates1?igsi=MTltajU5cGM2YXBwag==" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition-colors">📢 @cuupdates1</a></li>
-                <li><a href="https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition-colors">💬 WhatsApp Community</a></li>
-                <li><Link href="/upload" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">⬆️ Upload &amp; Earn Karma</Link></li>
+              <ul className="space-y-2.5 text-xs font-mono">
+                <li>
+                  <a href="https://prevu.prevu.workers.dev/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-cyan-400 transition-colors">
+                    <Globe className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>Prevu Website</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors">
+                    <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>WhatsApp Community</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.reddit.com/user/Prevu_CU/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-orange-400 transition-colors">
+                    <RedditIcon className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <span>u/Prevu_CU</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.instagram.com/prevuoffical/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-pink-400 transition-colors">
+                    <InstagramIcon className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                    <span>@prevuoffical</span>
+                  </a>
+                </li>
+                <li>
+                  <Link href="/upload" className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">
+                    <Upload className="w-3.5 h-3.5 shrink-0" />
+                    <span>Upload &amp; Earn Karma</span>
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>

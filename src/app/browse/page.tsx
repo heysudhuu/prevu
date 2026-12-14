@@ -11,6 +11,7 @@ import { Sparkles, MessageSquarePlus, FileQuestion, ChevronLeft, ChevronRight } 
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
 import { elasticScore } from '@/lib/search/elasticSearch'
 import { FALLBACK_SUBJECTS_LIST, FALLBACK_EXAM_TYPES, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
+import { getCachedAcademicCatalog } from '@/lib/supabase/catalogCache'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,25 +49,14 @@ export default async function BrowsePage({
   const searchFilter = params.search?.trim() || params.course?.trim() || ''
   const currentPage = Math.max(1, parseInt(params.page || '1') || 1)
 
-  // Fetch branches, subjects, and exam types
-  const [
-    { data: branchesData },
-    { data: subjectsData },
-    { data: examTypesData }
-  ] = await Promise.all([
-    supabase.from('branches').select('*').order('name'),
-    supabase.from('subjects').select('*').order('name'),
-    supabase.from('exam_types').select('*').order('id')
-  ])
+  // Fetch cached branches, subjects, and exam types (1h TTL)
+  const {
+    branches: branchesData,
+    subjects: subjectsData,
+    examTypes: examTypesData,
+  } = await getCachedAcademicCatalog()
 
-  const defaultBranches = [
-    { id: 1, name: 'BE-CSE' },
-    { id: 2, name: 'BE-CSE (AI & ML)' },
-    { id: 3, name: 'BE-CSE (Data Science)' },
-    { id: 4, name: 'BCA' },
-    { id: 5, name: 'MCA' }
-  ]
-  const branches = (branchesData && branchesData.length > 0) ? branchesData : defaultBranches
+  const branches = branchesData
 
   // Dedicated compact vault layout for All-Year PYQs (/browse?type=pyq), YouTube Playlists (/browse?type=20), & Google Drive (/browse?type=drive)
   if (typeGroup === 'pyq' || typeGroup === 'drive' || typeFilter === 20) {
@@ -80,22 +70,10 @@ export default async function BrowsePage({
       `)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
+      .limit(500)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let vaultRaw: any[] | null = primaryRes.data
-    if (primaryRes.error) {
-      const fallbackRes = await supabase
-        .from('resources')
-        .select(`
-          id, exam_year, file_path, file_type, original_filename, created_at, download_count, subject_id, exam_type_id, uploaded_by,
-          subjects ( id, name, code, semester, year, branch_id ),
-          exam_types ( id, name ),
-          users ( name, cu_verified, username, role )
-        `)
-        .eq('status', 'approved')
-        .order('created_at', { ascending: false })
-      vaultRaw = fallbackRes.data
-    }
+    const vaultRaw: any[] | null = primaryRes.data
 
     const enrichedAll = (vaultRaw || []).map(enrichResourceWithFallback)
     const resolvedSubjects = (subjectsData && subjectsData.length > 0) ? subjectsData : FALLBACK_SUBJECTS_LIST

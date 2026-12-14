@@ -146,6 +146,20 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   // Fast-path for document/image thumbnails: redirect directly to Supabase Storage CDN
   if (isThumbRequested && (hasGeneratedThumb || isImageFile)) {
     const thumbStoragePath = hasGeneratedThumb ? `thumbnails/${id}.jpg` : targetPath
+    if (resource.status === 'approved') {
+      const { data: pubData } = supabaseAdmin.storage
+        .from('resources')
+        .getPublicUrl(thumbStoragePath)
+      if (pubData?.publicUrl) {
+        return NextResponse.redirect(pubData.publicUrl, {
+          status: 307,
+          headers: {
+            'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        })
+      }
+    }
+
     const { data: urlData, error: urlError } = await supabaseAdmin.storage
       .from('resources')
       .createSignedUrl(thumbStoragePath, 60 * 60)
@@ -154,7 +168,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       return NextResponse.redirect(urlData.signedUrl, {
         status: 307,
         headers: {
-          'Cache-Control': 'public, max-age=3000, stale-while-revalidate=86400',
+          'Cache-Control': 'private, max-age=3000',
         },
       })
     }
@@ -163,73 +177,107 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   // If file is an Office document (DOCX, PPTX, XLSX) or cloud viewer is requested,
   // embed via Google Docs Viewer so the browser renders it on screen instead of downloading
   if (isOfficeDoc || isCloudRequested) {
-    const { data: urlData, error: urlError } = await supabaseAdmin.storage
-      .from('resources')
-      .createSignedUrl(targetPath, 60 * 60) // 1 hour
+    let targetFileUrl: string | null = null
+    if (resource.status === 'approved') {
+      const { data: pubData } = supabaseAdmin.storage
+        .from('resources')
+        .getPublicUrl(targetPath)
+      targetFileUrl = pubData?.publicUrl || null
+    }
 
-    if (urlError || !urlData?.signedUrl) {
+    if (!targetFileUrl) {
+      const { data: urlData, error: urlError } = await supabaseAdmin.storage
+        .from('resources')
+        .createSignedUrl(targetPath, 60 * 60) // 1 hour
+      if (!urlError && urlData?.signedUrl) {
+        targetFileUrl = urlData.signedUrl
+      }
+    }
+
+    if (!targetFileUrl) {
       const previewHtml = generateAcademicPreviewHtml(id)
       return new NextResponse(previewHtml, {
         status: 200,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+          'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
           'X-Content-Type-Options': 'nosniff'
         }
       })
     }
 
-    const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(urlData.signedUrl)}&embedded=true`
+    const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(targetFileUrl)}&embedded=true`
     return NextResponse.redirect(viewerUrl)
   }
 
-  // Download directly from Supabase Storage so we can serve with strict "inline" disposition
-  const { data: fileBlob, error: downloadError } = await supabaseAdmin.storage
-    .from('resources')
-    .download(targetPath)
-
-  let arrayBuffer: ArrayBuffer
+  let arrayBuffer: ArrayBuffer | null = null
   let mimeType = getMimeType(filename, targetPath)
 
-  if (!downloadError && fileBlob) {
-    arrayBuffer = await fileBlob.arrayBuffer()
-    if (fileBlob.type) {
-      mimeType = fileBlob.type
-    }
-  } else {
-    // Fallback: create signed URL and fetch stream
-    const { data: urlData, error: urlError } = await supabaseAdmin.storage
+  // Prefer public CDN URL for approved resources (uses Cached Egress when bucket is public)
+  if (resource.status === 'approved') {
+    const { data: pubData } = supabaseAdmin.storage
       .from('resources')
-      .createSignedUrl(targetPath, 60 * 15)
-
-    if (urlError || !urlData?.signedUrl) {
-      const previewHtml = generateAcademicPreviewHtml(id)
-      return new NextResponse(previewHtml, {
-        status: 200,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-          'X-Content-Type-Options': 'nosniff'
+      .getPublicUrl(targetPath)
+    if (pubData?.publicUrl) {
+      try {
+        const pubRes = await fetch(pubData.publicUrl)
+        if (pubRes.ok) {
+          arrayBuffer = await pubRes.arrayBuffer()
+          const ct = pubRes.headers.get('content-type')
+          if (ct) mimeType = ct
         }
-      })
+      } catch {
+        // Fall back to authenticated storage download if bucket is still private
+      }
     }
+  }
 
-    const fetchRes = await fetch(urlData.signedUrl)
-    if (!fetchRes.ok) {
-      const previewHtml = generateAcademicPreviewHtml(id)
-      return new NextResponse(previewHtml, {
-        status: 200,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-          'X-Content-Type-Options': 'nosniff'
-        }
-      })
-    }
-    arrayBuffer = await fetchRes.arrayBuffer()
-    const contentTypeHeader = fetchRes.headers.get('content-type')
-    if (contentTypeHeader) {
-      mimeType = contentTypeHeader
+  if (!arrayBuffer) {
+    // Download directly from Supabase Storage so we can serve with strict "inline" disposition
+    const { data: fileBlob, error: downloadError } = await supabaseAdmin.storage
+      .from('resources')
+      .download(targetPath)
+
+    if (!downloadError && fileBlob) {
+      arrayBuffer = await fileBlob.arrayBuffer()
+      if (fileBlob.type) {
+        mimeType = fileBlob.type
+      }
+    } else {
+      // Fallback: create signed URL and fetch stream
+      const { data: urlData, error: urlError } = await supabaseAdmin.storage
+        .from('resources')
+        .createSignedUrl(targetPath, 60 * 15)
+
+      if (urlError || !urlData?.signedUrl) {
+        const previewHtml = generateAcademicPreviewHtml(id)
+        return new NextResponse(previewHtml, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+            'X-Content-Type-Options': 'nosniff'
+          }
+        })
+      }
+
+      const fetchRes = await fetch(urlData.signedUrl)
+      if (!fetchRes.ok) {
+        const previewHtml = generateAcademicPreviewHtml(id)
+        return new NextResponse(previewHtml, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+            'X-Content-Type-Options': 'nosniff'
+          }
+        })
+      }
+      arrayBuffer = await fetchRes.arrayBuffer()
+      const contentTypeHeader = fetchRes.headers.get('content-type')
+      if (contentTypeHeader) {
+        mimeType = contentTypeHeader
+      }
     }
   }
 
@@ -243,7 +291,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       'Content-Type': mimeType,
       'Content-Disposition': `inline; filename="${cleanFilename}"`,
       'Content-Length': arrayBuffer.byteLength.toString(),
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+      'Cache-Control': resource.status === 'approved'
+        ? 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400'
+        : 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     }
   })

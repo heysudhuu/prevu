@@ -63,6 +63,7 @@ export default function AdminDashboardClient({
   useEffect(() => {
     let active = true
     const fetchLive = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return
       try {
         const res = await fetch('/api/admin/analytics/live')
         if (res.ok) {
@@ -74,7 +75,7 @@ export default function AdminDashboardClient({
       }
     }
     fetchLive()
-    const timer = setInterval(fetchLive, 10000)
+    const timer = setInterval(fetchLive, 30000)
     return () => {
       active = false
       clearInterval(timer)

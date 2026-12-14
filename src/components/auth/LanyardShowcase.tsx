@@ -59,7 +59,7 @@ async function buildCardTextures(): Promise<{
   const [gateImg, campusImg, logoImg] = await Promise.all([
     loadImg('/images/lanyard/cu-gate.jpg'),
     loadImg('/images/lanyard/cu-campus.jpg'),
-    loadImg('/images/lanyard/cu-logo.jpg'),
+    loadImg('/images/prevu-icon.svg'),
   ])
 
   const W = 1024
@@ -97,21 +97,21 @@ async function buildCardTextures(): Promise<{
     fctx.save()
     drawRoundedRect(fctx, 68, headerY, 124, 124, 26)
     fctx.clip()
-    drawImageCover(fctx, logoImg, 68, headerY, 124, 124, 0, 1, true)
+    drawImageCover(fctx, logoImg, 68, headerY, 124, 124, 0, 1, false)
     fctx.restore()
-    fctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'
+    fctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
     fctx.lineWidth = 3
     drawRoundedRect(fctx, 68, headerY, 124, 124, 26)
     fctx.stroke()
   }
 
-  fctx.fillStyle = '#a1a1aa'
+  fctx.fillStyle = '#10b981'
   fctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace'
-  fctx.fillText('CHANDIGARH UNIVERSITY', 216, headerY + 38)
+  fctx.fillText('PREVU ACADEMIC PORTAL', 216, headerY + 38)
 
   fctx.fillStyle = '#ffffff'
   fctx.font = '900 54px system-ui, -apple-system, BlinkMacSystemFont, sans-serif'
-  fctx.fillText('PREVU PASS', 216, headerY + 100)
+  fctx.fillText('PREVU_ PASS', 216, headerY + 100)
 
   // Hero CU Gate Photo (Black & White)
   const photoX = 68
@@ -213,14 +213,14 @@ async function buildCardTextures(): Promise<{
     bctx.save()
     drawRoundedRect(bctx, W / 2 - 68, 168, 136, 136, 28)
     bctx.clip()
-    drawImageCover(bctx, logoImg, W / 2 - 68, 168, 136, 136, 0, 1, true)
+    drawImageCover(bctx, logoImg, W / 2 - 68, 168, 136, 136, 0, 1, false)
     bctx.restore()
   }
 
   bctx.textAlign = 'center'
   bctx.fillStyle = '#ffffff'
-  bctx.font = '900 44px system-ui, -apple-system, sans-serif'
-  bctx.fillText('CHANDIGARH UNIVERSITY', W / 2, 368)
+  bctx.font = '900 54px system-ui, -apple-system, sans-serif'
+  bctx.fillText('PREVU_', W / 2, 368)
   bctx.fillStyle = '#a1a1aa'
   bctx.font = '800 24px ui-monospace, SFMono-Regular, Menlo, monospace'
   bctx.fillText('PREVU ACADEMIC ARCHIVE', W / 2, 410)
@@ -277,7 +277,7 @@ async function buildCardTextures(): Promise<{
   sctx.fillStyle = '#ffffff'
   sctx.font = '800 38px ui-monospace, SFMono-Regular, Menlo, monospace'
   sctx.textBaseline = 'middle'
-  sctx.fillText('PREVU  ✦  CHANDIGARH UNIVERSITY  ✦  ', 24, sc.height / 2 + 1)
+  sctx.fillText('PREVU_  ✦  ALL-IN-ONE PASS  ✦  ', 24, sc.height / 2 + 1)
 
   return {
     front: fc.toDataURL('image/png'),

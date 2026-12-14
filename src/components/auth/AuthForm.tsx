@@ -690,9 +690,9 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
     <div className={`w-full transition-all duration-300 ${mode === 'signup' && signupStep === 'details' ? 'max-w-xl' : 'max-w-md'}`}>
       {/* Brand Header */}
       <div className="text-center mb-4">
-        <Link href="/" className="inline-flex items-center gap-2 font-sans text-3xl font-extrabold tracking-tighter text-prevu-text hover:text-prevu-accent transition-colors">
-          <Sparkles className="w-6 h-6 text-prevu-accent" />
-          Prevu
+        <Link href="/" className="inline-flex items-center gap-2.5 font-sans text-3xl font-extrabold tracking-tighter text-prevu-text hover:opacity-90 transition-opacity">
+          <img src="/images/prevu-icon.svg" alt="Prevu" className="w-8 h-8 rounded-lg" />
+          <span>PRE<span className="text-emerald-400">VU_</span></span>
         </Link>
         <p className="text-sm text-prevu-text-muted mt-1.5">
           {mode === 'login' && 'Sign in with your username, student UID, or email.'}
@@ -818,7 +818,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
             <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl text-xs text-prevu-text-muted space-y-1">
               <p className="font-semibold text-purple-300 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Chandigarh University Students</span>
+                <span>University Students</span>
               </p>
               <p className="text-[11px] leading-relaxed">
                 If you created your account using your university Google ID (@cuchd.in), you do not need a password. You can sign in directly with Google below.
@@ -882,7 +882,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
 
             {!otpSent ? (
               <div className="space-y-3">
-                <div className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2.5 flex items-start gap-2.5">
+                <div className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2.5 flex items-center gap-2.5">
                   <input
                     id="signup-consent-step1"
                     type="checkbox"
@@ -891,24 +891,20 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                       setConsentAccepted(e.target.checked)
                       if (e.target.checked && error?.includes('consent')) setError(null)
                     }}
-                    className="mt-0.5 h-4 w-4 rounded border-white/30 bg-black text-white accent-white cursor-pointer shrink-0"
+                    className="h-4 w-4 rounded border-white/30 bg-black text-white accent-white cursor-pointer shrink-0"
                   />
-                  <label htmlFor="signup-consent-step1" className="text-[11px] leading-relaxed text-neutral-300 cursor-pointer select-none">
-                    I consent to Prevu using my email, name, UID, and academic details solely for account verification and personalized study resources.{' '}
+                  <label htmlFor="signup-consent-step1" className="text-xs text-neutral-300 cursor-pointer select-none">
+                    I agree to the{' '}
                     <button
                       type="button"
                       onClick={(e) => {
                         e.preventDefault()
                         setWhyAskOpen(true)
                       }}
-                      className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-neutral-200 font-medium"
+                      className="text-white underline underline-offset-2 hover:text-neutral-200 font-medium cursor-pointer"
                     >
-                      Why we ask
+                      Privacy Policy
                     </button>
-                    {' · '}
-                    <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-neutral-200 font-medium">
-                      Privacy
-                    </Link>
                   </label>
                 </div>
 
@@ -1272,7 +1268,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
 
             {/* Submit Button */}
             {mode === 'signup' && (
-              <div className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2.5 flex items-start gap-2.5">
+              <div className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2.5 flex items-center gap-2.5">
                 <input
                   id="signup-consent-step2"
                   type="checkbox"
@@ -1281,24 +1277,20 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                     setConsentAccepted(e.target.checked)
                     if (e.target.checked && error?.includes('consent')) setError(null)
                   }}
-                  className="mt-0.5 h-4 w-4 rounded border-white/30 bg-black text-white accent-white cursor-pointer shrink-0"
+                  className="h-4 w-4 rounded border-white/30 bg-black text-white accent-white cursor-pointer shrink-0"
                 />
-                <label htmlFor="signup-consent-step2" className="text-[11px] leading-relaxed text-neutral-300 cursor-pointer select-none">
-                  I agree to Prevu&apos;s data usage for verification and personalized study tools.{' '}
+                <label htmlFor="signup-consent-step2" className="text-xs text-neutral-300 cursor-pointer select-none">
+                  I agree to the{' '}
                   <button
                     type="button"
                     onClick={(e) => {
                       e.preventDefault()
                       setWhyAskOpen(true)
                     }}
-                    className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-neutral-200 font-medium"
+                    className="text-white underline underline-offset-2 hover:text-neutral-200 font-medium cursor-pointer"
                   >
-                    Why we ask
+                    Privacy Policy
                   </button>
-                  {' · '}
-                  <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-neutral-200 font-medium">
-                    Privacy
-                  </Link>
                 </label>
               </div>
             )}
@@ -1358,7 +1350,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
 
       {/* Footer Helper Note */}
       <div className="text-center text-xs text-prevu-text-muted mt-4 space-y-1">
-        <p>Student-run initiative for BE-CSE • Chandigarh University</p>
+        <p>Student-run academic initiative for BE-CSE</p>
         <p className="text-[11px] text-neutral-500">
           <button
             type="button"
@@ -1402,10 +1394,10 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                   </div>
                   <div>
                     <h3 id="why-ask-title" className="text-sm font-semibold text-white">
-                      Why We Ask for Your Info
+                      Privacy Policy &amp; Data Usage
                     </h3>
                     <p className="text-[11px] text-neutral-400">
-                      Transparent student-first data usage on Prevu
+                      How Prevu collects, protects, and uses your information
                     </p>
                   </div>
                 </div>
@@ -1437,7 +1429,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                   <p className="font-semibold text-white mb-0.5">University UID (e.g. 23BCSXXXXX)</p>
                   <p className="text-neutral-400 leading-relaxed">
-                    Prevents duplicate/spam accounts, lets you sign in directly with your UID, and verifies Chandigarh University student access.
+                    Prevents duplicate/spam accounts, lets you sign in directly with your UID, and verifies student campus access.
                   </p>
                 </div>
 
@@ -1466,17 +1458,32 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: 'log
               <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
                 <Link
                   href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-xs text-neutral-300 hover:text-white underline underline-offset-2"
                 >
-                  Read full Privacy Policy
+                  Open full Privacy Policy
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setWhyAskOpen(false)}
-                  className="px-4 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition-colors"
-                >
-                  Got it
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWhyAskOpen(false)}
+                    className="px-3 py-1.5 rounded-lg border border-white/15 text-neutral-300 text-xs font-medium hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConsentAccepted(true)
+                      if (error?.includes('consent')) setError(null)
+                      setWhyAskOpen(false)
+                    }}
+                    className="px-4 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition-colors cursor-pointer"
+                  >
+                    I Agree
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

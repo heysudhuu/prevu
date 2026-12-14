@@ -153,6 +153,7 @@ async function fetchLeaderboardFresh(): Promise<LeaderboardUser[]> {
       `)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
+      .limit(2000)
 
     // Tally upload counts and collect top contributed papers per user ID from real database
     const uploadCounts: Record<string, number> = {}
@@ -189,6 +190,7 @@ async function fetchLeaderboardFresh(): Promise<LeaderboardUser[]> {
     const { data: usersData } = await supabase
       .from('users')
       .select('id, name, username, email, branch, cu_verified, role')
+      .limit(1000)
 
     const userMap = new Map((usersData || []).map(u => [u.id, u]))
     const allUserIds = Array.from(new Set([

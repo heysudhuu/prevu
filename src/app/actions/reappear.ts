@@ -1,6 +1,7 @@
 'use server'
 
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
+import { getOrSetCache } from '@/lib/redis/client'
 
 export interface LiveReappearResource {
   id: string
@@ -36,6 +37,11 @@ export interface LiveReappearResource {
  * Reappear Study Material, Reappear Important Questions, Reappear Assignment, Reappear Syllabus).
  */
 export async function getLiveReappearResources(semester?: number): Promise<LiveReappearResource[]> {
+  const cacheKey = `prevu:reappear:v1:${semester || 'all'}`
+  return getOrSetCache(cacheKey, 300, () => fetchLiveReappearResourcesFresh(semester))
+}
+
+async function fetchLiveReappearResourcesFresh(semester?: number): Promise<LiveReappearResource[]> {
   try {
     const supabase = getSupabaseAdmin()
 
@@ -69,6 +75,8 @@ export async function getLiveReappearResources(semester?: number): Promise<LiveR
     if (semester && semester >= 1 && semester <= 8) {
       query = query.eq('subjects.semester', semester)
     }
+
+    query = query.limit(300)
 
     const { data, error } = await query
 

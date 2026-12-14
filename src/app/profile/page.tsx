@@ -58,22 +58,29 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col pb-24 md:pb-16 overflow-x-clip">
+    <div className="min-h-screen bg-[#07070b] text-prevu-text flex flex-col pb-24 md:pb-16 overflow-x-clip relative">
+      {/* Ambient Translucent Atmospheric Glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+        <div className="absolute -top-32 left-1/4 w-[520px] h-[520px] rounded-full bg-emerald-500/[0.08] blur-[140px]" />
+        <div className="absolute top-1/3 -right-24 w-[440px] h-[440px] rounded-full bg-teal-500/[0.06] blur-[140px]" />
+        <div className="absolute bottom-0 left-1/3 w-[480px] h-[480px] rounded-full bg-emerald-600/[0.05] blur-[150px]" />
+      </div>
+
       <Header />
 
-      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl space-y-10 relative">
+      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-5 max-w-7xl space-y-5 relative z-10">
         
         {/* Top Breadcrumb Bar */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <Button variant="outline" size="sm" asChild className="h-9 px-3.5 rounded-xl text-xs bg-prevu-surface/60 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-accent/50 backdrop-blur-md transition-all">
+          <Button variant="outline" size="sm" asChild className="h-9 px-3.5 rounded-xl text-xs bg-white/[0.03] border border-white/[0.07] text-prevu-text-muted hover:text-white hover:bg-white/[0.06] hover:border-white/[0.16] backdrop-blur-xl transition-all duration-300">
             <Link href="/dashboard" className="flex items-center gap-1.5">
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
             </Link>
           </Button>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-prevu-surface/70 border border-prevu-surface-light backdrop-blur-md shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] backdrop-blur-xl shadow-sm">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[11px] font-mono font-semibold text-prevu-text">
+            <span className="text-[11px] font-mono font-semibold text-zinc-200 tracking-wide">
               Student Identity Hub
             </span>
           </div>
@@ -83,7 +90,7 @@ export default async function ProfilePage() {
         <ProfileForm user={userProfile} stats={stats} />
 
         {/* Official CBT Examination Transcript & Performance Record */}
-        <div className="pt-4 border-t border-prevu-surface-light/60">
+        <div className="pt-2 border-t border-white/[0.06]">
           <ProfileCbtTranscript attempts={cbtAttempts} />
         </div>
 

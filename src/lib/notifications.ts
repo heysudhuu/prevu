@@ -197,7 +197,7 @@ export async function getStudentNotifications(userId: string, limit = 20) {
     const supabase = getSupabaseAdmin()
     const { data, error } = await supabase
       .from('student_notifications')
-      .select('*')
+      .select('id, user_id, title, message, type, link, is_read, created_at')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(limit)

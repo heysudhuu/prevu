@@ -83,49 +83,82 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   const isCloudRequested = request.nextUrl.searchParams.get('viewer') === 'cloud'
 
   if (isOfficeDoc || isCloudRequested) {
-    const { data: urlData, error: urlError } = await supabase.storage
-      .from('resources')
-      .createSignedUrl(targetPath, 60 * 60)
+    let targetFileUrl: string | null = null
+    if (isApproved) {
+      const { data: pubData } = supabase.storage
+        .from('resources')
+        .getPublicUrl(targetPath)
+      targetFileUrl = pubData?.publicUrl || null
+    }
 
-    if (urlError || !urlData?.signedUrl) {
+    if (!targetFileUrl) {
+      const { data: urlData, error: urlError } = await supabase.storage
+        .from('resources')
+        .createSignedUrl(targetPath, 60 * 60)
+      if (!urlError && urlData?.signedUrl) {
+        targetFileUrl = urlData.signedUrl
+      }
+    }
+
+    if (!targetFileUrl) {
       return NextResponse.json({ error: 'Could not access file' }, { status: 500 })
     }
 
-    const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(urlData.signedUrl)}&embedded=true`
+    const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(targetFileUrl)}&embedded=true`
     return NextResponse.redirect(viewerUrl)
   }
 
-  // Download directly from Supabase Storage so we can serve with strict "inline" disposition
-  const { data: fileBlob, error: downloadError } = await supabase.storage
-    .from('resources')
-    .download(targetPath)
-
-  let arrayBuffer: ArrayBuffer
+  let arrayBuffer: ArrayBuffer | null = null
   let mimeType = 'application/pdf'
   if (['jpg', 'jpeg'].includes(ext)) mimeType = 'image/jpeg'
   else if (ext === 'png') mimeType = 'image/png'
   else if (ext === 'webp') mimeType = 'image/webp'
   else if (ext === 'txt') mimeType = 'text/plain'
 
-  if (!downloadError && fileBlob) {
-    arrayBuffer = await fileBlob.arrayBuffer()
-    if (fileBlob.type) mimeType = fileBlob.type
-  } else {
-    const { data: urlData, error: urlError } = await supabase.storage
+  if (isApproved) {
+    const { data: pubData } = supabase.storage
       .from('resources')
-      .createSignedUrl(targetPath, 60 * 15)
-
-    if (urlError || !urlData?.signedUrl) {
-      return NextResponse.json({ error: 'Could not access file' }, { status: 500 })
+      .getPublicUrl(targetPath)
+    if (pubData?.publicUrl) {
+      try {
+        const pubRes = await fetch(pubData.publicUrl)
+        if (pubRes.ok) {
+          arrayBuffer = await pubRes.arrayBuffer()
+          const ct = pubRes.headers.get('content-type')
+          if (ct) mimeType = ct
+        }
+      } catch {
+        // Fall back to authenticated download
+      }
     }
+  }
 
-    const fetchRes = await fetch(urlData.signedUrl)
-    if (!fetchRes.ok) {
-      return NextResponse.json({ error: 'Failed to fetch content' }, { status: 502 })
+  if (!arrayBuffer) {
+    // Download directly from Supabase Storage so we can serve with strict "inline" disposition
+    const { data: fileBlob, error: downloadError } = await supabase.storage
+      .from('resources')
+      .download(targetPath)
+
+    if (!downloadError && fileBlob) {
+      arrayBuffer = await fileBlob.arrayBuffer()
+      if (fileBlob.type) mimeType = fileBlob.type
+    } else {
+      const { data: urlData, error: urlError } = await supabase.storage
+        .from('resources')
+        .createSignedUrl(targetPath, 60 * 15)
+
+      if (urlError || !urlData?.signedUrl) {
+        return NextResponse.json({ error: 'Could not access file' }, { status: 500 })
+      }
+
+      const fetchRes = await fetch(urlData.signedUrl)
+      if (!fetchRes.ok) {
+        return NextResponse.json({ error: 'Failed to fetch content' }, { status: 502 })
+      }
+      arrayBuffer = await fetchRes.arrayBuffer()
+      const contentTypeHeader = fetchRes.headers.get('content-type')
+      if (contentTypeHeader) mimeType = contentTypeHeader
     }
-    arrayBuffer = await fetchRes.arrayBuffer()
-    const contentTypeHeader = fetchRes.headers.get('content-type')
-    if (contentTypeHeader) mimeType = contentTypeHeader
   }
 
   const cleanFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '_')
@@ -136,7 +169,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       'Content-Type': mimeType,
       'Content-Disposition': `inline; filename="${cleanFilename}"`,
       'Content-Length': arrayBuffer.byteLength.toString(),
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+      'Cache-Control': isApproved
+        ? 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400'
+        : 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     }
   })

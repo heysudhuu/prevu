@@ -4,6 +4,7 @@ import { getUserBookmarkIds, getUserUpvotedResourceIds, getResourceUpvoteCounts 
 import StudyMaterialClient from './StudyMaterialClient'
 import { Metadata } from 'next'
 import { FALLBACK_SUBJECTS_LIST, FALLBACK_EXAM_TYPES, enrichResourceWithFallback } from '@/lib/constants/fallbackSubjects'
+import { getCachedAcademicCatalog } from '@/lib/supabase/catalogCache'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,14 +39,10 @@ export default async function StudyMaterialPage({
   ])
 
   const [
-    { data: branchesData },
-    { data: subjectsData },
-    { data: examTypesData },
+    { branches: branchesData, subjects: subjectsData, examTypes: examTypesData },
     primaryResourcesRes
   ] = await Promise.all([
-    supabase.from('branches').select('*').order('name'),
-    supabase.from('subjects').select('*').order('name'),
-    supabase.from('exam_types').select('*').order('id'),
+    getCachedAcademicCatalog(),
     supabase
       .from('resources')
       .select(`
@@ -56,33 +53,13 @@ export default async function StudyMaterialPage({
       `)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
+      .limit(500)
   ])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let resourcesData: any[] | null = primaryResourcesRes.data
-  if (primaryResourcesRes.error) {
-    const fallbackRes = await supabase
-      .from('resources')
-      .select(`
-        id, exam_year, file_path, file_type, original_filename, created_at, download_count, subject_id, exam_type_id, uploaded_by,
-        subjects ( id, name, code, semester, year, branch_id ),
-        exam_types ( id, name ),
-        users ( name, cu_verified, username, role )
-      `)
-      .eq('status', 'approved')
-      .order('created_at', { ascending: false })
-    resourcesData = fallbackRes.data
-  }
+  const resourcesData: any[] | null = primaryResourcesRes.data
 
-  const defaultBranches = [
-    { id: 1, name: 'BE-CSE' },
-    { id: 2, name: 'BE-CSE (AI & ML)' },
-    { id: 3, name: 'BE-CSE (Data Science)' },
-    { id: 4, name: 'BCA' },
-    { id: 5, name: 'MCA' }
-  ]
-
-  const branches = (branchesData && branchesData.length > 0) ? branchesData : defaultBranches
+  const branches = branchesData
   const subjects = (subjectsData && subjectsData.length > 0) ? subjectsData : FALLBACK_SUBJECTS_LIST
   const rawResources = resourcesData || []
   const allResources = rawResources.map(enrichResourceWithFallback)

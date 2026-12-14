@@ -10,8 +10,10 @@ import {
   Check, 
   Lightbulb, 
   Users, 
-  ArrowUpRight
+  ArrowUpRight,
+  Globe
 } from 'lucide-react'
+import { WhatsAppIcon, InstagramIcon, RedditIcon } from '@/components/ui/SocialIcons'
 
 export default function CommunityAndFaqSection() {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
@@ -77,7 +79,7 @@ export default function CommunityAndFaqSection() {
   }
 
   return (
-    <section className="py-12 sm:py-16 border-b border-[#30363d]/60 bg-[#010409] font-mono relative overflow-hidden">
+    <section className="py-10 sm:py-14 border-b border-[#30363d]/60 bg-[#010409] font-mono relative overflow-hidden">
       
       <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px] relative z-10">
         
@@ -154,20 +156,52 @@ export default function CommunityAndFaqSection() {
                   href="https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between group"
+                  className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between gap-1.5 group min-w-0"
                 >
-                  <span className="font-semibold text-[11px]">💬 WhatsApp</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:text-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[11px] truncate">
+                    <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span className="truncate">WhatsApp</span>
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 group-hover:text-emerald-400" />
                 </a>
 
                 <a 
-                  href="https://www.instagram.com/cu.exclusive?igsi=ZDNlZDc0MzIxNw==" 
+                  href="https://www.instagram.com/prevuoffical/" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-pink-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between gap-1.5 group min-w-0"
                 >
-                  <span className="font-semibold text-[11px] truncate">📸 @cu.exclusive</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[11px] truncate">
+                    <InstagramIcon className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                    <span className="truncate">@prevuoffical</span>
+                  </span>
                   <ArrowUpRight className="w-3.5 h-3.5 shrink-0 group-hover:text-pink-400" />
+                </a>
+
+                <a 
+                  href="https://www.reddit.com/user/Prevu_CU/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-orange-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between gap-1.5 group min-w-0"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[11px] truncate">
+                    <RedditIcon className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <span className="truncate">u/Prevu_CU</span>
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 group-hover:text-orange-400" />
+                </a>
+
+                <a 
+                  href="https://prevu.prevu.workers.dev/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-cyan-500/40 hover:text-white text-[#7d8590] transition-all flex items-center justify-between gap-1.5 group min-w-0"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[11px] truncate">
+                    <Globe className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span className="truncate">Website</span>
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 group-hover:text-cyan-400" />
                 </a>
               </div>
             </div>

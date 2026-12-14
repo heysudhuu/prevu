@@ -42,6 +42,7 @@ import CbtFrontLeaderboard from './CbtFrontLeaderboard'
 import CbtShareModal from './CbtShareModal'
 import Link from 'next/link'
 import type { CbtNoteResource } from '@/lib/cbt/actions'
+import { getClientCache, setClientCache, DEFAULT_CATALOG_TTL_MS } from '@/lib/cache/clientCache'
 
 interface CbtArenaHubProps {
   isAuthenticated?: boolean
@@ -85,7 +86,33 @@ export default function CbtArenaHub({
 
   useEffect(() => {
     setIsMounted(true)
-  }, [])
+    if (approvedQuestions.length > 0 || subjectOverrides.length > 0 || cbtNotes.length > 0) {
+      setClientCache(
+        'cbt_arena_bundle',
+        {
+          approvedQuestions,
+          subjectOverrides,
+          questionOverrides,
+          cbtNotes,
+        },
+        DEFAULT_CATALOG_TTL_MS,
+        'local'
+      )
+    } else {
+      const cached = getClientCache<{
+        approvedQuestions: typeof approvedQuestions
+        subjectOverrides: typeof subjectOverrides
+        questionOverrides: typeof questionOverrides
+        cbtNotes: typeof cbtNotes
+      }>('cbt_arena_bundle', 'local')
+      if (cached) {
+        // Hydrate fallback if SSR returned empty
+        if (approvedQuestions.length === 0 && cached.approvedQuestions?.length) {
+          approvedQuestions.push(...cached.approvedQuestions)
+        }
+      }
+    }
+  }, [approvedQuestions, subjectOverrides, questionOverrides, cbtNotes])
 
   useEffect(() => {
     if (!drawerSubjectCode && !showAuthModal) return

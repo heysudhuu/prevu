@@ -68,7 +68,7 @@ function formatRelativeTime(dateString: string): string {
  * directly from Supabase for the Prevu homepage.
  */
 export async function getHomepageData(): Promise<RealHomepageData> {
-  return getOrSetCache('prevu:homepage:v1', 60, fetchHomepageDataFresh)
+  return getOrSetCache('prevu:homepage:v1', 300, fetchHomepageDataFresh)
 }
 
 async function fetchHomepageDataFresh(): Promise<RealHomepageData> {
@@ -102,7 +102,8 @@ async function fetchHomepageDataFresh(): Promise<RealHomepageData> {
       supabase
         .from('resources')
         .select('download_count')
-        .eq('status', 'approved'),
+        .eq('status', 'approved')
+        .limit(2000),
 
       // Users count & sample
       supabase

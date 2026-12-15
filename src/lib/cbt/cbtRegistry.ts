@@ -31,47 +31,45 @@ import { AGO221_QUESTIONS } from './questions/ago221'
 import { AGO223_QUESTIONS } from './questions/ago223'
 import { AGO224_QUESTIONS } from './questions/ago224'
 import { ANO441_QUESTIONS } from './questions/ano441'
-import { ANO443_QUESTIONS } from './questions/ano443'
-import { ANO444_QUESTIONS } from './questions/ano444'
-import { ARO220_QUESTIONS } from './questions/aro220'
-import { ARO221_QUESTIONS } from './questions/aro221'
-import { ASO321_QUESTIONS } from './questions/aso321'
-import { ASO322_QUESTIONS } from './questions/aso322'
-import { ASO422_QUESTIONS } from './questions/aso422'
-import { ASO423_QUESTIONS } from './questions/aso423'
-import { BBO307_QUESTIONS } from './questions/bbo307'
-import { BBO309_QUESTIONS } from './questions/bbo309'
-import { BEO452_QUESTIONS } from './questions/beo452'
-import { BLO104_QUESTIONS } from './questions/blo104'
-import { BLO201_QUESTIONS } from './questions/blo201'
-import { BLO202_QUESTIONS } from './questions/blo202'
-import { BLO203_QUESTIONS } from './questions/blo203'
-import { BLO204_QUESTIONS } from './questions/blo204'
-import { BLO205_QUESTIONS } from './questions/blo205'
-import { BLO206_QUESTIONS } from './questions/blo206'
-import { BLO207_QUESTIONS } from './questions/blo207'
-import { BLO208_QUESTIONS } from './questions/blo208'
-import { BLO209_QUESTIONS } from './questions/blo209'
-import { BLO210_QUESTIONS } from './questions/blo210'
-import { BLO211_QUESTIONS } from './questions/blo211'
-import { BLO212_QUESTIONS } from './questions/blo212'
-import { BLO213_QUESTIONS } from './questions/blo213'
-import { BLO215_QUESTIONS } from './questions/blo215'
-import { BLO216_QUESTIONS } from './questions/blo216'
-import { BLO217_QUESTIONS } from './questions/blo217'
-import { BLO218_QUESTIONS } from './questions/blo218'
+
+const REMOTE_CBT_DATA_SLUGS = new Set([
+  'ano443', 'ano444', 'aro220', 'aro221', 'aso321', 'aso322', 'aso422', 'aso423',
+  'bbo307', 'bbo309', 'beo452', 'blo104', 'blo201', 'blo202', 'blo203', 'blo204',
+  'blo205', 'blo206', 'blo207', 'blo208', 'blo209', 'blo210', 'blo211', 'blo212',
+  'blo213', 'blo215', 'blo216', 'blo217', 'blo218'
+])
+
+const remoteQuestionCache = new Map<string, CbtQuestion[]>()
+
+export async function ensureSubjectQuestionsLoaded(subjectCode: string): Promise<void> {
+  const slug = subjectCode.toLowerCase().replace(/[^a-z0-9]/g, '')
+  if (!REMOTE_CBT_DATA_SLUGS.has(slug) || remoteQuestionCache.has(slug)) return
+  if (typeof window === 'undefined') return
+  try {
+    const res = await fetch(`/cbt-data/${slug}.json`)
+    if (!res.ok) return
+    const data = (await res.json()) as CbtQuestion[]
+    if (Array.isArray(data)) {
+      remoteQuestionCache.set(slug, data)
+    }
+  } catch (err) {
+    console.warn(`Failed to load CBT question bank /cbt-data/${slug}.json:`, err)
+  }
+}
 
 function makeOpenElectiveSubject(
   code: string,
   name: string,
   semester: number,
   year: number,
-  questions: CbtQuestion[],
+  questionsOrCounts: CbtQuestion[] | { total: number; core: number; passage: number },
   badgeColor: string,
   description: string
 ): CbtSubject {
-  const coreCount = questions.filter(q => q.topic === 'core-syllabus').length
-  const passageCount = questions.filter(q => q.topic === 'unseen-passages').length
+  const isArr = Array.isArray(questionsOrCounts)
+  const totalCount = isArr ? questionsOrCounts.length : questionsOrCounts.total
+  const coreCount = isArr ? questionsOrCounts.filter(q => q.topic === 'core-syllabus').length : questionsOrCounts.core
+  const passageCount = isArr ? questionsOrCounts.filter(q => q.topic === 'unseen-passages').length : questionsOrCounts.passage
   return {
     code,
     name,
@@ -79,7 +77,7 @@ function makeOpenElectiveSubject(
     year,
     category: 'open-elective',
     categoryLabel: 'Open Elective',
-    totalQuestions: questions.length,
+    totalQuestions: totalCount,
     description,
     topics: [
       'Core Syllabus & Coursera Graded MCQs',
@@ -89,8 +87,8 @@ function makeOpenElectiveSubject(
       {
         id: 'all',
         name: 'All Modules (Mix Practice)',
-        count: questions.length,
-        description: `Complete ${questions.length}-question bank across Coursera Graded MCQs and Unseen Case-Study Passages`
+        count: totalCount,
+        description: `Complete ${totalCount}-question bank across Coursera Graded MCQs and Unseen Case-Study Passages`
       },
       {
         id: 'core-syllabus',
@@ -2074,35 +2072,35 @@ export const CBT_SUBJECTS: CbtSubject[] = [
     isReady: true,
     badgeColor: 'from-rose-600 to-pink-600'
   },
-  makeOpenElectiveSubject('ANO-443', 'Fundamentals of Virtual Reality', 4, 2, ANO443_QUESTIONS, 'from-violet-600 to-purple-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering VR/AR/MR continuum, Presence, 3DoF/6DoF tracking, cybersickness ergonomics, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ANO-444', 'Principles of Animation', 4, 2, ANO444_QUESTIONS, 'from-fuchsia-600 to-pink-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering Disney 12 Principles of Animation, timing, squash & stretch, rigging, keyframing, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ARO-220', 'Healthier Materials and Sustainable Building Specialization', 2, 1, ARO220_QUESTIONS, 'from-emerald-600 to-teal-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering green building materials, VOCs, life-cycle assessment, indoor air quality, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ARO-221', 'Creative Thinking and Design Innovation', 2, 1, ARO221_QUESTIONS, 'from-amber-500 to-orange-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering design thinking, ideation frameworks, prototyping, user empathy, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ASO-321', 'Fundamentals of Unmanned Aerial Systems', 3, 2, ASO321_QUESTIONS, 'from-sky-600 to-cyan-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering UAV aerodynamics, flight controllers, telemetry, payloads, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ASO-322', 'Cockpit Technology', 3, 2, ASO322_QUESTIONS, 'from-blue-600 to-indigo-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering glass cockpits, avionics displays, flight management systems, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ASO-422', 'Fundamentals of Civil Aviation and Drone Regulations', 4, 2, ASO422_QUESTIONS, 'from-indigo-600 to-blue-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering DGCA/ICAO airspace rules, drone registration, safety compliance, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('ASO-423', 'Foundations of Aviation Maintenance Technology', 4, 2, ASO423_QUESTIONS, 'from-slate-600 to-zinc-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering airframe/powerplant inspection, NDT, airworthiness, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BBO-307', 'Business Environment', 3, 2, BBO307_QUESTIONS, 'from-teal-600 to-emerald-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering macroeconomics, fiscal/monetary policy, regulatory frameworks, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BBO-309', 'Consumer Behaviour', 3, 2, BBO309_QUESTIONS, 'from-orange-500 to-amber-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering buyer psychology, perception, decision-making journeys, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BEO-452', 'Healthy and Sustainable Foods', 4, 2, BEO452_QUESTIONS, 'from-lime-600 to-green-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering nutrition science, sustainable diets, food systems, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-104', 'Principles of Logistics & Supply Chain Management', 1, 1, BLO104_QUESTIONS, 'from-cyan-600 to-sky-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering inventory optimization, warehousing, freight logistics, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-201', 'Healthcare Law', 2, 1, BLO201_QUESTIONS, 'from-red-600 to-rose-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering medical ethics, patient rights, HIPAA/privacy compliance, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-202', 'European Business Law', 2, 1, BLO202_QUESTIONS, 'from-blue-700 to-indigo-700', 'Complete 150-question CBT bank (MOOCs • Coursera) covering EU treaties, single market freedoms, competition law, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-203', 'International Business Law', 2, 1, BLO203_QUESTIONS, 'from-indigo-600 to-violet-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering cross-border contracts, WTO trade rules, arbitration, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-204', 'Introduction to Intellectual Property', 2, 1, BLO204_QUESTIONS, 'from-purple-600 to-fuchsia-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering patents, copyrights, trademarks, trade secrets, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-205', 'Cyber Law & Information Security', 2, 1, BLO205_QUESTIONS, 'from-emerald-600 to-cyan-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering IT Act, cybercrime law, data protection, digital forensics, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-206', 'Corporate Governance & Business Ethics', 2, 1, BLO206_QUESTIONS, 'from-amber-600 to-yellow-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering board accountability, ESG, fiduciary duties, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-207', 'Environmental Law & Sustainability', 2, 1, BLO207_QUESTIONS, 'from-green-600 to-teal-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering environmental treaties, EIA, pollution control laws, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-208', 'Labour & Employment Law', 2, 1, BLO208_QUESTIONS, 'from-blue-600 to-indigo-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering employment contracts, wage & safety codes, industrial disputes, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-209', 'Alternative Dispute Resolution', 2, 1, BLO209_QUESTIONS, 'from-violet-600 to-purple-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering arbitration, mediation, conciliation, negotiation, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-210', 'Competition & Antitrust Law', 2, 1, BLO210_QUESTIONS, 'from-red-600 to-rose-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering anti-competitive agreements, abuse of dominance, merger control, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-211', 'Banking & Financial Services Law', 2, 1, BLO211_QUESTIONS, 'from-emerald-600 to-green-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering banking regulation, negotiable instruments, fintech compliance, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-212', 'Real Estate & Property Law', 2, 1, BLO212_QUESTIONS, 'from-orange-600 to-amber-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering property transfers, RERA, leases, mortgages, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-213', 'Taxation & Fiscal Law', 2, 1, BLO213_QUESTIONS, 'from-cyan-600 to-sky-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering direct and indirect taxation, GST, fiscal policy, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-215', 'Media, Entertainment & Sports Law', 2, 1, BLO215_QUESTIONS, 'from-pink-600 to-fuchsia-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering broadcasting rights, defamation, sports governance, IP licensing, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-216', 'Air & Space Law', 2, 1, BLO216_QUESTIONS, 'from-sky-600 to-indigo-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering aviation conventions, airspace sovereignty, outer space treaties, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-217', 'Maritime & Admiralty Law', 2, 1, BLO217_QUESTIONS, 'from-teal-600 to-cyan-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering UNCLOS, carriage of goods by sea, marine insurance, and 10 Unseen Case-Study Passages.'),
-  makeOpenElectiveSubject('BLO-218', 'Insurance & Risk Management Law', 2, 1, BLO218_QUESTIONS, 'from-slate-600 to-zinc-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering insurable interest, indemnity, subrogation, underwriting risk, and 10 Unseen Case-Study Passages.')
+  makeOpenElectiveSubject('ANO-443', 'Fundamentals of Virtual Reality', 4, 2, { total: 150, core: 100, passage: 50 }, 'from-violet-600 to-purple-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering VR/AR/MR continuum, Presence, 3DoF/6DoF tracking, cybersickness ergonomics, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ANO-444', 'Principles of Animation', 4, 2, { total: 150, core: 100, passage: 50 }, 'from-fuchsia-600 to-pink-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering Disney 12 Principles of Animation, timing, squash & stretch, rigging, keyframing, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ARO-220', 'Healthier Materials and Sustainable Building Specialization', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-emerald-600 to-teal-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering green building materials, VOCs, life-cycle assessment, indoor air quality, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ARO-221', 'Creative Thinking and Design Innovation', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-amber-500 to-orange-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering design thinking, ideation frameworks, prototyping, user empathy, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ASO-321', 'Fundamentals of Unmanned Aerial Systems', 3, 2, { total: 150, core: 100, passage: 50 }, 'from-sky-600 to-cyan-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering UAV aerodynamics, flight controllers, telemetry, payloads, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ASO-322', 'Cockpit Technology', 3, 2, { total: 150, core: 100, passage: 50 }, 'from-blue-600 to-indigo-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering glass cockpits, avionics displays, flight management systems, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ASO-422', 'Fundamentals of Civil Aviation and Drone Regulations', 4, 2, { total: 150, core: 100, passage: 50 }, 'from-indigo-600 to-blue-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering DGCA/ICAO airspace rules, drone registration, safety compliance, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('ASO-423', 'Foundations of Aviation Maintenance Technology', 4, 2, { total: 150, core: 100, passage: 50 }, 'from-slate-600 to-zinc-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering airframe/powerplant inspection, NDT, airworthiness, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BBO-307', 'Business Environment', 3, 2, { total: 150, core: 100, passage: 50 }, 'from-teal-600 to-emerald-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering macroeconomics, fiscal/monetary policy, regulatory frameworks, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BBO-309', 'Consumer Behaviour', 3, 2, { total: 150, core: 100, passage: 50 }, 'from-orange-500 to-amber-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering buyer psychology, perception, decision-making journeys, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BEO-452', 'Healthy and Sustainable Foods', 4, 2, { total: 150, core: 100, passage: 50 }, 'from-lime-600 to-green-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering nutrition science, sustainable diets, food systems, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-104', 'Principles of Logistics & Supply Chain Management', 1, 1, { total: 150, core: 100, passage: 50 }, 'from-cyan-600 to-sky-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering inventory optimization, warehousing, freight logistics, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-201', 'Healthcare Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-red-600 to-rose-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering medical ethics, patient rights, HIPAA/privacy compliance, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-202', 'European Business Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-blue-700 to-indigo-700', 'Complete 150-question CBT bank (MOOCs • Coursera) covering EU treaties, single market freedoms, competition law, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-203', 'International Business Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-indigo-600 to-violet-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering cross-border contracts, WTO trade rules, arbitration, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-204', 'Introduction to Intellectual Property', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-purple-600 to-fuchsia-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering patents, copyrights, trademarks, trade secrets, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-205', 'Cyber Law & Information Security', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-emerald-600 to-cyan-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering IT Act, cybercrime law, data protection, digital forensics, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-206', 'Corporate Governance & Business Ethics', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-amber-600 to-yellow-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering board accountability, ESG, fiduciary duties, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-207', 'Environmental Law & Sustainability', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-green-600 to-teal-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering environmental treaties, EIA, pollution control laws, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-208', 'Labour & Employment Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-blue-600 to-indigo-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering employment contracts, wage & safety codes, industrial disputes, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-209', 'Alternative Dispute Resolution', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-violet-600 to-purple-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering arbitration, mediation, conciliation, negotiation, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-210', 'Competition & Antitrust Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-red-600 to-rose-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering anti-competitive agreements, abuse of dominance, merger control, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-211', 'Banking & Financial Services Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-emerald-600 to-green-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering banking regulation, negotiable instruments, fintech compliance, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-212', 'Real Estate & Property Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-orange-600 to-amber-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering property transfers, RERA, leases, mortgages, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-213', 'Taxation & Fiscal Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-cyan-600 to-sky-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering direct and indirect taxation, GST, fiscal policy, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-215', 'Media, Entertainment & Sports Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-pink-600 to-fuchsia-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering broadcasting rights, defamation, sports governance, IP licensing, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-216', 'Air & Space Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-sky-600 to-indigo-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering aviation conventions, airspace sovereignty, outer space treaties, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-217', 'Maritime & Admiralty Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-teal-600 to-cyan-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering UNCLOS, carriage of goods by sea, marine insurance, and 10 Unseen Case-Study Passages.'),
+  makeOpenElectiveSubject('BLO-218', 'Insurance & Risk Management Law', 2, 1, { total: 150, core: 100, passage: 50 }, 'from-slate-600 to-zinc-600', 'Complete 150-question CBT bank (MOOCs • Coursera) covering insurable interest, indemnity, subrogation, underwriting risk, and 10 Unseen Case-Study Passages.')
 ]
 
 /**
@@ -2275,64 +2273,8 @@ export function getQuestionsForSubject(
     pool = [...AGO223_QUESTIONS]
   } else if (code === 'AGO-224' || code === 'AGO224' || code.includes('MUSHROOM')) {
     pool = [...AGO224_QUESTIONS]
-  } else if (code === 'ANO-443' || code === 'ANO443') {
-    pool = [...ANO443_QUESTIONS]
-  } else if (code === 'ANO-444' || code === 'ANO444') {
-    pool = [...ANO444_QUESTIONS]
-  } else if (code === 'ARO-220' || code === 'ARO220') {
-    pool = [...ARO220_QUESTIONS]
-  } else if (code === 'ARO-221' || code === 'ARO221') {
-    pool = [...ARO221_QUESTIONS]
-  } else if (code === 'ASO-321' || code === 'ASO321') {
-    pool = [...ASO321_QUESTIONS]
-  } else if (code === 'ASO-322' || code === 'ASO322') {
-    pool = [...ASO322_QUESTIONS]
-  } else if (code === 'ASO-422' || code === 'ASO422') {
-    pool = [...ASO422_QUESTIONS]
-  } else if (code === 'ASO-423' || code === 'ASO423') {
-    pool = [...ASO423_QUESTIONS]
-  } else if (code === 'BBO-307' || code === 'BBO307') {
-    pool = [...BBO307_QUESTIONS]
-  } else if (code === 'BBO-309' || code === 'BBO309') {
-    pool = [...BBO309_QUESTIONS]
-  } else if (code === 'BEO-452' || code === 'BEO452') {
-    pool = [...BEO452_QUESTIONS]
-  } else if (code === 'BLO-104' || code === 'BLO104') {
-    pool = [...BLO104_QUESTIONS]
-  } else if (code === 'BLO-201' || code === 'BLO201') {
-    pool = [...BLO201_QUESTIONS]
-  } else if (code === 'BLO-202' || code === 'BLO202') {
-    pool = [...BLO202_QUESTIONS]
-  } else if (code === 'BLO-203' || code === 'BLO203') {
-    pool = [...BLO203_QUESTIONS]
-  } else if (code === 'BLO-204' || code === 'BLO204') {
-    pool = [...BLO204_QUESTIONS]
-  } else if (code === 'BLO-205' || code === 'BLO205') {
-    pool = [...BLO205_QUESTIONS]
-  } else if (code === 'BLO-206' || code === 'BLO206') {
-    pool = [...BLO206_QUESTIONS]
-  } else if (code === 'BLO-207' || code === 'BLO207') {
-    pool = [...BLO207_QUESTIONS]
-  } else if (code === 'BLO-208' || code === 'BLO208') {
-    pool = [...BLO208_QUESTIONS]
-  } else if (code === 'BLO-209' || code === 'BLO209') {
-    pool = [...BLO209_QUESTIONS]
-  } else if (code === 'BLO-210' || code === 'BLO210') {
-    pool = [...BLO210_QUESTIONS]
-  } else if (code === 'BLO-211' || code === 'BLO211') {
-    pool = [...BLO211_QUESTIONS]
-  } else if (code === 'BLO-212' || code === 'BLO212') {
-    pool = [...BLO212_QUESTIONS]
-  } else if (code === 'BLO-213' || code === 'BLO213') {
-    pool = [...BLO213_QUESTIONS]
-  } else if (code === 'BLO-215' || code === 'BLO215') {
-    pool = [...BLO215_QUESTIONS]
-  } else if (code === 'BLO-216' || code === 'BLO216') {
-    pool = [...BLO216_QUESTIONS]
-  } else if (code === 'BLO-217' || code === 'BLO217') {
-    pool = [...BLO217_QUESTIONS]
-  } else if (code === 'BLO-218' || code === 'BLO218') {
-    pool = [...BLO218_QUESTIONS]
+  } else if (remoteQuestionCache.has(code.toLowerCase().replace(/[^a-z0-9]/g, ''))) {
+    pool = [...(remoteQuestionCache.get(code.toLowerCase().replace(/[^a-z0-9]/g, '')) || [])]
   } else if (code === 'ANO-441' || code === 'ANO441' || code.includes('ANIMATION')) {
     pool = [...ANO441_QUESTIONS]
   }

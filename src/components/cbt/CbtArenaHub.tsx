@@ -3,7 +3,11 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { generateTestQuestions, mergeSubjectsWithOverrides } from '@/lib/cbt/cbtRegistry'
+import {
+  ensureSubjectQuestionsLoaded,
+  generateTestQuestions,
+  mergeSubjectsWithOverrides,
+} from '@/lib/cbt/cbtRegistry'
 import { resolveSearchKeywords } from '@/lib/search/smartSearch'
 import { elasticScore } from '@/lib/search/elasticSearch'
 import { useDebouncedSearchTelemetry } from '@/lib/analytics/trackSearchClient'
@@ -263,7 +267,7 @@ export default function CbtArenaHub({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [drawerSubjectCode])
 
-  const handleStartExam = (config: {
+  const handleStartExam = async (config: {
     questionCount: number
     timeLimitMinutes: number
     shuffleQuestions: boolean
@@ -272,6 +276,8 @@ export default function CbtArenaHub({
     if (!activeSubject) return
     setIsConfigOpen(false)
     setDrawerSubjectCode(null)
+
+    await ensureSubjectQuestionsLoaded(activeSubject.code)
 
     const generated = generateTestQuestions(
       activeSubject.code,
@@ -299,7 +305,8 @@ export default function CbtArenaHub({
         questions={runningExam.questions}
         config={runningExam.config}
         onExit={() => setRunningExam(null)}
-        onRetake={() => {
+        onRetake={async () => {
+          await ensureSubjectQuestionsLoaded(runningExam.subject.code)
           const generated = generateTestQuestions(
             runningExam.subject.code,
             runningExam.config.questionCount,

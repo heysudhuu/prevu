@@ -49,9 +49,8 @@ function canvasToJpegBlob(canvas: HTMLCanvasElement, quality = 0.82): Promise<Bl
   })
 }
 
-async function generatePdfThumbnailBlob(file: File): Promise<Blob | null> {
+export async function generatePdfThumbnailBlobFromBytes(bytes: Uint8Array): Promise<Blob | null> {
   const pdfjs = await loadPdfJs()
-  const bytes = new Uint8Array(await file.arrayBuffer())
   const pdf = await pdfjs.getDocument({ data: bytes }).promise
 
   try {
@@ -96,6 +95,24 @@ async function generatePdfThumbnailBlob(file: File): Promise<Blob | null> {
   } finally {
     await pdf.destroy?.().catch(() => {})
   }
+}
+
+async function generatePdfThumbnailBlob(file: File): Promise<Blob | null> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  return await generatePdfThumbnailBlobFromBytes(bytes)
+}
+
+export function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      const result = typeof reader.result === 'string' ? reader.result : ''
+      const idx = result.indexOf(',')
+      resolve(idx >= 0 ? result.slice(idx + 1) : result)
+    }
+    reader.onerror = () => reject(new Error('Failed to read blob'))
+    reader.readAsDataURL(blob)
+  })
 }
 
 async function generateImageThumbnailBlob(file: File): Promise<Blob | null> {

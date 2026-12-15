@@ -30,6 +30,7 @@ import {
   Shuffle,
   HelpCircle,
   Sparkles,
+  ChevronLeft,
   ChevronRight,
   LayoutGrid,
   Download,
@@ -67,6 +68,7 @@ export default function CbtArenaHub({
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceTab>('portal')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
+  const [notesPage, setNotesPage] = useState<number>(1)
 
   const [drawerSubjectCode, setDrawerSubjectCode] = useState<string | null>(null)
   const [leaderboardTargetCode, setLeaderboardTargetCode] = useState<string | null>(null)
@@ -755,8 +757,9 @@ export default function CbtArenaHub({
                 No CBT notes available yet.
               </div>
             ) : (
-              <div className="space-y-6">
-                {[
+              (() => {
+                const NOTES_PER_PAGE = 10
+                const groups = [
                   {
                     title: 'Syllabus & Weekly Preparation Guides',
                     badge: 'Guides',
@@ -808,66 +811,166 @@ export default function CbtArenaHub({
                             n.unit !== 'Practice Worksheet'))
                     )
                   }
-                ]
-                  .filter(group => group.items.length > 0)
-                  .map(group => (
-                    <div key={group.title} className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-base sm:text-lg font-bold text-white">{group.title}</h3>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${group.accent}`}>
-                          {group.items.length} PDF{group.items.length > 1 ? 's' : ''}
-                        </span>
-                      </div>
+                ].filter(group => group.items.length > 0)
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {group.items.map(note => {
-                          const displayTitle = note.original_filename
-                            .replace(/\.pdf$/i, '')
-                            .replace(/_/g, ' ')
-                          return (
-                            <div
-                              key={note.id}
-                              className="p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-4"
-                            >
-                              <div className="space-y-2">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${group.accent}`}>
-                                    {note.unit || 'CBT Note'}
-                                  </span>
-                                  <span className="text-[11px] font-mono text-prevu-text-muted">
-                                    {note.exam_year || 2026}
-                                  </span>
-                                </div>
-                                <h4 className="text-sm sm:text-base font-bold text-white leading-snug">
-                                  {displayTitle}
-                                </h4>
-                              </div>
+                const flattened = groups.flatMap(g =>
+                  g.items.map(note => ({
+                    note,
+                    groupTitle: g.title,
+                    accent: g.accent,
+                    totalInGroup: g.items.length
+                  }))
+                )
 
-                              <div className="pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
-                                <a
-                                  href={`/api/preview/${note.id}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:text-white transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                  <span>Preview</span>
-                                </a>
-                                <a
-                                  href={`/api/download/${note.id}`}
-                                  className="h-9 px-3 rounded-xl text-xs font-semibold bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white hover:border-white/20 transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <Download className="w-3.5 h-3.5" />
-                                  <span>Download</span>
-                                </a>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
+                const totalPages = Math.max(1, Math.ceil(flattened.length / NOTES_PER_PAGE))
+                const currentPage = Math.min(notesPage, totalPages)
+                const startIndex = (currentPage - 1) * NOTES_PER_PAGE
+                const pageSlice = flattened.slice(startIndex, startIndex + NOTES_PER_PAGE)
+
+                const pagedGroups: Array<{
+                  title: string
+                  accent: string
+                  totalInGroup: number
+                  items: CbtNoteResource[]
+                }> = []
+                for (const entry of pageSlice) {
+                  const existing = pagedGroups.find(pg => pg.title === entry.groupTitle)
+                  if (existing) {
+                    existing.items.push(entry.note)
+                  } else {
+                    pagedGroups.push({
+                      title: entry.groupTitle,
+                      accent: entry.accent,
+                      totalInGroup: entry.totalInGroup,
+                      items: [entry.note]
+                    })
+                  }
+                }
+
+                const goToPage = (page: number) => {
+                  const clamped = Math.max(1, Math.min(totalPages, page))
+                  setNotesPage(clamped)
+                  if (typeof window !== 'undefined') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }
+                }
+
+                return (
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-prevu-surface-light bg-prevu-surface/60">
+                      <span className="text-xs font-mono text-prevu-text-muted">
+                        Showing{' '}
+                        <span className="text-white font-semibold">
+                          {startIndex + 1}–{Math.min(startIndex + NOTES_PER_PAGE, flattened.length)}
+                        </span>{' '}
+                        of <span className="text-white font-semibold">{flattened.length}</span> PDFs
+                      </span>
+                      <span className="text-xs font-mono font-semibold text-cyan-300">
+                        Page {currentPage} of {totalPages}
+                      </span>
                     </div>
-                  ))}
-              </div>
+
+                    {pagedGroups.map(group => (
+                      <div key={group.title} className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-base sm:text-lg font-bold text-white">{group.title}</h3>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${group.accent}`}>
+                            {group.totalInGroup} PDF{group.totalInGroup > 1 ? 's' : ''}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {group.items.map(note => {
+                            const displayTitle = note.original_filename
+                              .replace(/\.pdf$/i, '')
+                              .replace(/_/g, ' ')
+                            return (
+                              <div
+                                key={note.id}
+                                className="p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-4"
+                              >
+                                <div className="space-y-2">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${group.accent}`}>
+                                      {note.unit || 'CBT Note'}
+                                    </span>
+                                    <span className="text-[11px] font-mono text-prevu-text-muted">
+                                      {note.exam_year || 2026}
+                                    </span>
+                                  </div>
+                                  <h4 className="text-sm sm:text-base font-bold text-white leading-snug">
+                                    {displayTitle}
+                                  </h4>
+                                </div>
+
+                                <div className="pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
+                                  <a
+                                    href={`/api/preview/${note.id}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:text-white transition-colors flex items-center justify-center gap-1.5"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                    <span>Preview</span>
+                                  </a>
+                                  <a
+                                    href={`/api/download/${note.id}`}
+                                    className="h-9 px-3 rounded-xl text-xs font-semibold bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white hover:border-white/20 transition-colors flex items-center justify-center gap-1.5"
+                                  >
+                                    <Download className="w-3.5 h-3.5" />
+                                    <span>Download</span>
+                                  </a>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+
+                    {totalPages > 1 && (
+                      <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-prevu-surface-light/60">
+                        <button
+                          type="button"
+                          onClick={() => goToPage(currentPage - 1)}
+                          disabled={currentPage <= 1}
+                          className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-prevu-surface-light bg-prevu-surface text-white hover:border-cyan-500/50 hover:text-cyan-300 disabled:opacity-40 disabled:pointer-events-none transition-colors inline-flex items-center gap-1.5"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                          <span>Previous</span>
+                        </button>
+
+                        <div className="flex flex-wrap items-center justify-center gap-1.5">
+                          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(pageNum => (
+                            <button
+                              key={pageNum}
+                              type="button"
+                              onClick={() => goToPage(pageNum)}
+                              className={`h-9 min-w-[36px] px-2.5 rounded-xl text-xs font-mono font-bold transition-colors border ${
+                                pageNum === currentPage
+                                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50'
+                                  : 'bg-prevu-surface/70 text-prevu-text-muted border-prevu-surface-light hover:text-white hover:border-white/20'
+                              }`}
+                            >
+                              {pageNum}
+                            </button>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => goToPage(currentPage + 1)}
+                          disabled={currentPage >= totalPages}
+                          className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-prevu-surface-light bg-prevu-surface text-white hover:border-cyan-500/50 hover:text-cyan-300 disabled:opacity-40 disabled:pointer-events-none transition-colors inline-flex items-center gap-1.5"
+                        >
+                          <span>Next</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )
+              })()
             )}
           </motion.div>
         )}

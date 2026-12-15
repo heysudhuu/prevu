@@ -681,8 +681,13 @@ export default function CbtExamRunner({
           
           {/* Subject & Code info */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 font-mono font-bold text-xs shrink-0">
-              CBT
+            <div className="w-8 h-8 rounded-xl bg-[#0d1117] border border-emerald-500/30 flex items-center justify-center overflow-hidden shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/prevu-icon.svg"
+                alt="Prevu"
+                className="w-6 h-6"
+              />
             </div>
             <div>
               <h2 className="text-xs sm:text-sm font-bold text-white tracking-tight truncate max-w-[220px] sm:max-w-md">

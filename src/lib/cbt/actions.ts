@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { CbtAttemptHistoryRecord, CbtLeaderboardEntry, CbtUserAnswer, CbtQuestionReport, CbtSubjectOverride, CbtQuestionOverride } from './types'
 import { CBT_SUBJECTS } from './cbtRegistry'
+import { LOCAL_CBT_NOTE_SPECS } from './cbtNotesResources'
 import { calculateArenaScore, sortLeaderboardEntries } from './ranking'
 import {
   getStoredSubjectOverrides,
@@ -1225,6 +1226,14 @@ export interface CbtNoteResource {
  * Fetch approved CBT Notes / AMCAT preparation resources from Supabase.
  */
 export async function getCbtNotesResources(): Promise<CbtNoteResource[]> {
+  const localNotes: CbtNoteResource[] = LOCAL_CBT_NOTE_SPECS.map(spec => ({
+    id: spec.id,
+    original_filename: spec.filename,
+    unit: 'CBT Question Bank',
+    exam_type_id: null,
+    exam_year: 2026,
+  }))
+
   try {
     const supabase = getSupabaseAdmin()
     const { data: subject } = await supabase
@@ -1233,7 +1242,7 @@ export async function getCbtNotesResources(): Promise<CbtNoteResource[]> {
       .eq('code', 'AMCAT-CBT')
       .maybeSingle()
 
-    if (!subject) return []
+    if (!subject) return localNotes
 
     const { data, error } = await supabase
       .from('resources')
@@ -1242,10 +1251,17 @@ export async function getCbtNotesResources(): Promise<CbtNoteResource[]> {
       .eq('status', 'approved')
       .order('created_at', { ascending: true })
 
-    if (error || !data) return []
-    return data as CbtNoteResource[]
+    if (error || !data) return localNotes
+    const dbNotes = data as CbtNoteResource[]
+    const existingNames = new Set(
+      dbNotes.map(n => (n.original_filename || '').toLowerCase())
+    )
+    const missingLocal = localNotes.filter(
+      n => !existingNames.has(n.original_filename.toLowerCase())
+    )
+    return [...dbNotes, ...missingLocal]
   } catch {
-    return []
+    return localNotes
   }
 }
 

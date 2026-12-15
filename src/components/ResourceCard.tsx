@@ -152,6 +152,7 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
               className="block group/thumb"
             >
               <DocumentThumbnail
+                resourceId={resource.id}
                 src={showRealThumb ? docThumbUrl : null}
                 alt={displayTitle}
                 examName={examName}

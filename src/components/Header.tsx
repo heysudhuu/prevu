@@ -4,7 +4,6 @@ import { authAdmin } from '@/lib/firebase/server'
 import { isSuperAdminEmail } from '@/lib/auth/admin-check'
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 import HeaderNav from '@/components/HeaderNav'
-import { Terminal } from 'lucide-react'
 import SemesterSwitcherPill from '@/components/navigation/SemesterSwitcherPill'
 import LiveExamRadarRibbon from '@/components/navigation/LiveExamRadarRibbon'
 import ThemeSwitcherDropdown from '@/components/theme/ThemeSwitcherDropdown'
@@ -75,13 +74,18 @@ export default async function Header() {
           <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
             <Link 
               href="/" 
-              className="group font-mono text-base sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5 sm:gap-2 hover:text-emerald-400 transition-colors shrink-0"
+              className="group font-mono text-base sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5 sm:gap-2 hover:opacity-90 transition-opacity shrink-0"
               title="Prevu Academic Repository"
             >
-              <div className="w-7 h-7 rounded-lg bg-[#238636] flex items-center justify-center text-white shadow-md shadow-[#238636]/40 group-hover:scale-105 transition-transform shrink-0">
-                <Terminal className="w-3.5 h-3.5 text-white" />
-              </div>
-              <span className="font-extrabold tracking-tight">prevu</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/prevu-icon.svg"
+                alt="Prevu"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform shrink-0"
+              />
+              <span className="font-black tracking-tight text-white">
+                PRE<span className="text-[#10b981]">VU_</span>
+              </span>
             </Link>
 
             <span className="hidden sm:inline text-[#30363d] font-mono text-xs select-none">/</span>

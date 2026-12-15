@@ -323,6 +323,9 @@ export interface PreparedUploadFile {
   signedUrl: string
   token: string
   mimeType: string
+  thumbnailPath?: string
+  thumbnailSignedUrl?: string
+  thumbnailToken?: string
 }
 
 export interface PrepareDirectUploadResponse {
@@ -347,6 +350,7 @@ export interface CompleteDirectUploadInput {
     filePath: string
     displayName: string
     mimeType: string
+    thumbnailPath?: string | null
   }>
 }
 
@@ -570,6 +574,22 @@ export async function prepareDirectUpload(
         return { error: `Failed to initialize storage for "${cur.name}": ${signError?.message || 'Storage error'}` }
       }
 
+      let thumbnailPath: string | undefined
+      let thumbnailSignedUrl: string | undefined
+      let thumbnailToken: string | undefined
+
+      if (['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
+        const candidateThumbPath = `thumbnails/${uuidv4()}.jpg`
+        const { data: thumbSigned, error: thumbSignErr } = await supabase.storage
+          .from('resources')
+          .createSignedUploadUrl(candidateThumbPath)
+        if (!thumbSignErr && thumbSigned) {
+          thumbnailPath = candidateThumbPath
+          thumbnailSignedUrl = thumbSigned.signedUrl
+          thumbnailToken = thumbSigned.token
+        }
+      }
+
       const displayName = incomingFiles.length > 1
         ? `${cur.name} (Part ${i + 1} of ${incomingFiles.length})`
         : cur.name
@@ -580,7 +600,10 @@ export async function prepareDirectUpload(
         filePath,
         signedUrl: signedData.signedUrl,
         token: signedData.token,
-        mimeType
+        mimeType,
+        thumbnailPath,
+        thumbnailSignedUrl,
+        thumbnailToken
       })
     }
 
@@ -650,7 +673,8 @@ export async function completeDirectUpload(
           file_hash: `${input.fileHash}-${i}`,
           uploaded_by: decoded.uid,
           status: status,
-          unit: input.unit || null
+          unit: input.unit || null,
+          thumbnail_path: f.thumbnailPath || null
         })
 
       if (dbError) {

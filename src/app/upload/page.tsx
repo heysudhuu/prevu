@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/Button'
 import { getFormDataOptions, checkHashExists, uploadResource, prepareDirectUpload, completeDirectUpload, uploadExternalLinkResource } from './actions'
 import { createClient } from '@/utils/supabase/client'
+import { generateResourceThumbnailBlob } from '@/lib/pdf/browserThumbnail'
 import { 
   Upload, AlertCircle, Sparkles, BookOpen, Layers, Eye, FileText, 
   CheckCircle2, CloudUpload, Clipboard, Loader2, ShieldCheck, Check, 
@@ -848,6 +849,7 @@ function UploadFormContent() {
       // 2. Direct upload each file from browser straight to Supabase Storage with real-time byte progress
       const supabase = createClient()
       let accumulatedBytesFromCompletedFiles = 0
+      const uploadedThumbnailPaths: Record<string, string> = {}
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i]
@@ -883,6 +885,35 @@ function UploadFormContent() {
 
         accumulatedBytesFromCompletedFiles += file.size
         setTotalBytesUploaded(accumulatedBytesFromCompletedFiles)
+
+        // Generate & upload page-1 JPEG thumbnail in the browser (non-blocking fallback)
+        if (prepared.thumbnailPath && prepared.thumbnailSignedUrl && prepared.thumbnailToken) {
+          setUploadProgressText(`Generating thumbnail for ${file.name}...`)
+          const thumbBlob = await generateResourceThumbnailBlob(file)
+          if (thumbBlob) {
+            const thumbFile = new File([thumbBlob], 'thumbnail.jpg', { type: 'image/jpeg' })
+            const { error: thumbErr } = await supabase.storage
+              .from('resources')
+              .uploadToSignedUrl(prepared.thumbnailPath, prepared.thumbnailToken, thumbFile, {
+                contentType: 'image/jpeg',
+                cacheControl: '31536000',
+                upsert: false,
+              })
+            if (!thumbErr) {
+              uploadedThumbnailPaths[prepared.filePath] = prepared.thumbnailPath
+            } else {
+              const putThumb = await fetch(prepared.thumbnailSignedUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'image/jpeg' },
+                body: thumbBlob,
+              })
+              if (putThumb.ok) {
+                uploadedThumbnailPaths[prepared.filePath] = prepared.thumbnailPath
+              }
+            }
+          }
+        }
+
         setFileProgressMap(prev => ({
           ...prev,
           [file.name]: 100
@@ -903,7 +934,8 @@ function UploadFormContent() {
         files: prepareResult.preparedFiles.map(p => ({
           filePath: p.filePath,
           displayName: p.displayName,
-          mimeType: p.mimeType
+          mimeType: p.mimeType,
+          thumbnailPath: uploadedThumbnailPaths[p.filePath] || null
         }))
       })
 

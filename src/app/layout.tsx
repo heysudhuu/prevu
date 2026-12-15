@@ -17,7 +17,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_NEW_SITE_URL ||
-  "https://prevu.prevu.workers.dev"
+  "https://prevutech.in"
 ).replace(/\/$/, "");
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     description: "Student-run repository of Previous Year Questions (PYQs), study notes, reappear guides, and interactive CBT mock tests for BE-CSE at Chandigarh University.",
     images: [
       {
-        url: "/hero-bg.jpg",
+        url: "/images/prevu-logo.jpg",
         width: 1200,
         height: 630,
         alt: "Prevu — BE-CSE Exam Resources & CBT Arena",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Prevu | BE-CSE Exam Resources & CBT Arena",
     description: "Student-run repository of Previous Year Questions (PYQs), study notes, reappear guides, and interactive CBT mock tests for BE-CSE at Chandigarh University.",
-    images: ["/hero-bg.jpg"],
+    images: ["/images/prevu-logo.jpg"],
   },
 };
 

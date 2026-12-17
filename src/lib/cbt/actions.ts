@@ -1220,6 +1220,10 @@ export interface CbtNoteResource {
   unit: string | null
   exam_type_id: number | null
   exam_year: number | null
+  thumbnail_path?: string | null
+  file_path?: string | null
+  subject_code?: string | null
+  semester?: number | null
 }
 
 /**
@@ -1232,6 +1236,10 @@ export async function getCbtNotesResources(): Promise<CbtNoteResource[]> {
     unit: 'CBT Question Bank',
     exam_type_id: null,
     exam_year: 2026,
+    thumbnail_path: `/cbt-thumbs/${spec.id}.jpg`,
+    file_path: `/cbt-notes/${spec.filename}`,
+    subject_code: spec.code,
+    semester: spec.semester,
   }))
 
   try {
@@ -1246,7 +1254,7 @@ export async function getCbtNotesResources(): Promise<CbtNoteResource[]> {
 
     const { data, error } = await supabase
       .from('resources')
-      .select('id, original_filename, unit, exam_type_id, exam_year')
+      .select('id, original_filename, unit, exam_type_id, exam_year, thumbnail_path, file_path')
       .eq('subject_id', subject.id)
       .eq('status', 'approved')
       .order('created_at', { ascending: true })

@@ -71,10 +71,14 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
 
     const rawFileName = (resource.original_filename || resource.file_path || '').replace(/\s*\([^)]*\)\s*$/, '').trim()
     const fileExt = (rawFileName.split('.').pop() || '').toLowerCase()
+    const isLocalStaticPdf = Boolean(typeof resource.file_path === 'string' && resource.file_path.startsWith('/cbt-notes/'))
     const hasGeneratedThumb = Boolean(resource.thumbnail_path)
     const isImageDoc = !externalUrl && ['jpg', 'jpeg', 'png', 'webp'].includes(fileExt)
     const showRealThumb = !isYouTube && !isGDrive && (hasGeneratedThumb || isImageDoc)
-    const docThumbUrl = `/api/preview/${resource.id}?thumb=1${hasGeneratedThumb ? '&hasThumb=1' : ''}`
+    const docThumbUrl =
+      typeof resource.thumbnail_path === 'string' && resource.thumbnail_path.startsWith('/')
+        ? resource.thumbnail_path
+        : `/api/preview/${resource.id}?thumb=1${hasGeneratedThumb ? '&hasThumb=1' : ''}`
     const docFormatLabel = isGDrive
       ? 'DRIVE'
       : ['docx', 'doc'].includes(fileExt)
@@ -146,13 +150,14 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
             </a>
           ) : (
             <Link
-              href={externalUrl || `/paper/${resource.id}`}
-              target={externalUrl ? '_blank' : undefined}
-              rel={externalUrl ? 'noopener noreferrer' : undefined}
+              href={externalUrl || (isLocalStaticPdf ? resource.file_path : `/paper/${resource.id}`)}
+              target={externalUrl || isLocalStaticPdf ? '_blank' : undefined}
+              rel={externalUrl || isLocalStaticPdf ? 'noopener noreferrer' : undefined}
               className="block group/thumb"
             >
               <DocumentThumbnail
                 resourceId={resource.id}
+                pdfUrl={isLocalStaticPdf ? resource.file_path : undefined}
                 src={showRealThumb ? docThumbUrl : null}
                 alt={displayTitle}
                 examName={examName}
@@ -170,6 +175,10 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
             <CardTitle className="text-sm font-bold line-clamp-2 text-white/95 group-hover:text-emerald-300 transition-colors leading-snug">
               {externalUrl ? (
                 <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  {displayTitle}
+                </a>
+              ) : isLocalStaticPdf ? (
+                <a href={resource.file_path} target="_blank" rel="noopener noreferrer" className="hover:underline">
                   {displayTitle}
                 </a>
               ) : (

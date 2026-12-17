@@ -18,14 +18,14 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   }
 
   if (!baseUrl) {
-    baseUrl = (process.env.NEXT_PUBLIC_NEW_SITE_URL || 'https://prevu.prevu.workers.dev').replace(/\/$/, '')
+    baseUrl = (process.env.NEXT_PUBLIC_NEW_SITE_URL || 'https://prevutech.in').replace(/\/$/, '')
   }
 
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/', '/api/'],
+      disallow: ['/admin/', '/api/', '/dashboard', '/profile', '/onboarding', '/verify-email', '/upload', '/auth/'],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   }

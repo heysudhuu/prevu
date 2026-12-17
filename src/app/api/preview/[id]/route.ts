@@ -70,7 +70,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         },
       })
     } catch {
-      // Fall through if file missing
+      // On Cloudflare Workers / edge runtimes, public/ assets are served statically, not via fs.
+      const staticAssetUrl = new URL(`/cbt-notes/${encodeURIComponent(localCbtNote.filename)}`, request.url)
+      return NextResponse.redirect(staticAssetUrl, 302)
     }
   }
 

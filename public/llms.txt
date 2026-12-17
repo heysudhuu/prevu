@@ -1,28 +1,33 @@
 # Prevu
 
-> Student-run academic repository and exam preparation platform for BE-CSE students at Chandigarh University (CU), providing Previous Year Questions (PYQs), study materials, reappear resources, and interactive Computer-Based Tests (CBT).
+> Student-run academic repository and exam preparation platform for BE-CSE students at Chandigarh University (CU), providing Previous Year Questions (PYQs), Study Hub materials, reappear resources, SGPA/CGPA academic calculator, and interactive Computer-Based Tests (CBT) with Open Elective & UHV-1 MCQ banks.
 
-- Primary Site (Cloudflare): https://prevu.prevu.workers.dev
+- Primary Site: https://prevutech.in
+- Mirror Site (Cloudflare): https://prevu.prevu.workers.dev
 - Mirror Site (Vercel): https://prevu-psi.vercel.app
 
 ## Core Study & Exam Archives
-- [Browse PYQs](https://prevu.prevu.workers.dev/browse): Search and filter MST-1, MST-2, and EST Previous Year Question papers by semester, subject, and exam type.
-- [Subjects Directory](https://prevu.prevu.workers.dev/subjects): Explore semester-wise BE-CSE subjects, syllabi, and subject study kits.
-- [Study Materials](https://prevu.prevu.workers.dev/study-material): Curated lecture notes, unit handouts, lab manuals, and reference PDFs.
-- [Reappear Hub](https://prevu.prevu.workers.dev/reappear): Dedicated question banks and preparation resources for reappear exams.
-- [Exam Prep](https://prevu.prevu.workers.dev/exam-prep): Focused exam preparation guides, high-yield topics, and pattern breakdowns.
+- [Browse PYQs](https://prevutech.in/browse): Search and filter MST-1, MST-2, and EST Previous Year Question papers by semester, subject, and exam type.
+- [Subjects Directory](https://prevutech.in/subjects): Explore semester-wise BE-CSE subjects, syllabi, and subject study kits.
+- [Study Hub & Materials](https://prevutech.in/study-material): Curated PYQs, lecture notes & assignments, reference books, YouTube playlists, and Drive resources.
+- [Reappear Hub](https://prevutech.in/reappear): Dedicated question banks and preparation resources for reappear exams.
+- [Exam Prep](https://prevutech.in/exam-prep): Focused exam preparation guides, high-yield topics, and pattern breakdowns.
+- [Offline Vault](https://prevutech.in/vault): Access saved Chandigarh University BE-CSE question papers offline.
 
-## Interactive Practice & Planning
-- [CBT Arena](https://prevu.prevu.workers.dev/cbt): Timed Computer-Based Test simulator with subject-wise MCQs, instant scoring, explanations, and leaderboards.
-- [Contribute CBT Questions](https://prevu.prevu.workers.dev/cbt/contribute): Submit new MCQs or propose CBT subjects for community review.
-- [Study Planner](https://prevu.prevu.workers.dev/study-planner): Plan exam revision schedules and track subject readiness.
-- [Leaderboard](https://prevu.prevu.workers.dev/leaderboard): Top student contributors and CBT Arena performers.
+## Interactive Practice, Calculators & Planning
+- [CBT Arena](https://prevutech.in/cbt): Timed Computer-Based Test simulator with Core CS, UHV-1, AMCAT, and 29+ Open Elective MCQ banks, instant scoring, explanations, and leaderboards.
+- [CBT MCQ Notes & Question Banks](https://prevutech.in/cbt/notes): Downloadable AMCAT, Core CS, UHV-1, and Open Elective MCQ compendiums and practice worksheets.
+- [Contribute CBT Questions](https://prevutech.in/cbt/contribute): Submit new MCQs or propose CBT subjects for community review.
+- [CU Academic Calculator](https://prevutech.in/calculator): Calculate internal, external, online CBT, hybrid, and practical marks alongside SGPA & CGPA estimation and printable reports.
+- [Study Planner](https://prevutech.in/study-planner): Plan exam revision schedules and track subject readiness.
+- [Leaderboard](https://prevutech.in/leaderboard): Top student contributors and CBT Arena performers.
 
-## Community & Submissions
-- [Upload Resources](https://prevu.prevu.workers.dev/upload): Submit PYQs, notes, and study materials for moderation and publication.
-- [Paper Requests](https://prevu.prevu.workers.dev/requests): Request missing question papers or study resources from the community.
-- [Faculty Directory](https://prevu.prevu.workers.dev/faculty): Browse faculty information and academic contacts.
+## Community, Submissions & Legal
+- [Upload Resources](https://prevutech.in/upload): Submit PYQs, notes, and study materials with automatic PDF thumbnails for moderation and publication.
+- [Paper Requests](https://prevutech.in/requests): Request missing question papers or study resources from the community.
+- [Faculty Directory](https://prevutech.in/faculty): Browse faculty information and academic contacts.
+- [Privacy & Data Consent](https://prevutech.in/privacy): Data collection transparency, CU UID verification details, and cookie consent preferences.
 
 ## Machine-Readable Discovery
-- [Sitemap](https://prevu.prevu.workers.dev/sitemap.xml): Full XML index of public pages, subject hubs, and approved question papers.
-- [Robots](https://prevu.prevu.workers.dev/robots.txt): Crawler directives for public and private routes.
+- [Sitemap](https://prevutech.in/sitemap.xml): Full XML index of public pages, subject hubs, and approved question papers.
+- [Robots](https://prevutech.in/robots.txt): Crawler directives for public and private routes.

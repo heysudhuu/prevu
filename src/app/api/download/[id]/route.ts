@@ -84,7 +84,28 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         },
       })
     } catch {
-      // Fall through if file missing
+      try {
+        const staticAssetUrl = new URL(`/cbt-notes/${encodeURIComponent(localCbtNote.filename)}`, request.url)
+        const assetRes = await fetch(staticAssetUrl)
+        if (assetRes.ok) {
+          const arrayBuffer = await assetRes.arrayBuffer()
+          return new NextResponse(arrayBuffer, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Content-Disposition': `attachment; filename="${localCbtNote.filename}"`,
+              'Cache-Control': 'private, max-age=3600',
+              'X-Content-Type-Options': 'nosniff',
+            },
+          })
+        }
+      } catch {
+        // Fallback redirect below
+      }
+      return NextResponse.redirect(
+        new URL(`/cbt-notes/${encodeURIComponent(localCbtNote.filename)}`, request.url),
+        302
+      )
     }
   }
 

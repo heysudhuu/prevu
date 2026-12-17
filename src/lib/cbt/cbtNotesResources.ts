@@ -340,7 +340,7 @@ export const CBT_NOTES_LOCAL_RESOURCES = LOCAL_CBT_NOTE_SPECS.map((spec, idx) =>
   file_path: `/cbt-notes/${spec.filename}`,
   file_type: 'pdf',
   original_filename: spec.filename,
-  thumbnail_path: null,
+  thumbnail_path: `/cbt-thumbs/${spec.id}.jpg`,
   created_at: '2026-12-12T00:00:00.000Z',
   download_count: 0,
   subject_id: 9000 + idx,

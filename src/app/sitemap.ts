@@ -16,7 +16,7 @@ async function resolveBaseUrl(): Promise<string> {
   } catch {
     // fallback below
   }
-  return (process.env.NEXT_PUBLIC_NEW_SITE_URL || 'https://prevu.prevu.workers.dev').replace(/\/$/, '')
+  return (process.env.NEXT_PUBLIC_NEW_SITE_URL || 'https://prevutech.in').replace(/\/$/, '')
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -41,6 +41,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/cbt/notes`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/calculator`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/study-material`,
@@ -85,12 +97,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/upload`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
       url: `${baseUrl}/requests`,
       lastModified: now,
       changeFrequency: 'daily',
@@ -103,16 +109,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     {
-      url: `${baseUrl}/login`,
+      url: `${baseUrl}/vault`,
       lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.4,
+      changeFrequency: 'weekly',
+      priority: 0.6,
     },
     {
-      url: `${baseUrl}/signup`,
+      url: `${baseUrl}/privacy`,
       lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.4,
+      priority: 0.3,
     },
   ]
 
@@ -121,8 +127,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const [{ data: papers }, { data: subjects }] = await Promise.all([
       supabase
-        .from('papers')
-        .select('id, updated_at, created_at')
+        .from('resources')
+        .select('id, created_at')
         .eq('status', 'approved')
         .limit(1000),
       supabase
@@ -134,7 +140,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const paperRoutes: MetadataRoute.Sitemap = (papers || []).map((paper) => ({
       url: `${baseUrl}/paper/${paper.id}`,
-      lastModified: new Date(paper.updated_at || paper.created_at || Date.now()),
+      lastModified: new Date(paper.created_at || Date.now()),
       changeFrequency: 'weekly',
       priority: 0.8,
     }))

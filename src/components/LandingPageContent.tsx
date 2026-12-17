@@ -33,15 +33,27 @@ import {
   Activity,
   Calculator
 } from 'lucide-react'
-import InteractiveTerminalConsole from '@/components/terminal/InteractiveTerminalConsole'
 import ElasticSearchBar from '@/components/search/ElasticSearchBar'
-import AcademicCommitSnake from '@/components/landing/AcademicCommitSnake'
-import CursorGrid from '@/components/ui/CursorGrid'
-import CurvedLoop from '@/components/ui/CurvedLoop'
 import { RealLiveLog, RealPlatformStats, RealPeerReview } from '@/app/actions/homepage'
 import { LeaderboardUser } from '@/app/leaderboard/actions'
 import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
 
+const InteractiveTerminalConsole = dynamic(
+  () => import('@/components/terminal/InteractiveTerminalConsole'),
+  { ssr: false }
+)
+const AcademicCommitSnake = dynamic(
+  () => import('@/components/landing/AcademicCommitSnake'),
+  { ssr: false }
+)
+const CursorGrid = dynamic(
+  () => import('@/components/ui/CursorGrid'),
+  { ssr: false }
+)
+const CurvedLoop = dynamic(
+  () => import('@/components/ui/CurvedLoop'),
+  { ssr: false }
+)
 const PDFViewerModal = dynamic(() => import('@/components/preview/PDFViewerModal'), {
   ssr: false
 })

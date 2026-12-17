@@ -22,6 +22,11 @@ const CookieConsent = dynamic(
   { ssr: false }
 )
 
+const AuthListener = dynamic(
+  () => import('@/components/auth/AuthListener'),
+  { ssr: false }
+)
+
 export default function RootOverlays() {
   return (
     <>
@@ -29,6 +34,7 @@ export default function RootOverlays() {
       <PWAProvider />
       <GlobalDownloadFeedbackToast />
       <CookieConsent />
+      <AuthListener />
     </>
   )
 }

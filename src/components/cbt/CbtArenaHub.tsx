@@ -41,6 +41,7 @@ import {
   ExternalLink
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import DocumentThumbnail from '@/components/DocumentThumbnail'
 import CbtExamConfigModal from './CbtExamConfigModal'
 import CbtExamRunner from './CbtExamRunner'
 import CbtFrontLeaderboard from './CbtFrontLeaderboard'
@@ -891,11 +892,44 @@ export default function CbtArenaHub({
                             const displayTitle = note.original_filename
                               .replace(/\.pdf$/i, '')
                               .replace(/_/g, ' ')
+                            const isLocalStaticPdf = Boolean(note.file_path?.startsWith('/cbt-notes/'))
+                            const previewHref = isLocalStaticPdf
+                              ? note.file_path!
+                              : `/api/preview/${note.id}`
+                            const thumbSrc = note.thumbnail_path
+                              ? note.thumbnail_path.startsWith('/')
+                                ? note.thumbnail_path
+                                : `/api/preview/${note.id}?thumb=1&hasThumb=1`
+                              : null
+                            const subjectCode =
+                              note.subject_code ||
+                              displayTitle.match(/^[A-Z]{2,5}-?\d{2,4}/)?.[0] ||
+                              'CBT'
                             return (
                               <div
                                 key={note.id}
-                                className="p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-4"
+                                className="p-4 sm:p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-3.5"
                               >
+                                <a
+                                  href={previewHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="block group/thumb"
+                                  title={`Preview ${displayTitle}`}
+                                >
+                                  <DocumentThumbnail
+                                    resourceId={note.id}
+                                    pdfUrl={isLocalStaticPdf ? note.file_path! : undefined}
+                                    src={thumbSrc}
+                                    alt={displayTitle}
+                                    examName={note.unit || 'CBT Note'}
+                                    examYear={note.exam_year || 2026}
+                                    subjectCode={subjectCode}
+                                    semester={note.semester || 1}
+                                    docFormatLabel="PDF"
+                                  />
+                                </a>
+
                                 <div className="space-y-2">
                                   <div className="flex items-center justify-between gap-2">
                                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${group.accent}`}>
@@ -905,14 +939,14 @@ export default function CbtArenaHub({
                                       {note.exam_year || 2026}
                                     </span>
                                   </div>
-                                  <h4 className="text-sm sm:text-base font-bold text-white leading-snug">
+                                  <h4 className="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">
                                     {displayTitle}
                                   </h4>
                                 </div>
 
                                 <div className="pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
                                   <a
-                                    href={`/api/preview/${note.id}`}
+                                    href={previewHref}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:text-white transition-colors flex items-center justify-center gap-1.5"

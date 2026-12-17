@@ -91,7 +91,7 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
 
     return (
       <Card
-        className={`w-full flex flex-col justify-between h-full group transition-all duration-200 bg-prevu-surface/85 border border-prevu-surface-light/90 hover:border-prevu-accent/45 rounded-xl ${
+        className={`w-full flex flex-col justify-between h-full group transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:-translate-y-1 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-prevu-surface/85 border border-prevu-surface-light/90 hover:border-prevu-accent/45 rounded-xl ${
           isAdmin ? 'hover:shadow-lg hover:shadow-purple-500/10' : 'hover:shadow-lg hover:shadow-black/30'
         }`}
       >

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import { CbtSubject } from '@/lib/cbt/types'
 import {
   Sparkles,
@@ -47,6 +48,7 @@ export default function CbtExamConfigModal({
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopicId)
 
   const [isMounted, setIsMounted] = useState(false)
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     setIsMounted(true)
@@ -170,11 +172,17 @@ export default function CbtExamConfigModal({
   if (!isMounted) return null
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in"
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/85 backdrop-blur-md"
       onClick={onClose}
     >
-      <div
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
         className={`relative w-full ${
           hasTopics ? 'max-w-5xl' : 'max-w-3xl'
         } max-h-[92dvh] flex flex-col bg-prevu-surface border-t sm:border border-prevu-surface-light rounded-t-3xl sm:rounded-3xl shadow-2xl text-prevu-text overflow-hidden`}
@@ -470,8 +478,8 @@ export default function CbtExamConfigModal({
             </div>
           </div>
         </form>
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   )
 }

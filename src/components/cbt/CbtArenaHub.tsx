@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   ensureSubjectQuestionsLoaded,
   generateTestQuestions,
@@ -74,6 +74,9 @@ export default function CbtArenaHub({
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [notesPage, setNotesPage] = useState<number>(1)
+  const [notesSearch, setNotesSearch] = useState('')
+  const [notesCategory, setNotesCategory] = useState<string>('All')
+  const prefersReducedMotion = useReducedMotion()
 
   const [drawerSubjectCode, setDrawerSubjectCode] = useState<string | null>(null)
   const [leaderboardTargetCode, setLeaderboardTargetCode] = useState<string | null>(null)
@@ -421,30 +424,44 @@ export default function CbtArenaHub({
             <button
               type="button"
               onClick={() => setActiveWorkspace('portal')}
-              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+              className={`relative px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'portal'
-                  ? 'bg-prevu-accent text-white shadow-lg shadow-prevu-accent/25'
+                  ? 'text-white'
                   : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-              <span>Subjects</span>
+              {activeWorkspace === 'portal' && (
+                <motion.span
+                  layoutId="cbt-workspace-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-prevu-accent shadow-lg shadow-prevu-accent/25"
+                />
+              )}
+              <LayoutGrid className="relative z-10 w-3.5 h-3.5 shrink-0" />
+              <span className="relative z-10">Subjects</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveWorkspace('notes')}
-              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+              className={`relative px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'notes'
-                  ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/25'
+                  ? 'text-black'
                   : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>CBT Notes</span>
+              {activeWorkspace === 'notes' && (
+                <motion.span
+                  layoutId="cbt-workspace-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-cyan-500 shadow-lg shadow-cyan-500/25"
+                />
+              )}
+              <BookOpen className="relative z-10 w-3.5 h-3.5 shrink-0" />
+              <span className="relative z-10">CBT Notes</span>
               {cbtNotes.length > 0 && (
                 <span
-                  className={`hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                  className={`relative z-10 hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
                     activeWorkspace === 'notes'
                       ? 'bg-black/15 text-black font-bold'
                       : 'bg-prevu-surface text-cyan-300'
@@ -458,17 +475,24 @@ export default function CbtArenaHub({
             <button
               type="button"
               onClick={() => setActiveWorkspace('leaderboard')}
-              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+              className={`relative px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'leaderboard'
-                  ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/25'
+                  ? 'text-black'
                   : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <Trophy className="w-3.5 h-3.5 shrink-0" />
-              <span>Rankings</span>
+              {activeWorkspace === 'leaderboard' && (
+                <motion.span
+                  layoutId="cbt-workspace-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-amber-500 shadow-lg shadow-amber-500/25"
+                />
+              )}
+              <Trophy className="relative z-10 w-3.5 h-3.5 shrink-0" />
+              <span className="relative z-10">Rankings</span>
               {totalRankedEntries > 0 && (
                 <span
-                  className={`hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                  className={`relative z-10 hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
                     activeWorkspace === 'leaderboard'
                       ? 'bg-black/15 text-black font-bold'
                       : 'bg-prevu-surface text-amber-300'
@@ -482,16 +506,23 @@ export default function CbtArenaHub({
             <button
               type="button"
               onClick={() => setActiveWorkspace('contribute')}
-              className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+              className={`relative px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeWorkspace === 'contribute'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/25'
+                  ? 'text-white'
                   : 'text-prevu-text-muted hover:text-white hover:bg-white/5'
               }`}
             >
-              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>Add MCQs</span>
+              {activeWorkspace === 'contribute' && (
+                <motion.span
+                  layoutId="cbt-workspace-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-purple-600 shadow-lg shadow-purple-600/25"
+                />
+              )}
+              <PlusCircle className="relative z-10 w-3.5 h-3.5 shrink-0" />
+              <span className="relative z-10">Add MCQs</span>
               <span
-                className={`hidden md:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                className={`relative z-10 hidden md:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
                   activeWorkspace === 'contribute' ? 'bg-white/20 text-white' : 'bg-prevu-surface text-purple-300'
                 }`}
               >
@@ -589,20 +620,29 @@ export default function CbtArenaHub({
             {/* Responsive Subject Cards Grid */}
             {liveFilteredSubjects.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-                {liveFilteredSubjects.map(subject => {
+                {liveFilteredSubjects.map((subject, idx) => {
                   const theme = categoryColors[subject.category] || categoryColors.core
                   const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
                   const topEntry = entries[0] || null
                   const moduleCount = subject.topicsList?.filter(t => t.id !== 'all').length || 0
 
                   return (
-                    <article
+                    <motion.article
                       key={subject.code}
-                      className="group rounded-3xl bg-prevu-surface/85 border border-prevu-surface-light hover:border-prevu-accent/55 transition-all duration-200 overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl hover:-translate-y-0.5"
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+                      transition={{
+                        opacity: { duration: 0.24, ease: [0.23, 1, 0.32, 1], delay: Math.min((idx % 6) * 0.03, 0.18) },
+                        scale: { duration: 0.24, ease: [0.23, 1, 0.32, 1], delay: Math.min((idx % 6) * 0.03, 0.18) },
+                        y: { type: 'spring', stiffness: 380, damping: 28 },
+                      }}
+                      className="group relative rounded-3xl bg-prevu-surface/85 border border-prevu-surface-light hover:border-prevu-accent/55 transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl"
                     >
                       <div>
                         {/* Subtle top gradient strip */}
                         <div className={`h-1.5 w-full bg-gradient-to-r ${theme.gradient}`} />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/[0.06] via-transparent to-emerald-500/[0.04] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
                         <div className="p-5 space-y-3.5">
                           {/* Top Badges Row */}
@@ -700,7 +740,7 @@ export default function CbtArenaHub({
                           <Share2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                    </article>
+                    </motion.article>
                   )
                 })}
               </div>
@@ -742,32 +782,15 @@ export default function CbtArenaHub({
             transition={{ duration: 0.2 }}
             className="space-y-6"
           >
-            <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-cyan-950/50 via-prevu-surface to-prevu-bg border border-cyan-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>AMCAT &amp; Campus CBT Prep</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-black text-white">
-                  CBT Notes, Weekly Guides &amp; Sample Papers
-                </h2>
-                <p className="text-xs sm:text-sm text-prevu-text-muted max-w-2xl">
-                  Official AMCAT 2026 CSE/IT/MCA syllabus, Week 1–4 preparation guides, weekly practice sheets, and sample question papers with answer key.
-                </p>
-              </div>
-              <span className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-prevu-bg border border-prevu-surface-light text-cyan-300 shrink-0">
-                {cbtNotes.length} Resources
-              </span>
-            </div>
-
             {cbtNotes.length === 0 ? (
               <div className="p-10 rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 text-center text-sm text-prevu-text-muted">
                 No CBT notes available yet.
               </div>
             ) : (
               (() => {
-                const NOTES_PER_PAGE = 10
-                const groups = [
+                const NOTES_PER_PAGE = 40
+                const searchNeedle = notesSearch.trim().toLowerCase()
+                const allGroups = [
                   {
                     title: 'Syllabus & Weekly Preparation Guides',
                     badge: 'Guides',
@@ -821,6 +844,26 @@ export default function CbtArenaHub({
                   }
                 ].filter(group => group.items.length > 0)
 
+                const categoryTabs = [
+                  { label: 'All', count: allGroups.reduce((sum, g) => sum + g.items.length, 0) },
+                  ...allGroups.map(g => ({ label: g.badge, count: g.items.length })),
+                ]
+
+                const groups = allGroups
+                  .filter(g => notesCategory === 'All' || g.badge === notesCategory)
+                  .map(g => ({
+                    ...g,
+                    items: searchNeedle
+                      ? g.items.filter(n => {
+                          const name = n.original_filename.replace(/\.pdf$/i, '').replace(/_/g, ' ').toLowerCase()
+                          const unit = (n.unit || '').toLowerCase()
+                          const code = (n.subject_code || '').toLowerCase()
+                          return name.includes(searchNeedle) || unit.includes(searchNeedle) || code.includes(searchNeedle)
+                        })
+                      : g.items,
+                  }))
+                  .filter(group => group.items.length > 0)
+
                 const flattened = groups.flatMap(g =>
                   g.items.map(note => ({
                     note,
@@ -865,6 +908,74 @@ export default function CbtArenaHub({
 
                 return (
                   <div className="space-y-6">
+                    {/* Quick Search & Category Filter Pills */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/70">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {categoryTabs.map(tab => {
+                          const active = notesCategory === tab.label
+                          return (
+                            <button
+                              key={tab.label}
+                              type="button"
+                              onClick={() => {
+                                setNotesCategory(tab.label)
+                                setNotesPage(1)
+                              }}
+                              className={`relative px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                active
+                                  ? 'text-white'
+                                  : 'text-prevu-text-muted hover:text-white bg-prevu-bg/60 border border-prevu-surface-light/70'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="cbt-notes-category-pill"
+                                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                  className="absolute inset-0 rounded-xl bg-cyan-500/20 border border-cyan-400/50 shadow-[0_0_16px_rgba(34,211,238,0.18)]"
+                                />
+                              )}
+                              <span className="relative z-10">{tab.label}</span>
+                              <span className="relative z-10 text-[10px] font-mono opacity-80">{tab.count}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+
+                      <div className="relative w-full lg:w-72 shrink-0">
+                        <Search className="w-3.5 h-3.5 text-prevu-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={notesSearch}
+                          onChange={(e) => {
+                            setNotesSearch(e.target.value)
+                            setNotesPage(1)
+                          }}
+                          placeholder="Filter PDFs by code or topic..."
+                          className="w-full h-9 pl-8 pr-8 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs text-white placeholder:text-prevu-text-muted focus:outline-none focus:border-cyan-400/60 transition-colors"
+                        />
+                        {notesSearch && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotesSearch('')
+                              setNotesPage(1)
+                            }}
+                            aria-label="Clear search"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-prevu-text-muted hover:text-white cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {flattened.length === 0 ? (
+                      <div className="p-10 rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 text-center space-y-2">
+                        <p className="text-sm font-semibold text-white">No matching CBT PDFs found</p>
+                        <p className="text-xs text-prevu-text-muted">Try clearing your search or switching back to All categories.</p>
+                      </div>
+                    ) : (
+                      <>
                     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-prevu-surface-light bg-prevu-surface/60">
                       <span className="text-xs font-mono text-prevu-text-muted">
                         Showing{' '}
@@ -878,96 +989,141 @@ export default function CbtArenaHub({
                       </span>
                     </div>
 
-                    {pagedGroups.map(group => (
-                      <div key={group.title} className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-base sm:text-lg font-bold text-white">{group.title}</h3>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${group.accent}`}>
-                            {group.totalInGroup} PDF{group.totalInGroup > 1 ? 's' : ''}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {group.items.map(note => {
-                            const displayTitle = note.original_filename
-                              .replace(/\.pdf$/i, '')
-                              .replace(/_/g, ' ')
-                            const isLocalStaticPdf = Boolean(note.file_path?.startsWith('/cbt-notes/'))
-                            const previewHref = isLocalStaticPdf
-                              ? note.file_path!
-                              : `/api/preview/${note.id}`
-                            const thumbSrc = note.thumbnail_path
-                              ? note.thumbnail_path.startsWith('/')
-                                ? note.thumbnail_path
-                                : `/api/preview/${note.id}?thumb=1&hasThumb=1`
-                              : null
-                            const subjectCode =
-                              note.subject_code ||
-                              displayTitle.match(/^[A-Z]{2,5}-?\d{2,4}/)?.[0] ||
-                              'CBT'
-                            return (
-                              <div
-                                key={note.id}
-                                className="p-4 sm:p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-3.5"
-                              >
-                                <a
-                                  href={previewHref}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block group/thumb"
-                                  title={`Preview ${displayTitle}`}
-                                >
-                                  <DocumentThumbnail
-                                    resourceId={note.id}
-                                    pdfUrl={isLocalStaticPdf ? note.file_path! : undefined}
-                                    src={thumbSrc}
-                                    alt={displayTitle}
-                                    examName={note.unit || 'CBT Note'}
-                                    examYear={note.exam_year || 2026}
-                                    subjectCode={subjectCode}
-                                    semester={note.semester || 1}
-                                    docFormatLabel="PDF"
-                                  />
-                                </a>
-
-                                <div className="space-y-2">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${group.accent}`}>
-                                      {note.unit || 'CBT Note'}
-                                    </span>
-                                    <span className="text-[11px] font-mono text-prevu-text-muted">
-                                      {note.exam_year || 2026}
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">
-                                    {displayTitle}
-                                  </h4>
-                                </div>
-
-                                <div className="pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
-                                  <a
-                                    href={previewHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:text-white transition-colors flex items-center justify-center gap-1.5"
-                                  >
-                                    <ExternalLink className="w-3.5 h-3.5" />
-                                    <span>Preview</span>
-                                  </a>
-                                  <a
-                                    href={`/api/download/${note.id}`}
-                                    className="h-9 px-3 rounded-xl text-xs font-semibold bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white hover:border-white/20 transition-colors flex items-center justify-center gap-1.5"
-                                  >
-                                    <Download className="w-3.5 h-3.5" />
-                                    <span>Download</span>
-                                  </a>
-                                </div>
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={`cbt-notes-page-${currentPage}-${notesCategory}-${searchNeedle}`}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                        className="space-y-6"
+                      >
+                        {pagedGroups.map((group, groupIdx) => (
+                          <motion.div
+                            key={group.title}
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: '-40px' }}
+                            transition={{ duration: 0.3, delay: Math.min(groupIdx * 0.05, 0.2), ease: 'easeOut' }}
+                            className="space-y-3"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2.5">
+                                <span className="relative flex h-2 w-2">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-60" />
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
+                                </span>
+                                <h3 className="text-base sm:text-lg font-bold text-white">{group.title}</h3>
                               </div>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    ))}
+                              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${group.accent}`}>
+                                {group.totalInGroup} PDF{group.totalInGroup > 1 ? 's' : ''}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                              {group.items.map((note, noteIdx) => {
+                                const displayTitle = note.original_filename
+                                  .replace(/\.pdf$/i, '')
+                                  .replace(/_/g, ' ')
+                                const isLocalStaticPdf = Boolean(note.file_path?.startsWith('/cbt-notes/'))
+                                const previewHref = isLocalStaticPdf
+                                  ? note.file_path!
+                                  : `/api/preview/${note.id}`
+                                const thumbSrc = note.thumbnail_path
+                                  ? note.thumbnail_path.startsWith('/')
+                                    ? note.thumbnail_path
+                                    : `/api/preview/${note.id}?thumb=1&hasThumb=1`
+                                  : null
+                                const subjectCode =
+                                  note.subject_code ||
+                                  displayTitle.match(/^[A-Z]{2,5}-?\d{2,4}/)?.[0] ||
+                                  'CBT'
+                                return (
+                                  <motion.div
+                                    key={note.id}
+                                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
+                                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                                    viewport={{ once: true, margin: '-20px' }}
+                                    whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.01 }}
+                                    transition={{
+                                      opacity: { duration: 0.24, ease: [0.23, 1, 0.32, 1], delay: Math.min((noteIdx % 4) * 0.035, 0.14) },
+                                      scale: { duration: 0.22, ease: [0.23, 1, 0.32, 1] },
+                                      y: { type: 'spring', stiffness: 380, damping: 26 },
+                                    }}
+                                    className="group relative p-4 sm:p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-400/60 hover:shadow-[0_16px_36px_-12px_rgba(34,211,238,0.32)] transition-[border-color,box-shadow] duration-200 flex flex-col justify-between gap-3.5 overflow-hidden"
+                                  >
+                                    {/* Top animated accent beam */}
+                                    <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                                    {/* Ambient hover glow */}
+                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/[0.08] via-transparent to-emerald-500/[0.05] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+
+                                    <a
+                                      href={previewHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="relative block group/thumb overflow-hidden rounded-lg"
+                                      title={`Preview ${displayTitle}`}
+                                    >
+                                      <DocumentThumbnail
+                                        resourceId={note.id}
+                                        pdfUrl={isLocalStaticPdf ? note.file_path! : undefined}
+                                        src={thumbSrc}
+                                        alt={displayTitle}
+                                        examName={note.unit || 'CBT Note'}
+                                        examYear={note.exam_year || 2026}
+                                        subjectCode={subjectCode}
+                                        semester={note.semester || 1}
+                                        docFormatLabel="PDF"
+                                      />
+                                      <span className="pointer-events-none absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/75 border border-cyan-400/40 text-[10px] font-mono font-semibold text-cyan-200 opacity-0 -translate-y-1 group-hover/thumb:opacity-100 group-hover/thumb:translate-y-0 transition-[transform,opacity] duration-200 flex items-center gap-1">
+                                        <ExternalLink className="w-2.5 h-2.5" />
+                                        Open PDF
+                                      </span>
+                                    </a>
+
+                                    <div className="relative space-y-2">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${group.accent}`}>
+                                          {note.unit || 'CBT Note'}
+                                        </span>
+                                        <span className="text-[11px] font-mono text-prevu-text-muted">
+                                          {note.exam_year || 2026}
+                                        </span>
+                                      </div>
+                                      <h4 className="text-sm sm:text-base font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug line-clamp-2">
+                                        {displayTitle}
+                                      </h4>
+                                    </div>
+
+                                    <div className="relative pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
+                                      <a
+                                        href={previewHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group/btn flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:text-white active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 flex items-center justify-center gap-1.5"
+                                      >
+                                        <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                                        <span>Preview</span>
+                                      </a>
+                                      <a
+                                        href={`/api/download/${note.id}`}
+                                        className="group/dl h-9 px-3 rounded-xl text-xs font-semibold bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white hover:border-white/25 active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 flex items-center justify-center gap-1.5"
+                                      >
+                                        <Download className="w-3.5 h-3.5 transition-transform duration-200 group-hover/dl:translate-y-0.5" />
+                                        <span>Download</span>
+                                      </a>
+                                    </div>
+                                  </motion.div>
+                                )
+                              })}
+                            </div>
+                          </motion.div>
+                        ))}
+                      </motion.div>
+                    </AnimatePresence>
+
+                    </>
+                    )}
 
                     {totalPages > 1 && (
                       <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-prevu-surface-light/60">

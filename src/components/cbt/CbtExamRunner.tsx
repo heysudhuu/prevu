@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { CbtQuestion, CbtSubject, CbtExamConfig, CbtUserAnswer, CbtLeaderboardEntry } from '@/lib/cbt/types'
 import { 
   Clock, 
@@ -51,6 +52,7 @@ export default function CbtExamRunner({
   onRetake
 }: CbtExamRunnerProps) {
   const totalCount = questions.length
+  const prefersReducedMotion = useReducedMotion()
 
   // Exam Progress State
   const [currentIndex, setCurrentIndex] = useState<number>(0)
@@ -382,12 +384,46 @@ export default function CbtExamRunner({
             </p>
 
             {/* Score Ring / Pill */}
-            <div className="pt-2 flex flex-col items-center justify-center">
-              <div className="text-5xl sm:text-6xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-prevu-accent">
-                {evaluatedResults.score} <span className="text-2xl text-prevu-text-muted font-normal">/ {evaluatedResults.effectiveTotal || totalCount}</span>
+            <div className="pt-2 flex flex-col items-center justify-center gap-2">
+              <div className="relative w-32 h-32 flex items-center justify-center">
+                <svg className="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.08)"
+                    strokeWidth="8"
+                  />
+                  <motion.circle
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    fill="none"
+                    stroke={isPassing ? '#22d3ee' : '#f43f5e'}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={326.7}
+                    initial={{ strokeDashoffset: 326.7 }}
+                    animate={{
+                      strokeDashoffset:
+                        326.7 - (326.7 * Math.min(100, Math.max(0, evaluatedResults.percentage))) / 100,
+                    }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.23, 1, 0.32, 1] }}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-2xl font-black font-mono text-white">
+                    {evaluatedResults.percentage}%
+                  </span>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+                    Accuracy
+                  </span>
+                </div>
               </div>
-              <div className="text-sm font-bold text-cyan-400 mt-1">
-                {evaluatedResults.percentage}% Accuracy
+
+              <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-prevu-accent">
+                {evaluatedResults.score} <span className="text-xl text-prevu-text-muted font-normal">/ {evaluatedResults.effectiveTotal || totalCount}</span>
               </div>
             </div>
 
@@ -450,25 +486,39 @@ export default function CbtExamRunner({
           <div className="flex items-center justify-center gap-3 border-b border-prevu-surface-light pb-2">
             <button
               onClick={() => setActiveTab('review')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`relative px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 activeTab === 'review'
-                  ? 'bg-prevu-accent text-white shadow-md shadow-prevu-accent/25'
+                  ? 'text-white'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
-              <BookmarkCheck className="w-3.5 h-3.5" />
-              <span>Question Solutions & Explanations ({totalCount})</span>
+              {activeTab === 'review' && (
+                <motion.span
+                  layoutId="cbt-result-tab"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-prevu-accent shadow-md shadow-prevu-accent/25"
+                />
+              )}
+              <BookmarkCheck className="relative z-10 w-3.5 h-3.5" />
+              <span className="relative z-10">Question Solutions & Explanations ({totalCount})</span>
             </button>
             <button
               onClick={() => setActiveTab('leaderboard')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`relative px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 activeTab === 'leaderboard'
-                  ? 'bg-prevu-accent text-white shadow-md shadow-prevu-accent/25'
+                  ? 'text-white'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
-              <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Official Subject Leaderboard</span>
+              {activeTab === 'leaderboard' && (
+                <motion.span
+                  layoutId="cbt-result-tab"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-prevu-accent shadow-md shadow-prevu-accent/25"
+                />
+              )}
+              <Trophy className="relative z-10 w-3.5 h-3.5 text-amber-400" />
+              <span className="relative z-10">Official Subject Leaderboard</span>
             </button>
           </div>
 
@@ -676,7 +726,11 @@ export default function CbtExamRunner({
     <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col">
       
       {/* Sticky Top CBT Header */}
-      <header className="sticky top-0 z-40 bg-prevu-surface/95 border-b border-prevu-surface-light backdrop-blur-md px-4 py-3 shadow-xl">
+      <header className="sticky top-0 z-40 bg-prevu-surface/95 border-b border-prevu-surface-light backdrop-blur-md px-4 py-3 shadow-xl relative overflow-hidden">
+        <div
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 via-prevu-accent to-emerald-400 origin-left transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          style={{ transform: `scaleX(${totalCount > 0 ? Math.min(1, answeredCount / totalCount) : 0})` }}
+        />
         <div className="container mx-auto max-w-6xl flex items-center justify-between gap-3">
           
           {/* Subject & Code info */}
@@ -733,7 +787,15 @@ export default function CbtExamRunner({
         <section className="lg:col-span-3 space-y-6">
           
           {/* Question Card */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-prevu-surface/80 border border-prevu-surface-light shadow-2xl backdrop-blur-md space-y-6">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentQ?.id || currentIndex}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+              className="p-6 sm:p-8 rounded-3xl bg-prevu-surface/80 border border-prevu-surface-light shadow-2xl backdrop-blur-md space-y-6"
+            >
             
             {/* Top Question Tag Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-prevu-surface-light/60 pb-3">
@@ -785,7 +847,7 @@ export default function CbtExamRunner({
                     key={opt.id}
                     type="button"
                     onClick={() => handleToggleOption(opt.id)}
-                    className={`w-full p-4 rounded-2xl border text-left text-xs sm:text-sm font-medium transition-all duration-150 cursor-pointer flex items-center gap-3.5 group ${
+                    className={`w-full p-4 rounded-2xl border text-left text-xs sm:text-sm font-medium transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-[0.985] cursor-pointer flex items-center gap-3.5 group ${
                       isSelected
                         ? 'bg-prevu-accent/15 border-prevu-accent text-white shadow-lg shadow-prevu-accent/15'
                         : 'bg-prevu-bg/50 border-prevu-surface-light text-prevu-text-muted hover:text-white hover:border-prevu-surface-light/80 hover:bg-prevu-surface-light/30'
@@ -810,7 +872,8 @@ export default function CbtExamRunner({
               })}
             </div>
 
-          </div>
+            </motion.div>
+          </AnimatePresence>
 
           {/* Bottom Action Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-prevu-surface/60 border border-prevu-surface-light">

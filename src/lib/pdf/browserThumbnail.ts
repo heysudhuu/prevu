@@ -76,13 +76,35 @@ export async function generatePdfThumbnailBlobFromBytes(bytes: Uint8Array): Prom
     const outCtx = outCanvas.getContext('2d')
     if (!outCtx) return null
 
+    // Skip blank white top margins so thumbnails show actual headings/questions
+    let cropY = 0
+    const maxScanY = Math.max(0, renderCanvas.height - THUMB_HEIGHT)
+    if (maxScanY > 16) {
+      const imgData = renderCtx.getImageData(0, 0, renderCanvas.width, maxScanY).data
+      const stride = renderCanvas.width * 4
+      for (let y = 0; y < maxScanY; y += 2) {
+        let hasInk = false
+        for (let x = 8; x < renderCanvas.width - 8; x += 6) {
+          const idx = y * stride + x * 4
+          if (imgData[idx] < 240 || imgData[idx + 1] < 240 || imgData[idx + 2] < 240) {
+            hasInk = true
+            break
+          }
+        }
+        if (hasInk) {
+          cropY = Math.max(0, y - 12)
+          break
+        }
+      }
+    }
+
     outCtx.fillStyle = '#ffffff'
     outCtx.fillRect(0, 0, THUMB_WIDTH, THUMB_HEIGHT)
-    const drawHeight = Math.min(renderCanvas.height, THUMB_HEIGHT)
+    const drawHeight = Math.min(renderCanvas.height - cropY, THUMB_HEIGHT)
     outCtx.drawImage(
       renderCanvas,
       0,
-      0,
+      cropY,
       renderCanvas.width,
       drawHeight,
       0,

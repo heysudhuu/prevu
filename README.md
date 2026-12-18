@@ -2,7 +2,6 @@
 
 <img src="public/images/prevu-logo.jpg" alt="Prevu Logo" width="260" />
 
-# 🎓 PREVU
 ### Open-Source Academic Vault, Timed CBT Simulator & Peer Intelligence Platform
 **Engineered for Chandigarh University • Department of Computer Science & Engineering**
 

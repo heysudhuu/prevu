@@ -73,6 +73,13 @@ Prevu's mobile-first redesign and responsive UI specs are maintained directly in
   <img src="docs/screenshots/resource-vault.jpg" alt="Prevu Resource Vault" width="85%" />
 </div>
 
+<br />
+
+<div align="center">
+  <strong>Admin System Health &amp; Live Diagnostics (<code>/admin/system</code>)</strong><br /><br />
+  <img src="docs/screenshots/admin-system-health.jpg" alt="Prevu Admin System Health & Diagnostics" width="85%" />
+</div>
+
 ### 📐 Figma Artboards & Token Specification
 
 | Artboard / Flow | Focus & UX Solution | Direct Figma Frame |
@@ -389,7 +396,7 @@ erDiagram
 | **UI & Motion** | [React 19.2](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Framer Motion 13](https://www.framer.com/motion/), `GSAP`, `Lottie`, [Lucide React](https://lucide.dev/) |
 | **Design System** | [Figma (`Prevu-All-Pages-Mobile-Redesign`)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149) |
 | **Authentication** | [Firebase Client SDK 12](https://firebase.google.com/) & [Firebase Admin SDK 13](https://firebase.google.com/docs/admin/setup) |
-| **Database & Storage** | [Supabase 2.112](https://supabase.com/) & `@supabase/ssr` |
+| **Database & Storage** | [Supabase 2.112](https://supabase.com/) (PostgreSQL + Storage), [Turso libSQL](https://turso.tech/) (Analytics DB), [Upstash Redis](https://upstash.com/) (Cache & Rate Limiter) |
 | **Edge & Hosting** | [Cloudflare Workers](https://workers.cloudflare.com/) (`@opennextjs/cloudflare`, `Wrangler`), Vercel, Netlify |
 | **Utilities** | `JSZip`, `pdf-lib`, `pdf-parse`, `nodemailer`, `@vercel/analytics`, `Playwright` |
 | **Tooling** | TypeScript 5, ESLint 9 |

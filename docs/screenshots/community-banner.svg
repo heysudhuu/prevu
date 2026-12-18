@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 120" width="900" height="120">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117" />
+      <stop offset="50%" stop-color="#0f1722" />
+      <stop offset="100%" stop-color="#0a1412" />
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0" />
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="65%" stop-color="#a5f3fc" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="896" height="116" rx="18" fill="url(#bgGrad)" stroke="#1f2937" stroke-width="1.5" />
+
+  <!-- Animated Top Laser Beam -->
+  <rect x="0" y="2" width="240" height="2" rx="1" fill="url(#beamGrad)">
+    <animate attributeName="x" from="-240" to="900" dur="4s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Animated Live Pulse Dot -->
+  <circle cx="48" cy="44" r="6" fill="#10b981" opacity="0.35">
+    <animate attributeName="r" values="5;13;5" dur="2.2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.6;0;0.6" dur="2.2s" repeatCount="indefinite" />
+  </circle>
+  <circle cx="48" cy="44" r="4.5" fill="#34d399" />
+
+  <text x="66" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#34d399" letter-spacing="1.5">
+    COMMUNITY &amp; OPEN SOURCE • CHANDIGARH UNIVERSITY
+  </text>
+
+  <text x="44" y="84" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800" fill="url(#textGrad)">
+    Connect, Contribute &amp; Ship with Prevu
+  </text>
+
+  <!-- Animated Equalizer / Activity Bars on Right -->
+  <g transform="translate(805, 42)">
+    <rect x="0" y="18" width="6" height="18" rx="3" fill="#22d3ee">
+      <animate attributeName="height" values="14;34;14" dur="1.4s" repeatCount="indefinite" />
+      <animate attributeName="y" values="20;0;20" dur="1.4s" repeatCount="indefinite" />
+    </rect>
+    <rect x="14" y="8" width="6" height="28" rx="3" fill="#10b981">
+      <animate attributeName="height" values="28;10;28" dur="1.6s" repeatCount="indefinite" />
+      <animate attributeName="y" values="6;24;6" dur="1.6s" repeatCount="indefinite" />
+    </rect>
+    <rect x="28" y="14" width="6" height="22" rx="3" fill="#34d399">
+      <animate attributeName="height" values="18;36;18" dur="1.2s" repeatCount="indefinite" />
+      <animate attributeName="y" values="16;-2;16" dur="1.2s" repeatCount="indefinite" />
+    </rect>
+    <rect x="42" y="20" width="6" height="16" rx="3" fill="#a78bfa">
+      <animate attributeName="height" values="12;30;12" dur="1.5s" repeatCount="indefinite" />
+      <animate attributeName="y" values="22;4;22" dur="1.5s" repeatCount="indefinite" />
+    </rect>
+  </g>
+</svg>

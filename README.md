@@ -488,15 +488,46 @@ npm run deploy:cf    # Deploy to Cloudflare Workers via Wrangler
 
 ## 🌐 Community & Contributing
 
-* 💬 **WhatsApp Community:** [Join Prevu Official WhatsApp Group](https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt)
-* 📸 **Instagram:** [@prevuoffical](https://www.instagram.com/prevuoffical)
-* 🎨 **Figma Redesign File:** [Prevu All Pages Mobile Redesign](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)
+<div align="center">
+  <img src="docs/screenshots/community-banner.svg" alt="Prevu Community & Open Source" width="100%" />
+  <br /><br />
+
+  [![Website](https://img.shields.io/badge/Website-prevutech.in-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://prevutech.in)
+  [![WhatsApp](https://img.shields.io/badge/WhatsApp-Community-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt)
+  [![Instagram](https://img.shields.io/badge/Instagram-%40prevuoffical-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/prevuoffical/)
+  [![Reddit](https://img.shields.io/badge/Reddit-u%2FPrevu__CU-FF4500?style=for-the-badge&logo=reddit&logoColor=white)](https://www.reddit.com/user/Prevu_CU/)
+  [![Figma](https://img.shields.io/badge/Figma-Mobile%20Redesign-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)
+  [![GitHub](https://img.shields.io/badge/GitHub-heysudhuu%2Fprevu-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/heysudhuu/prevu)
+
+</div>
+
+<br />
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>💬 Student Channels</h4>
+      <ul>
+        <li><b>Website:</b> <a href="https://prevutech.in">prevutech.in</a></li>
+        <li><b>WhatsApp Community:</b> <a href="https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt">Join Official Group</a></li>
+        <li><b>Instagram:</b> <a href="https://www.instagram.com/prevuoffical/">@prevuoffical</a></li>
+        <li><b>Reddit:</b> <a href="https://www.reddit.com/user/Prevu_CU/">u/Prevu_CU</a></li>
+        <li><b>Figma Design System:</b> <a href="https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149">All Pages Mobile Redesign</a></li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🚀 Quick Contribution Flow</h4>
 
 ```bash
 git checkout -b feat/my-feature
 git commit -m "feat: add new feature"
 git push origin feat/my-feature
 ```
+
+<sub>PRs for verified MCQ banks, PYQs, UI/UX polish, and bug fixes are always welcome!</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

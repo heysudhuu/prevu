@@ -1,190 +1,212 @@
 <div align="center">
 
-<img src="public/images/prevu-logo.jpg" alt="Prevu Logo" width="260" />
+<br />
 
-### Open-Source Academic Vault, Timed CBT Simulator & Peer Intelligence Platform
-**Engineered for Chandigarh University • Department of Computer Science & Engineering**
+<img src="public/images/prevu-logo.jpg" alt="PREVU_ Logo" width="280" />
+
+<h3>Open-Source Academic Vault, Timed CBT Simulator &amp; CU Marks Intelligence</h3>
+
+<p>
+  <sub>Engineered for Chandigarh University • Department of Computer Science &amp; Engineering</sub>
+</p>
 
 <br />
 
-[![Live Portal](https://img.shields.io/badge/Live%20App-prevutech.in-238636?style=for-the-badge&logo=cloudflare&logoColor=white)](https://prevutech.in)
-[![Vercel Mirror](https://img.shields.io/badge/Mirror-prevu--psi.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://prevu-psi.vercel.app)
-[![Figma Redesign](https://img.shields.io/badge/Figma-Mobile%20Design%20System-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)
+[![Live App](https://img.shields.io/badge/Live-prevutech.in-10b981?style=for-the-badge&logo=cloudflare&logoColor=white)](https://prevutech.in)
+[![Vercel Mirror](https://img.shields.io/badge/Mirror-prevu--psi.vercel.app-0d1117?style=for-the-badge&logo=vercel&logoColor=white)](https://prevu-psi.vercel.app)
+[![Figma Design](https://img.shields.io/badge/Figma-Design%20System-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)
 [![Release](https://img.shields.io/github/v/release/heysudhuu/prevu?style=for-the-badge&color=238636&label=Release)](https://github.com/heysudhuu/prevu/releases)
-[![WhatsApp Community](https://img.shields.io/badge/WhatsApp-Community-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt)
-[![Instagram](https://img.shields.io/badge/Instagram-%40prevuoffical-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/prevuoffical)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-eab308?style=for-the-badge)](LICENSE)
 
 <br />
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.3.3-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19.2-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%26%20Storage-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Turso](https://img.shields.io/badge/Turso-libSQL-4FF8D2?style=flat-square&logo=turso&logoColor=black)](https://turso.tech/)
+[![Upstash](https://img.shields.io/badge/Upstash-Redis-00E9A3?style=flat-square&logo=upstash&logoColor=black)](https://upstash.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Admin-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Framer Motion](https://img.shields.io/badge/Framer%20Motion-13-0055FF?style=flat-square&logo=framer&logoColor=white)](https://www.framer.com/motion/)
 
 <br />
 
 <p align="center">
-  <strong>Prevu</strong> is a student-engineered academic ecosystem built to organize, verify, and deliver Previous Year Question Papers (<code>MST-1</code>, <code>MST-2</code>, <code>EST</code>), Study Hub notes &amp; playlists, <strong>CBT Mock Tests (Core CS, UHV-1, AMCAT &amp; 29+ Open Electives)</strong>, a <strong>CU SGPA/CGPA Academic Calculator</strong>, and AI-assisted study workflows — all in a fast, terminal-inspired dark interface designed in Figma.
+  <strong>Prevu</strong> is a student-built academic platform delivering verified Previous Year Questions (<code>MST-1</code>, <code>MST-2</code>, <code>EST</code>),<br />
+  a partitioned <strong>Study Hub</strong>, <strong>45+ CBT Mock Test Banks</strong>, a <strong>CU SGPA/CGPA Calculator</strong>, and <strong>Vee AI</strong> —<br />
+  running at the edge on Cloudflare Workers with a terminal-inspired dark UI.
 </p>
 
 <p align="center">
-  <a href="#-whats-new--recent-updates">What's New</a> •
-  <a href="#-figma-design-system--interface-showcase">Figma & Screenshots</a> •
-  <a href="#-pro-user-power-workflows">Pro Workflows</a> •
+  <a href="#-3d-system-architecture">3D Architecture</a> •
+  <a href="#-whats-new--platform-highlights">What's New</a> •
+  <a href="#-uiux--figma-showcase">UI/UX Showcase</a> •
+  <a href="#-power-workflows">Power Workflows</a> •
   <a href="#-cbt-arena-catalog">CBT Catalog</a> •
-  <a href="#-core-platform-modules">Core Modules</a> •
-  <a href="#-system--pipeline-architecture">Architecture</a> •
-  <a href="#-local-development-setup">Setup Guide</a>
+  <a href="#-local-development-setup">Setup</a> •
+  <a href="#-deployment">Deploy</a>
 </p>
 
 </div>
 
 ---
 
-## ✨ What's New & Recent Updates
+## 🧊 3D System Architecture
 
-- **CU Academic Calculator (`/calculator`):** Internal, external, online CBT, hybrid, and practical marks calculator with Marks → Approx SGPA/CGPA estimation and printable PDF reports.
-- **29 Open Elective CBT Banks + `UHV-1` & `UCT294`:** Static edge-served JSON MCQ banks (`public/cbt-data/*.json`) plus Universal Human Values 1 (120 MCQs & 17 passages).
-- **CBT Notes & Question Banks (`/cbt/notes`):** 4×10 card grid with category filter pills, instant search, 40 pre-generated 1st-page PDF thumbnails (`public/cbt-thumbs/*.jpg`), and direct static PDF preview/download on Cloudflare Workers.
-- **Upgraded CBT Motion & UI/UX:** Sliding `layoutId` workspace & result tabs, live exam progress bar, `150ms ease-out` question transitions, SVG radial accuracy ring, spring config modal, and `prefers-reduced-motion` support.
-- **Study Hub Mega-Menu & Partitions (`/study-material`):** Dedicated views for `All-in-One`, `PYQs`, `Notes & Assignments`, `Books`, `YouTube` (16:9 thumbnails), and `Drive` folders.
-- **Auto-Generated PDF Thumbnails:** Automatic 1st-page JPEG thumbnail generation on `/upload` and smart top-margin whitespace trimming (`browserThumbnail.ts`).
-- **CU 2026–27 Academic Radar, Privacy & Admin Redesign:** Rolling exam countdown, monochrome auth UI, `/privacy` cookie consent controls, redesigned `/admin` console, and SEO/canonical/sitemap updates for `prevutech.in`.
+<div align="center">
+  <img src="docs/screenshots/prevu-3d-architecture.jpg" alt="Prevu 3D Isometric System Architecture" width="92%" />
+  <br />
+  <sub><b>3-Tier Edge &amp; Cloud Stack:</b> Next.js 16 App Router + Cloudflare Workers Edge → Firebase Admin, Vee AI (<code>gpt-4o-mini</code>) &amp; SMTP → Supabase PostgreSQL/Storage, Turso libSQL &amp; Upstash Redis</sub>
+</div>
 
 ---
 
-## 🎨 Figma Design System & Interface Showcase
+## ✨ What's New & Platform Highlights
 
-Prevu's mobile-first redesign and responsive UI specs are maintained directly in **[Figma — Prevu All Pages Mobile Redesign](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)**. Every production route mirrors these tokens, spacing rules, and portaled bottom-sheet ergonomics.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎯 CBT Arena &amp; Notes (<code>/cbt</code>, <code>/cbt/notes</code>)</h3>
+      <ul>
+        <li><b>29 Open Elective JSON Banks + <code>UHV-1</code> &amp; <code>UCT294</code>:</b> Served statically from <code>public/cbt-data/*.json</code> for instant edge loading.</li>
+        <li><b>40+ Question Bank PDFs:</b> 4×10 grid layout with animated category filter pills, instant search, and direct static PDF preview/download.</li>
+        <li><b>40 Auto-Generated 1st-Page Thumbnails:</b> Pre-rendered JPEG covers (<code>public/cbt-thumbs/</code>) plus smart whitespace-trimming browser previews.</li>
+        <li><b>Motion &amp; Micro-UX:</b> Sliding <code>layoutId</code> tabs, live exam progress bar, <code>160ms ease-out</code> question transitions, and SVG radial score ring.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧮 CU Academic Calculator (<code>/calculator</code>)</h3>
+      <ul>
+        <li><b>All CU Marking Schemes:</b> Internal, external, online CBT, hybrid, and practical weightage calculations.</li>
+        <li><b>Marks → Approx SGPA &amp; CGPA:</b> Instant semester GPA estimation (login required only to save subjects).</li>
+        <li><b>Printable PDF Reports:</b> Clean, print-ready academic breakdown sheets.</li>
+      </ul>
+      <h3>📚 Study Hub &amp; Upload Pipeline</h3>
+      <ul>
+        <li><b>2-Column Mega-Menu &amp; Partitions:</b> Dedicated views for <code>All-in-One</code>, <code>PYQs</code>, <code>Notes</code>, <code>Books</code>, <code>YouTube</code> (16:9 thumbnails), and <code>Drive</code>.</li>
+        <li><b>Auto PDF Thumbnails on Upload:</b> Client-side 1st-page JPEG generation in <code>/upload</code>.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🤖 Vee AI &amp; Student Tools</h3>
+      <ul>
+        <li><b>Vee Academic AI:</b> Site-wide floating tutor for derivations, formula recaps, and PYQ breakdowns.</li>
+        <li><b>CU 2026–27 Academic Radar:</b> Live rolling MST/EST exam countdowns and syllabus readiness.</li>
+        <li><b>Backlog Rescue (<code>/reappear</code>) &amp; Planner (<code>/study-planner</code>):</b> Targeted crash packs and unit checklists.</li>
+        <li><b>Offline PWA Vault (<code>/vault</code>):</b> Service-worker caching for zero-network campus study.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛡️ Admin Console, Privacy &amp; SEO</h3>
+      <ul>
+        <li><b>Redesigned Admin Console (<code>/admin</code>):</b> Live Turso analytics, System Health diagnostics, CBT manager, and moderation queues.</li>
+        <li><b>Monochrome Auth &amp; Privacy (<code>/privacy</code>):</b> Clean login/signup UI with granular cookie/GTM consent controls.</li>
+        <li><b>SEO &amp; Discovery:</b> Dynamic <code>sitemap.xml</code>, <code>robots.txt</code>, <code>llms.txt</code>, and self-referencing canonical URLs on <code>prevutech.in</code>.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-### 🖥️ Desktop & Figma Mobile Showcase
+---
 
-| Terminal Hero & Quick Launch | CBT Arena (`18 Subjects • 3,495 MCQs`) | Figma Mobile CBT Spec (`390px`) |
+## 🎨 UI/UX & Figma Showcase
+
+> Prevu's responsive interface is designed in **[Figma — Prevu All Pages Mobile Redesign](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)** with `Inter` + `IBM Plex Mono`, portaled bottom sheets, and a 10-palette live theme engine.
+
+| Terminal Hero & Quick Launch | CBT Arena (`Core CS, UHV-1 & Open Electives`) | Figma Mobile CBT Spec (`390px`) |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/home-hero.jpg" alt="Prevu Terminal Hero" width="100%" /> | <img src="docs/screenshots/cbt-arena.jpg" alt="Prevu CBT Arena" width="100%" /> | <img src="docs/screenshots/figma-cbt-mobile.png" alt="Figma Mobile CBT Screen" width="230" /> |
+| <img src="docs/screenshots/home-hero.jpg" alt="Prevu Terminal Hero" width="100%" /> | <img src="docs/screenshots/cbt-arena.jpg" alt="Prevu CBT Arena" width="100%" /> | <img src="docs/screenshots/figma-cbt-mobile.png" alt="Figma Mobile CBT Screen" width="220" /> |
 
 <div align="center">
-  <strong>Academic Resource Vault & Multi-Modal Filters (<code>/browse</code>)</strong><br /><br />
-  <img src="docs/screenshots/resource-vault.jpg" alt="Prevu Resource Vault" width="85%" />
+  <br />
+  <img src="docs/screenshots/resource-vault.jpg" alt="Prevu Resource Vault" width="88%" />
+  <br />
+  <sub><b>Academic Resource Vault (<code>/browse</code>)</b> — Multi-modal filters, semester taxonomy &amp; batch ZIP export</sub>
 </div>
 
 <br />
 
-<div align="center">
-  <strong>3D System Architecture &amp; Live Infrastructure (<code>prevutech.in</code>)</strong><br /><br />
-  <img src="docs/screenshots/prevu-3d-architecture.jpg" alt="Prevu 3D Isometric System Architecture" width="90%" />
-</div>
-
-### 📐 Figma Artboards & Token Specification
-
-| Artboard / Flow | Focus & UX Solution | Direct Figma Frame |
-| :--- | :--- | :--- |
-| **1. Study Hub (`/browse`)** | Mobile resource cards + filter sheet replacing wide clipped tables | [Open Node `1:2`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-2) |
-| **2. PDF Reader (`/paper/[id]`)** | Compact toolbar, AMOLED toggle, annotator, and floating verified download pill | [Open Node `1:121`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-121) |
-| **3. CBT Arena Hub (`/cbt`)** | High-contrast subject cards with 1-tap full mock launch & chapter sheet trigger | [Open Node `1:170`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-170) |
-| **4. Subject Leaderboard** | Top-3 podium cards + mobile rank table sorted by accuracy and finish speed | [Open Node `2:2`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=2-2) |
-| **5. Student Dashboard (`/dashboard`)** | 2×2 stat grid, live MST/EST countdowns, and semester-grouped contributions | [Open Node `2:116`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=2-116) |
-| **6. Profile Studio (`/profile`)** | Segmented identity, university program setup, and CBT transcript audit | [Open Node `2:197`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=2-197) |
-| **7. CBT Chapter Sheet** | Portaled `z-[90]` sheet above navbars with drag handle & unclipped option cards | [Open Node `15:2`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=15-2) |
-
 <details>
-<summary><strong>Design System Tokens (Terminal Git Default Palette & Typography)</strong></summary>
+<summary><strong>📐 Figma Artboards &amp; Design System Tokens</strong></summary>
+
+| Artboard / Flow | UX Highlight | Direct Frame |
+| :--- | :--- | :--- |
+| **1. Study Hub (`/browse`)** | Mobile resource cards + filter sheet replacing clipped tables | [Node `1:2`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-2) |
+| **2. PDF Reader (`/paper/[id]`)** | Compact toolbar, AMOLED toggle, annotator &amp; floating download pill | [Node `1:121`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-121) |
+| **3. CBT Arena Hub (`/cbt`)** | High-contrast subject cards with 1-tap launch &amp; chapter sheet | [Node `1:170`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-170) |
+| **4. Subject Leaderboard** | Top-3 podium cards + rank table sorted by accuracy &amp; speed | [Node `2:2`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=2-2) |
+| **5. Student Dashboard (`/dashboard`)** | 2×2 stat grid, live MST/EST countdowns &amp; contributions | [Node `2:116`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=2-116) |
+| **6. Profile Studio (`/profile`)** | Segmented identity, program setup &amp; CBT transcript audit | [Node `2:197`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=2-197) |
+| **7. CBT Chapter Sheet** | Portaled `z-[90]` sheet above navbars with drag handle | [Node `15:2`](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=15-2) |
 
 | Token Role | Value | Usage |
 | :--- | :--- | :--- |
-| **Canvas Background** | `#010409` / `#07070c` | Primary viewport backdrop & AMOLED base |
-| **Elevated Surface** | `#0d1117` | Sheets, modals, navigation docks |
-| **Interactive Card** | `#161b22` | Question options, pills, metric tiles |
-| **Hairline Border** | `#30363d` / `rgba(56,189,248,0.2)` | Card strokes & focused inputs |
-| **Primary Emerald** | `#238636` / `#3fb950` | Primary CTAs, verified badges, active pills |
-| **Telemetry Cyan** | `#22d3ee` | Subject codes, question counters, links |
-| **Leaderboard Amber** | `#f59e0b` | Top scorers, high-yield reappear tags |
-| **Typography** | `Inter` + `IBM Plex Mono` | Clean UI headings paired with tabular code/scores |
+| **Canvas** | `#010409` / `#07070c` | Primary viewport backdrop &amp; AMOLED base |
+| **Surface / Card** | `#0d1117` / `#161b22` | Sheets, modals, option cards, metric tiles |
+| **Border** | `#30363d` / `rgba(56,189,248,0.2)` | Card strokes &amp; focused inputs |
+| **Accents** | `#238636` · `#22d3ee` · `#f59e0b` | Verified CTAs (Emerald), Codes (Cyan), Rankings (Amber) |
+| **Typography** | `Inter` + `IBM Plex Mono` | Clean UI headings paired with tabular code &amp; scores |
 
 </details>
 
 ---
 
-## ⚡ Pro-User Power Workflows
+## ⚡ Power Workflows
 
-Designed for speed during high-pressure `MST` / `EST` cram sessions:
-
-| Power Feature | How to Trigger | What It Does |
+| Workflow | Shortcut / Route | What It Does |
 | :--- | :--- | :--- |
-| **Global Command Palette** | Press `Ctrl + K` / `⌘ + K` (Close: `Esc`) | Instant jump across Semesters 1–8, Courses, Tools, and 10 Live Themes |
-| **Deep-Link CBT Launcher** | `/cbt?subject=FIN-301` (any code) | Opens the subject drawer and pre-loads its setup modal automatically |
-| **10-Palette Theme Engine** | Header Theme Pill or `⌘K` → `Themes` | Live swap across *Terminal Git*, *Cosmic Violet*, *Matrix Cybersec*, *Tokyo Night*, *Dracula Pro*, *Catppuccin Mocha*, *Nord Frost*, *Monokai Pro*, *Cyberpunk Neon*, and *Solarized Dark* |
-| **Interactive CLI (`cu-terminal`)** | Home Quick Launch → `cu-terminal` | Keyboard-driven command shell to query subjects, papers, and exam stats |
-| **CBT Custom Practice Modes** | Chapter Drawer → Topic or Full Mix | Choose unit-by-unit or full mix, custom MCQ count (`3` to max), Fast/Normal/Relaxed timer, question shuffle, and inline passage grouping |
-| **PDF Reader & Annotator** | `/paper/[id]` | Canvas reader with `AMOLED` dark invert, zoom controls, sticky-note/draw annotation overlay, AI Blueprint, and verified PDF download |
+| **Global Command Palette** | `Ctrl + K` / `⌘ + K` | Instant jump across Semesters 1–8, Courses, Tools, and 10 Live Themes |
+| **Deep-Link CBT Launcher** | `/cbt?subject=FIN-301` | Opens the subject drawer and pre-loads its setup modal automatically |
+| **10-Palette Theme Engine** | Header Theme Pill or `⌘K` | Live swap across *Terminal Git*, *Cosmic Violet*, *Tokyo Night*, *Dracula Pro*, *Catppuccin Mocha*, *Nord Frost*, *Cyberpunk Neon*, and more |
+| **Interactive CLI (`cu-terminal`)** | Home → `cu-terminal` | Keyboard-driven command shell to query subjects, papers, and exam stats |
+| **PDF Reader &amp; Annotator** | `/paper/[id]` | Canvas reader with `AMOLED` dark invert, zoom, drawing/sticky-note overlay, and AI Blueprint |
 | **Semester Batch Export** | `/browse` → Batch Export | Bundles verified semester papers into a single client-side `.zip` via `JSZip` |
-| **Zero-Penalty Error Reporting** | In-Test `Report` button | Flags ambiguous/broken questions to moderators without penalizing live attempt progress |
 
 ---
 
 ## 🎯 CBT Arena Catalog
 
-> Practice full randomized mocks or drill individual chapters across **Core CS, UHV-1, AMCAT, and 29+ Open Electives** with instant explanations, timed countdowns, passage case-study grouping, and live campus rankings.
+> Practice full randomized mocks or drill individual chapters across **Core CS, `UHV-1`, `UCT294`, AMCAT, and 29 Open Electives** with instant explanations, timed countdowns, passage case-study grouping, and live campus rankings.
 
-<details open>
-<summary><strong>View All 18 Ready CBT Subjects & Verified Question Counts</strong></summary>
+<details>
+<summary><strong>View Core, Skill &amp; Mandatory CBT Subjects + 29 Open Elective Banks</strong></summary>
 
 | Code | Subject Name | Category | Sem | Verified MCQs | Chapters / Modules |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `ACP-101` | Academic Career and Pathway Planning | Career & Life Skills | 1 | **160** | 5 Topics + Mix |
-| `ENT-101` | Entrepreneurship Mindset *(Parts I–III + 17 Passages)* | Career & Life Skills | 1 | **311** | 9 Topics + Mix |
+| `ACP-101` | Academic Career and Pathway Planning | Career &amp; Life Skills | 1 | **160** | 5 Topics + Mix |
+| `ENT-101` | Entrepreneurship Mindset *(Parts I–III + 17 Passages)* | Career &amp; Life Skills | 1 | **311** | 9 Topics + Mix |
 | `UHV-101` | Universal Human Values, Ethics and Life Skills-2 | UHV Mandatory | 1 | **165** | 16 Topics + Mix |
-| `PSY-101` | Foundations of Psychology | Psychology & Well-Being | 1 | **80** | 4 Topics + Mix |
-| `GP-102` | Microsoft 365 & Excel | General Proficiency | 1 | **160** | 4 Topics + Mix |
-| `SDG-101` | Sustainable Development Goals, Ecology & Environment | Sustainability | 1 | **77** | 3 Topics + Mix |
-| `ISK-101` | Interpersonal Skills & Intrapersonal Awareness | Career & Life Skills | 1 | **210** | 5 Topics + Mix |
-| `GP-101` | GP – The Science of Well-Being | GP & Well-Being | 2 | **160** | 4 Topics + Mix |
-| `COA-201` | Computer Organization & Architecture | Core Technical | 3 | **162** | 6 Topics + Mix |
-| `TSK-201` | Team Skills & Professional Communication | Career & Life Skills | 3 | **326** | 6 Modules + Mix |
-| `TMP-201` | Time Management, Problem Solving & Critical Thinking | Career & Life Skills | 3 | **357** | 4 Modules + Mix |
+| `UHV-1` | Universal Human Values 1 *(+ 17 Passages)* | UHV Mandatory | 1 | **120** | Topic + Mix |
+| `PSY-101` | Foundations of Psychology | Psychology &amp; Well-Being | 1 | **80** | 4 Topics + Mix |
+| `GP-102` | Microsoft 365 &amp; Excel | General Proficiency | 1 | **160** | 4 Topics + Mix |
+| `SDG-101` | Sustainable Development Goals, Ecology &amp; Environment | Sustainability | 1 | **77** | 3 Topics + Mix |
+| `ISK-101` | Interpersonal Skills &amp; Intrapersonal Awareness | Career &amp; Life Skills | 1 | **210** | 5 Topics + Mix |
+| `GP-101` | GP – The Science of Well-Being | GP &amp; Well-Being | 2 | **160** | 4 Topics + Mix |
+| `COA-201` | Computer Organization &amp; Architecture | Core Technical | 3 | **162** | 6 Topics + Mix |
+| `TSK-201` | Team Skills &amp; Professional Communication | Career &amp; Life Skills | 3 | **326** | 6 Modules + Mix |
+| `TMP-201` | Time Management, Problem Solving &amp; Critical Thinking | Career &amp; Life Skills | 3 | **357** | 4 Modules + Mix |
 | `APT-301` | Quantitative Aptitude (Placements) | Quantitative Aptitude | 5 | **356** | 19 Topics + Mix |
-| `LOG-301` | Logical Reasoning & Analytical Puzzles | Logical Reasoning | 5 | **99** | 7 Topics + Mix |
-| `GPB-310` | Entrepreneurship Strategy: From Ideation to Exit | Career & Life Skills | 5 | **210** | 6 Modules + Mix |
-| `GPB-502` | Introduction to Management (PRDV221) | Career & Life Skills | 5 | **210** | 4 Units + Mix |
+| `LOG-301` | Logical Reasoning &amp; Analytical Puzzles | Logical Reasoning | 5 | **99** | 7 Topics + Mix |
+| `GPB-310` | Entrepreneurship Strategy: From Ideation to Exit | Career &amp; Life Skills | 5 | **210** | 6 Modules + Mix |
+| `GPB-502` | Introduction to Management (PRDV221) | Career &amp; Life Skills | 5 | **210** | 4 Units + Mix |
 | `FIN-301` | **Financial Management Specialization** *(Courses 1–7 + 10 Cases)* | Open Elective | 5 | **130** | 8 Modules + Mix |
-| `FSO-307` | Digital Cyber Forensics & Mobile Device Security | Open Elective | 7 | **162** | 4 Modules + Mix |
-| `CPE-301` | Cleaner Production & Circular Economy | Open Elective | 7 | **160** | 4 Modules + Mix |
+| `FSO-307` | Digital Cyber Forensics &amp; Mobile Device Security | Open Elective | 7 | **162** | 4 Modules + Mix |
+| `CPE-301` | Cleaner Production &amp; Circular Economy | Open Elective | 7 | **160** | 4 Modules + Mix |
 
-<sub>Additionally registered upcoming technical slots: <code>23CSH-242</code> (Operating Systems) and <code>23CSH-243</code> (DBMS) — awaiting question contributions via <code>/cbt</code> Community Add MCQs or Admin Studio.</sub>
+<sub>Plus **29 Open Elective JSON MCQ banks** (`AAO-260`, `AEO-381`, `AEO-382`, `AGO-217`–`AGO-224`, `ANO-441`–`ANO-444`, `ARO-220`–`ARO-221`, `ASO-321`–`ASO-423`, `BBO-307`–`BBO-309`, `BEO-452`, `BLO-104`–`BLO-218`) served from <code>public/cbt-data/*.json</code>, and <code>UCT294</code>.</sub>
 
 </details>
 
 ---
 
-## 🧩 Core Platform Modules
+## 🏛️ Architecture, Project Structure & Schema
 
-### 1. 🤖 Vee Academic AI (`GlobalAcademicChatbot`)
-* **Floating AI Tutor:** Accessible site-wide via the animated **Vee Mascot** pill (`z-40`, tucked beneath portaled modals/sheets).
-* **Syllabus-Aligned Quick Prompts:** Derivations, formula recaps, PYQ high-yield breakdowns, and instant concept clarifications.
-
-### 2. 🗄️ Academic Resource Vault (`/browse`, `/upload`, `/vault`)
-* **3 Upload Modalities:** Direct verified PDFs, **Google Drive** semester folder bundles, and **YouTube** lecture playlists with auto-extracted metadata & thumbnails.
-* **Normalized Taxonomy:** Indexed across Semesters 1–8, Exam Cycles (`MST-1`, `MST-2`, `EST`, `Reappear`), Branches, and Course Codes.
-* **Offline-First PWA Vault:** Service worker caching retains saved study materials during campus Wi-Fi congestion.
-
-### 3. 🛡️ Academic Tools & Governance
-* **CU Academic Calculator (`/calculator`):** Internal, external, online CBT, hybrid, and practical marks breakdown with SGPA/CGPA estimation and printable PDF reports.
-* **CBT Notes & Question Banks (`/cbt/notes`):** Searchable, category-filtered PDF compendiums (AMCAT, Core CS/GATE, Open Electives) with 1st-page PDF thumbnails.
-* **Backlog Rescue Hub (`/reappear`):** Remedial PYQs, 80/20 high-yield crash packs, and reappear assignments.
-* **Study Planner (`/study-planner`):** Personalized exam countdown tracker and syllabus unit checklists.
-* **Offline Vault (`/vault`) & Privacy (`/privacy`):** Service-worker saved papers and transparent cookie/data consent controls.
-* **Commit Heatmap & Arcade Snake:** Interactive contribution graph on the homepage.
-* **Admin Studio (`/admin`):** Redesigned admin console with live analytics, CBT manager, moderation queues, and flagged report resolution.
-
----
-
-## 🏛️ System & Pipeline Architecture
-
-Prevu runs on a **Next.js 16 App Router** stack combining **Firebase Auth**, **Supabase PostgreSQL + Storage**, **Offline PWA Caching**, and **OpenAI Tutor APIs**.
+<details>
+<summary><strong>View System Pipeline Flowchart (Mermaid)</strong></summary>
 
 ```mermaid
 flowchart LR
@@ -194,7 +216,7 @@ flowchart LR
     classDef data fill:#161b22,stroke:#a371f7,stroke-width:2px,color:#e6edf3
     classDef ai fill:#0d1117,stroke:#39d353,stroke-width:2px,color:#e6edf3
 
-    subgraph L1["1 · Client, Figma UI & PWA Layer"]
+    subgraph L1["1 · Client, Edge Assets & PWA Layer"]
         UI["React 19 UI + ⌘K Command Palette"]:::client
         CBT["CBT Engine (Core CS, UHV-1, AMCAT & 29+ Open Electives)"]:::client
         VEE["Vee AI Mascot & Chat Drawer"]:::ai
@@ -207,16 +229,17 @@ flowchart LR
         MW["Edge RBAC & JWT Verifier"]:::auth
     end
 
-    subgraph L3["3 · Next.js 16 Server Pipeline"]
+    subgraph L3["3 · Next.js 16 + Cloudflare Workers"]
         RSC["React Server Components"]:::server
         SA["Validated Server Actions"]:::server
         LP["GDrive & YouTube Link Parser"]:::server
         CD["Smart Cohort Dispatcher"]:::server
     end
 
-    subgraph L4["4 · Data, Storage & AI"]
-        PG[("Supabase PostgreSQL + RLS")]:::data
-        ST[("Supabase Asset Storage")]:::data
+    subgraph L4["4 · Data, Storage, Cache & AI"]
+        PG[("Supabase PostgreSQL + Storage")]:::data
+        TR[("Turso libSQL (Analytics)")]:::data
+        RD[("Upstash Redis (Cache & Ratelimit)")]:::data
         LLM["OpenAI API (gpt-4o-mini)"]:::ai
     end
 
@@ -234,29 +257,30 @@ flowchart LR
     SA --> LP
     SA --> CD
     SA --> PG
-    SA --> ST
-    CD -->|"Semester Alerts"| PG
+    SA --> TR
+    SA --> RD
     RSC <-->|"Indexed Queries"| PG
 ```
 
----
+</details>
 
-## 📁 Project Structure
+<details>
+<summary><strong>View Project Directory Structure</strong></summary>
 
 ```text
 Prevu/
-├── docs/screenshots/              # README desktop & Figma mobile UI showcases
+├── docs/screenshots/              # 3D architecture diagram, desktop & Figma UI showcases
 ├── public/
 │   ├── cbt-data/                  # 29 Open Elective JSON MCQ banks (edge-served)
 │   ├── cbt-notes/                 # 40+ Question Bank & CBT Note PDFs
 │   ├── cbt-thumbs/                # Auto-generated 1st-page JPEG thumbnails
-│   ├── images/                    # Mascot, logo & PWA icon assets
+│   ├── images/                    # PREVU_ logo, mascot & PWA icon assets
 │   └── llms.txt                   # Machine-readable LLM site index
 ├── scripts/
 │   └── generate-cbt-thumbnails.mjs # Playwright + pdf.js thumbnail generator
 ├── src/
 │   ├── app/                       # Next.js 16 App Router pages & Server Actions
-│   │   ├── admin/                 # Redesigned moderation, analytics & CBT console
+│   │   ├── admin/                 # Redesigned moderation, analytics & System Health console
 │   │   ├── browse/                # Academic Resource Vault & multi-filters
 │   │   ├── calculator/            # CU Marks, SGPA & CGPA Calculator
 │   │   ├── cbt/                   # CBT Arena, /cbt/notes & /cbt/contribute
@@ -288,12 +312,10 @@ Prevu/
 └── SECURE_SUPABASE_RLS.sql        # Row Level Security policies
 ```
 
----
-
-## 🗄️ Database Schema
+</details>
 
 <details>
-<summary><strong>View Mermaid ER Diagram (Users, Resources, Subjects, Notifications)</strong></summary>
+<summary><strong>View Database Schema (Mermaid ER Diagram)</strong></summary>
 
 ```mermaid
 erDiagram
@@ -369,13 +391,13 @@ erDiagram
 
 ## 🔒 Security, Privacy & Policies
 
-* **Zero Plaintext Credentials:** Authentication runs via Firebase Auth; sessions use `HttpOnly`, `SameSite=Lax`, `Secure` cookies verified server-side by `firebase-admin`.
-* **Row Level Security (RLS):** Supabase policies restrict writes to authenticated resource owners and verified moderators/admins.
-* **PostgREST Query Sanitization:** Search queries escape special filter tokens before querying Supabase.
+* **Zero Plaintext Credentials:** Firebase Auth sessions use `HttpOnly`, `SameSite=Lax`, `Secure` cookies verified server-side by `firebase-admin`.
+* **Row Level Security (RLS) & Rate Limiting:** Supabase RLS restricts writes to resource owners/admins, backed by Upstash Redis rate limiting.
+* **Consent-First Telemetry:** Analytics (`SiteAnalyticsTracker` + GTM) respect user cookie preferences managed at `/privacy`.
 * **See [SECURITY.md](SECURITY.md)** for responsible disclosure guidelines.
 
 <details>
-<summary><strong>Platform Policies, Academic Integrity & Fair Use Terms</strong></summary>
+<summary><strong>Academic Integrity &amp; Fair Use Terms</strong></summary>
 
 1. **Academic Integrity:** All PYQs, notes, and CBT banks are strictly for preparation and self-assessment. Uploading or requesting ongoing live exam material is prohibited.
 2. **CBT Fair Play:** Reattempting a mock updates the leaderboard entry with the student's latest accuracy and completion time; automated bots/scraping invalidate scores.
@@ -384,21 +406,6 @@ erDiagram
 5. **Data Autonomy:** Students can permanently delete their profile and account records from Profile Settings.
 
 </details>
-
----
-
-## 💻 Tech Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Framework** | [Next.js 16.3.3](https://nextjs.org/) (App Router, Server Actions, Webpack/Turbopack) |
-| **UI & Motion** | [React 19.2](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Framer Motion 13](https://www.framer.com/motion/), `GSAP`, `Lottie`, [Lucide React](https://lucide.dev/) |
-| **Design System** | [Figma (`Prevu-All-Pages-Mobile-Redesign`)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149) |
-| **Authentication** | [Firebase Client SDK 12](https://firebase.google.com/) & [Firebase Admin SDK 13](https://firebase.google.com/docs/admin/setup) |
-| **Database & Storage** | [Supabase 2.112](https://supabase.com/) (PostgreSQL + Storage), [Turso libSQL](https://turso.tech/) (Analytics DB), [Upstash Redis](https://upstash.com/) (Cache & Rate Limiter) |
-| **Edge & Hosting** | [Cloudflare Workers](https://workers.cloudflare.com/) (`@opennextjs/cloudflare`, `Wrangler`), Vercel, Netlify |
-| **Utilities** | `JSZip`, `pdf-lib`, `pdf-parse`, `nodemailer`, `@vercel/analytics`, `Playwright` |
-| **Tooling** | TypeScript 5, ESLint 9 |
 
 ---
 
@@ -484,8 +491,6 @@ npm run deploy:cf    # Deploy to Cloudflare Workers via Wrangler
 * 💬 **WhatsApp Community:** [Join Prevu Official WhatsApp Group](https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt)
 * 📸 **Instagram:** [@prevuoffical](https://www.instagram.com/prevuoffical)
 * 🎨 **Figma Redesign File:** [Prevu All Pages Mobile Redesign](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)
-
-Contributions, verified MCQ banks, UI improvements, and bug fixes are welcome:
 
 ```bash
 git checkout -b feat/my-feature

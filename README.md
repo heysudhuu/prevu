@@ -76,8 +76,8 @@ Prevu's mobile-first redesign and responsive UI specs are maintained directly in
 <br />
 
 <div align="center">
-  <strong>Admin System Health &amp; Live Diagnostics (<code>/admin/system</code>)</strong><br /><br />
-  <img src="docs/screenshots/admin-system-health.jpg" alt="Prevu Admin System Health & Diagnostics" width="85%" />
+  <strong>3D System Architecture &amp; Live Infrastructure (<code>prevutech.in</code>)</strong><br /><br />
+  <img src="docs/screenshots/prevu-3d-architecture.jpg" alt="Prevu 3D Isometric System Architecture" width="90%" />
 </div>
 
 ### 📐 Figma Artboards & Token Specification

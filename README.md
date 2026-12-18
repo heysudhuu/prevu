@@ -190,7 +190,7 @@ flowchart LR
 
     subgraph L1["1 · Client, Figma UI & PWA Layer"]
         UI["React 19 UI + ⌘K Command Palette"]:::client
-        CBT["CBT Engine (18 Subjects • 3,495 MCQs)"]:::client
+        CBT["CBT Engine (Core CS, UHV-1, AMCAT & 29+ Open Electives)"]:::client
         VEE["Vee AI Mascot & Chat Drawer"]:::ai
         SW["Service Worker (Offline Vault)"]:::client
     end
@@ -390,7 +390,8 @@ erDiagram
 | **Design System** | [Figma (`Prevu-All-Pages-Mobile-Redesign`)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149) |
 | **Authentication** | [Firebase Client SDK 12](https://firebase.google.com/) & [Firebase Admin SDK 13](https://firebase.google.com/docs/admin/setup) |
 | **Database & Storage** | [Supabase 2.112](https://supabase.com/) & `@supabase/ssr` |
-| **Utilities** | `JSZip`, `pdf-parse`, `nodemailer`, `@vercel/analytics` |
+| **Edge & Hosting** | [Cloudflare Workers](https://workers.cloudflare.com/) (`@opennextjs/cloudflare`, `Wrangler`), Vercel, Netlify |
+| **Utilities** | `JSZip`, `pdf-lib`, `pdf-parse`, `nodemailer`, `@vercel/analytics`, `Playwright` |
 | **Tooling** | TypeScript 5, ESLint 9 |
 
 ---

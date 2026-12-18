@@ -4,11 +4,9 @@
 
 <img src="public/images/prevu-logo.jpg" alt="PREVU_ Logo" width="280" />
 
-<h3>Open-Source Academic Vault, Timed CBT Simulator &amp; CU Marks Intelligence</h3>
+<br /><br />
 
-<p>
-  <sub>Engineered for Chandigarh University • Department of Computer Science &amp; Engineering</sub>
-</p>
+<img src="docs/screenshots/hero-title.svg" alt="Prevu — Academic Vault & CBT Simulator" width="92%" />
 
 <br />
 

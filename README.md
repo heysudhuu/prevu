@@ -8,7 +8,8 @@
 
 <br />
 
-[![Live Portal](https://img.shields.io/badge/Live%20App-prevu--psi.vercel.app-238636?style=for-the-badge&logo=vercel&logoColor=white)](https://prevu-psi.vercel.app)
+[![Live Portal](https://img.shields.io/badge/Live%20App-prevutech.in-238636?style=for-the-badge&logo=cloudflare&logoColor=white)](https://prevutech.in)
+[![Vercel Mirror](https://img.shields.io/badge/Mirror-prevu--psi.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://prevu-psi.vercel.app)
 [![Figma Redesign](https://img.shields.io/badge/Figma-Mobile%20Design%20System-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/fsHsJW2OlaBCXJWuwnf4Ji/Prevu-All-Pages-Mobile-Redesign?node-id=1-149)
 [![Release](https://img.shields.io/github/v/release/heysudhuu/prevu?style=for-the-badge&color=238636&label=Release)](https://github.com/heysudhuu/prevu/releases)
 [![WhatsApp Community](https://img.shields.io/badge/WhatsApp-Community-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt)
@@ -28,19 +29,32 @@
 <br />
 
 <p align="center">
-  <strong>Prevu</strong> is a student-engineered academic ecosystem built to organize, verify, and deliver Previous Year Question Papers (<code>MST-1</code>, <code>MST-2</code>, <code>EST</code>), topper notes, <strong>18 ready CBT subjects (3,495 verified MCQs)</strong>, and AI-assisted study workflows — all in a fast, terminal-inspired dark interface designed in Figma.
+  <strong>Prevu</strong> is a student-engineered academic ecosystem built to organize, verify, and deliver Previous Year Question Papers (<code>MST-1</code>, <code>MST-2</code>, <code>EST</code>), Study Hub notes &amp; playlists, <strong>CBT Mock Tests (Core CS, UHV-1, AMCAT &amp; 29+ Open Electives)</strong>, a <strong>CU SGPA/CGPA Academic Calculator</strong>, and AI-assisted study workflows — all in a fast, terminal-inspired dark interface designed in Figma.
 </p>
 
 <p align="center">
+  <a href="#-whats-new--recent-updates">What's New</a> •
   <a href="#-figma-design-system--interface-showcase">Figma & Screenshots</a> •
   <a href="#-pro-user-power-workflows">Pro Workflows</a> •
-  <a href="#-cbt-arena-catalog-18-subjects--3495-mcqs">CBT Catalog</a> •
+  <a href="#-cbt-arena-catalog">CBT Catalog</a> •
   <a href="#-core-platform-modules">Core Modules</a> •
   <a href="#-system--pipeline-architecture">Architecture</a> •
   <a href="#-local-development-setup">Setup Guide</a>
 </p>
 
 </div>
+
+---
+
+## ✨ What's New & Recent Updates
+
+- **CU Academic Calculator (`/calculator`):** Internal, external, online CBT, hybrid, and practical marks calculator with Marks → Approx SGPA/CGPA estimation and printable PDF reports.
+- **29 Open Elective CBT Banks + `UHV-1` & `UCT294`:** Static edge-served JSON MCQ banks (`public/cbt-data/*.json`) plus Universal Human Values 1 (120 MCQs & 17 passages).
+- **CBT Notes & Question Banks (`/cbt/notes`):** 4×10 card grid with category filter pills, instant search, 40 pre-generated 1st-page PDF thumbnails (`public/cbt-thumbs/*.jpg`), and direct static PDF preview/download on Cloudflare Workers.
+- **Upgraded CBT Motion & UI/UX:** Sliding `layoutId` workspace & result tabs, live exam progress bar, `150ms ease-out` question transitions, SVG radial accuracy ring, spring config modal, and `prefers-reduced-motion` support.
+- **Study Hub Mega-Menu & Partitions (`/study-material`):** Dedicated views for `All-in-One`, `PYQs`, `Notes & Assignments`, `Books`, `YouTube` (16:9 thumbnails), and `Drive` folders.
+- **Auto-Generated PDF Thumbnails:** Automatic 1st-page JPEG thumbnail generation on `/upload` and smart top-margin whitespace trimming (`browserThumbnail.ts`).
+- **CU 2026–27 Academic Radar, Privacy & Admin Redesign:** Rolling exam countdown, monochrome auth UI, `/privacy` cookie consent controls, redesigned `/admin` console, and SEO/canonical/sitemap updates for `prevutech.in`.
 
 ---
 
@@ -106,9 +120,9 @@ Designed for speed during high-pressure `MST` / `EST` cram sessions:
 
 ---
 
-## 🎯 CBT Arena Catalog (`18 Subjects • 3,495 MCQs`)
+## 🎯 CBT Arena Catalog
 
-> Practice full randomized mocks or drill individual chapters with instant explanations, timed countdowns, passage case-study grouping, and live campus rankings.
+> Practice full randomized mocks or drill individual chapters across **Core CS, UHV-1, AMCAT, and 29+ Open Electives** with instant explanations, timed countdowns, passage case-study grouping, and live campus rankings.
 
 <details open>
 <summary><strong>View All 18 Ready CBT Subjects & Verified Question Counts</strong></summary>
@@ -152,10 +166,13 @@ Designed for speed during high-pressure `MST` / `EST` cram sessions:
 * **Offline-First PWA Vault:** Service worker caching retains saved study materials during campus Wi-Fi congestion.
 
 ### 3. 🛡️ Academic Tools & Governance
+* **CU Academic Calculator (`/calculator`):** Internal, external, online CBT, hybrid, and practical marks breakdown with SGPA/CGPA estimation and printable PDF reports.
+* **CBT Notes & Question Banks (`/cbt/notes`):** Searchable, category-filtered PDF compendiums (AMCAT, Core CS/GATE, Open Electives) with 1st-page PDF thumbnails.
 * **Backlog Rescue Hub (`/reappear`):** Remedial PYQs, 80/20 high-yield crash packs, and reappear assignments.
 * **Study Planner (`/study-planner`):** Personalized exam countdown tracker and syllabus unit checklists.
+* **Offline Vault (`/vault`) & Privacy (`/privacy`):** Service-worker saved papers and transparent cookie/data consent controls.
 * **Commit Heatmap & Arcade Snake:** Interactive contribution graph on the homepage.
-* **Admin Studio (`/admin/cbt-manager`, `/admin/cbt-moderation`):** Non-destructive question overrides, community MCQ moderation, bulk paper imports, and flagged report resolution.
+* **Admin Studio (`/admin`):** Redesigned admin console with live analytics, CBT manager, moderation queues, and flagged report resolution.
 
 ---
 
@@ -223,29 +240,41 @@ flowchart LR
 ```text
 Prevu/
 ├── docs/screenshots/              # README desktop & Figma mobile UI showcases
-├── public/images/                 # Mascot & PWA icon assets
+├── public/
+│   ├── cbt-data/                  # 29 Open Elective JSON MCQ banks (edge-served)
+│   ├── cbt-notes/                 # 40+ Question Bank & CBT Note PDFs
+│   ├── cbt-thumbs/                # Auto-generated 1st-page JPEG thumbnails
+│   ├── images/                    # Mascot, logo & PWA icon assets
+│   └── llms.txt                   # Machine-readable LLM site index
+├── scripts/
+│   └── generate-cbt-thumbnails.mjs # Playwright + pdf.js thumbnail generator
 ├── src/
 │   ├── app/                       # Next.js 16 App Router pages & Server Actions
-│   │   ├── admin/                 # Moderation, CBT manager & bulk paper console
+│   │   ├── admin/                 # Redesigned moderation, analytics & CBT console
 │   │   ├── browse/                # Academic Resource Vault & multi-filters
-│   │   ├── cbt/                   # CBT Arena portal & leaderboards
+│   │   ├── calculator/            # CU Marks, SGPA & CGPA Calculator
+│   │   ├── cbt/                   # CBT Arena, /cbt/notes & /cbt/contribute
 │   │   ├── dashboard/             # Student workspace & progress overview
 │   │   ├── paper/[id]/            # PDF canvas reader, dark mode & annotations
+│   │   ├── privacy/               # Privacy & cookie consent center
 │   │   ├── profile/               # Student identity, settings & CBT transcript
 │   │   ├── reappear/              # Backlog Rescue Hub
 │   │   ├── requests/              # Peer paper request & vouch board
-│   │   ├── study-material/        # Curated unit-wise notes vault
+│   │   ├── study-material/        # Partitioned Study Hub (PYQs, Notes, Books, YT, Drive)
 │   │   ├── study-planner/         # Exam prep planner
-│   │   └── upload/                # Multi-modal PDF / Drive / YouTube uploader
+│   │   ├── upload/                # Multi-modal uploader + auto PDF thumbnails
+│   │   └── vault/                 # Offline PWA Vault
 │   ├── components/
 │   │   ├── ai/                    # Vee Academic AI chatbot & hints
 │   │   ├── annotator/             # PDF canvas drawing & sticky-note overlay
-│   │   ├── cbt/                   # Portaled Chapter Sheet, Config Modal & Exam Runner
+│   │   ├── calculator/            # CU marking engine & printable report UI
+│   │   ├── cbt/                   # Animated CBT Hub, Config Modal & Exam Runner
 │   │   ├── landing/               # Terminal hero, cu-terminal, Hall of Fame
-│   │   ├── navigation/            # Live Exam Radar, Semester Switcher, Mobile Bottom Nav
+│   │   ├── navigation/            # Live Exam Radar, Study Hub Mega-Menu, Mobile Nav
 │   │   └── search/                # Global ⌘K Command Palette
 │   └── lib/
-│       ├── cbt/                   # CBT registry, overrides & 18 subject MCQ banks
+│       ├── cbt/                   # CBT registry, overrides & subject MCQ banks
+│       ├── pdf/                   # Browser PDF thumbnail & whitespace trimmer
 │       └── constants/             # 10-palette theme definitions (themes.ts)
 ├── COMPLETE_SUPABASE_SCHEMA.sql   # Core relational schema
 ├── RUN_IN_SUPABASE_CBT_TABLES.sql # CBT leaderboard, overrides & flags tables
@@ -429,6 +458,14 @@ npm run build        # Test production build
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fheysudhuu%2Fprevu)
 
+### Cloudflare Workers (Primary — `prevutech.in`)
+```bash
+npm run build:cf     # Build via @opennextjs/cloudflare
+npm run preview:cf   # Local Cloudflare Workers preview
+npm run deploy:cf    # Deploy to Cloudflare Workers via Wrangler
+```
+
+### Vercel / Netlify (Mirror)
 1. Push your fork/repo to GitHub.
 2. Import the project in **Vercel** or **Netlify**.
 3. Configure all `.env.local` environment variables in your hosting dashboard and deploy.

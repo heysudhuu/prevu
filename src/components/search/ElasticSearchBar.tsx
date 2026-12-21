@@ -158,7 +158,7 @@ export default function ElasticSearchBar({
           name: c.name,
           semester: c.semester,
           score,
-          href: `/browse?search=${encodeURIComponent(c.name)}`
+          href: `/browse?subject=${encodeURIComponent(String(c.id))}&search=${encodeURIComponent(c.name)}`
         })
       }
     }
@@ -220,11 +220,9 @@ export default function ElasticSearchBar({
 
   const flatItems: FlatItem[] = useMemo(() => {
     const list: FlatItem[] = []
-    remotePapers.forEach(p => list.push({ kind: 'paper', href: p.href, data: p }))
-    displayCbt.forEach(c => list.push({ kind: 'cbt', href: c.href, data: c }))
     displayCourses.forEach(c => list.push({ kind: 'course', href: c.href, data: c }))
     return list
-  }, [remotePapers, displayCbt, displayCourses])
+  }, [displayCourses])
 
   const hasDropdownContent =
     isOpen &&
@@ -385,96 +383,14 @@ export default function ElasticSearchBar({
             <span>{isFetching ? 'Indexing papers…' : '↑↓ navigate • Enter'}</span>
           </div>
 
-          {/* 1. Direct Material / Paper Hits */}
-          {remotePapers.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2.5 pt-0.5 text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
-                Study Materials &amp; PYQs
-              </div>
-              {remotePapers.map((paper, idx) => {
-                const isActive = activeIndex === idx
-                return (
-                  <button
-                    key={paper.id}
-                    type="button"
-                    onClick={() => handleNavigate(paper.href)}
-                    className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs transition-all cursor-pointer text-left ${
-                      isActive ? 'bg-[#21262d] ring-1 ring-emerald-500/50' : 'hover:bg-[#161b22]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <FileText className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-white truncate">{paper.title}</div>
-                        <div className="text-[11px] font-mono text-[#7d8590] truncate">
-                          {paper.subjectName}
-                          {paper.subjectCode ? ` • ${paper.subjectCode}` : ''}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {paper.examType && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                          {paper.examType}
-                        </span>
-                      )}
-                      {paper.semester && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#21262d] text-[#7d8590] border border-[#30363d]">
-                          S{paper.semester}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-
-          {/* 2. CBT Mock Test Hits */}
-          {displayCbt.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2.5 pt-0.5 text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">
-                CBT Mock Tests
-              </div>
-              {displayCbt.map((subj, idx) => {
-                const flatIdx = remotePapers.length + idx
-                const isActive = activeIndex === flatIdx
-                return (
-                  <button
-                    key={subj.code}
-                    type="button"
-                    onClick={() => handleNavigate(subj.href)}
-                    className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs transition-all cursor-pointer text-left ${
-                      isActive ? 'bg-[#21262d] ring-1 ring-emerald-500/50' : 'hover:bg-[#161b22]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <GraduationCap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-white truncate">{subj.name}</div>
-                        <div className="text-[11px] font-mono text-[#7d8590] truncate">
-                          {subj.code} • {subj.categoryLabel}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30 shrink-0">
-                      {subj.totalQuestions} MCQs
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-
-          {/* 3. Curriculum Course Hits */}
+          {/* Subjects Only (clean list linking to full subject hub) */}
           {displayCourses.length > 0 && (
             <div className="space-y-1">
               <div className="px-2.5 pt-0.5 text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
-                Courses &amp; Subjects
+                Subjects ({displayCourses.length})
               </div>
               {displayCourses.map((course, idx) => {
-                const flatIdx = remotePapers.length + displayCbt.length + idx
-                const isActive = activeIndex === flatIdx
+                const isActive = activeIndex === idx
                 return (
                   <button
                     key={`${course.id}-${course.code}`}

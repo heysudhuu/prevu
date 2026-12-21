@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Star, ThumbsUp, ThumbsDown, Send, CheckCircle2, Sparkles, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import PeekRating from '@/components/ui/PeekRating'
 import { submitPlatformFeedback } from '@/lib/feedback/actions'
 
 interface PostCbtFeedbackCardProps {
@@ -104,33 +105,13 @@ export default function PostCbtFeedbackCard({ subjectCode, subjectName }: PostCb
 
               {/* Interactive Stars + Thumbs */}
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1 bg-prevu-bg/85 border border-prevu-surface-light px-3 py-1.5 rounded-2xl">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <motion.button
-                      key={star}
-                      type="button"
-                      whileHover={{ scale: 1.2 }}
-                      whileTap={{ scale: 0.9 }}
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      onClick={() => handleStarClick(star)}
-                      aria-label={`Rate ${star} stars`}
-                      className="p-0.5 cursor-pointer focus:outline-none"
-                    >
-                      <Star
-                        className={`w-5 h-5 transition-colors ${
-                          star <= activeRating
-                            ? 'text-amber-400 fill-amber-400'
-                            : 'text-prevu-text-muted/40'
-                        }`}
-                      />
-                    </motion.button>
-                  ))}
-                  {activeRating > 0 && (
-                    <span className="ml-2 text-[11px] font-mono font-bold text-amber-300">
-                      {RATING_LABELS[activeRating]}
-                    </span>
-                  )}
+                <div className="flex items-center bg-prevu-bg/85 border border-prevu-surface-light px-3 py-1.5 rounded-2xl">
+                  <PeekRating
+                    value={rating}
+                    onChange={handleStarClick}
+                    size="md"
+                    labels={RATING_LABELS}
+                  />
                 </div>
 
                 <div className="flex items-center gap-1.5">

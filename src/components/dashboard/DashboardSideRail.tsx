@@ -13,7 +13,8 @@ import {
   GraduationCap,
   ChevronRight,
   Compass,
-  Sparkles
+  Sparkles,
+  Mail
 } from 'lucide-react'
 import ExamCountdownWidget from './ExamCountdownWidget'
 import AcademicCalendarModal from './AcademicCalendarModal'
@@ -33,13 +34,15 @@ interface DashboardSideRailProps {
     requests: number
     uploads: number
   }
+  footer?: React.ReactNode
 }
 
 export default function DashboardSideRail({
   activeTab,
   onTabChange,
   userSem,
-  counts
+  counts,
+  footer
 }: DashboardSideRailProps) {
   const navItems: {
     id: DashboardTabType
@@ -169,8 +172,21 @@ export default function DashboardSideRail({
 
           <AcademicCalendarModal semester={userSem} compact />
           <ExamBlueprintModal semester={userSem} compact />
+
+          <Link
+            href="/contacts"
+            className="flex items-center justify-between px-3 py-2 rounded-xl bg-prevu-bg/60 hover:bg-prevu-surface-light/60 border border-prevu-surface-light/70 hover:border-emerald-500/40 text-xs font-semibold text-prevu-text transition-all group"
+          >
+            <span className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
+              <span>CU Important Contacts</span>
+            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-prevu-text-muted group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all" />
+          </Link>
         </div>
       </div>
+
+      {footer}
     </motion.aside>
   )
 }

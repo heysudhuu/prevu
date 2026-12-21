@@ -168,7 +168,7 @@ export async function GET(request: NextRequest) {
       name: course.name,
       semester: course.semester,
       score,
-      href: `/browse?search=${encodeURIComponent(course.name)}`
+      href: `/browse?subject=${encodeURIComponent(String(course.id))}&search=${encodeURIComponent(course.name)}`
     }))
 
   const tookMs = Math.max(1, Math.round(performance.now() - startedAt))

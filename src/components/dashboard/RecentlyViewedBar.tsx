@@ -34,7 +34,7 @@ function formatRelativeTime(timestamp: number): string {
   return `${diffDays}d ago`
 }
 
-export default function RecentlyViewedBar() {
+export default function RecentlyViewedBar({ compact = false }: { compact?: boolean }) {
   const activities = useSyncExternalStore(
     subscribeToStudentActivity, 
     getStudentActivitySnapshot, 
@@ -42,6 +42,65 @@ export default function RecentlyViewedBar() {
   )
 
   if (!activities || activities.length === 0) return null
+
+  if (compact) {
+    return (
+      <div className="p-3 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light backdrop-blur-xl shadow-lg space-y-2.5">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-prevu-text-muted">
+            <History className="w-3 h-3 text-prevu-accent" />
+            <span>Recent Activity</span>
+          </span>
+          <button
+            type="button"
+            onClick={clearStudentActivityStream}
+            className="text-[10px] text-prevu-text-muted hover:text-red-400 transition-colors cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+        <div className="space-y-1.5">
+          {activities.slice(0, 4).map((item: StudentActivityItem) => {
+            const isCbt = item.format === 'cbt'
+            const isDrive = item.format === 'gdrive'
+            const isYouTube = item.format === 'youtube'
+            const href = isCbt
+              ? `/cbt?subject=${encodeURIComponent(item.subjectCode || 'ACP-101')}`
+              : (isDrive || isYouTube) && item.url
+                ? item.url
+                : `/paper/${item.id}`
+            const isExt = (isDrive || isYouTube) && Boolean(item.url)
+            return (
+              <Link
+                key={item.id}
+                href={href}
+                target={isExt ? '_blank' : undefined}
+                rel={isExt ? 'noopener noreferrer' : undefined}
+                className="block p-2 rounded-xl bg-prevu-bg/60 hover:bg-prevu-surface-light/60 border border-prevu-surface-light/60 hover:border-prevu-accent/40 transition-all group"
+              >
+                <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                  <span className="text-[9px] font-mono font-bold uppercase text-emerald-400">
+                    {isCbt ? 'CBT' : isDrive ? 'Drive' : isYouTube ? 'YouTube' : item.examType || 'PYQ'}
+                  </span>
+                  <span className="text-[9px] font-mono text-prevu-text-muted">
+                    {formatRelativeTime(item.timestamp)}
+                  </span>
+                </div>
+                <p className="text-[11px] font-semibold text-white group-hover:text-emerald-300 truncate transition-colors">
+                  {item.title}
+                </p>
+                {item.subjectCode && (
+                  <p className="text-[10px] font-mono text-cyan-400 truncate mt-0.5">
+                    {item.subjectCode}
+                  </p>
+                )}
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-3 pt-2">

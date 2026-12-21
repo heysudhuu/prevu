@@ -31,17 +31,20 @@ export default async function AdminLayout({
   // Fetch search items for ⌘K palette (fast, non-blocking with 1.5s timeout)
   let searchPapers: Array<{ id: string; title: string; code: string; year?: number }> = []
   let searchUsers: Array<{ id: string; name: string; username?: string; email?: string; student_uid?: string }> = []
+  let openFeedbackCount = 0
 
   try {
     const supabase = getSupabaseAdmin()
     const paletteQuery = Promise.all([
       supabase.from('resources').select('id, exam_year, subjects(name, code)').limit(25),
-      supabase.from('users').select('id, name, username, email, student_uid').limit(25)
+      supabase.from('users').select('id, name, username, email, student_uid').limit(25),
+      supabase.from('suggestions').select('id', { count: 'exact', head: true }).eq('status', 'new')
     ])
-    const paletteTimeout = new Promise<[{ data: null }, { data: null }]>((resolve) =>
-      setTimeout(() => resolve([{ data: null }, { data: null }]), 1500)
+    const paletteTimeout = new Promise<[{ data: null }, { data: null }, { count: null }]>((resolve) =>
+      setTimeout(() => resolve([{ data: null }, { data: null }, { count: null }]), 1500)
     )
-    const [{ data: papers }, { data: users }] = await Promise.race([paletteQuery, paletteTimeout])
+    const [{ data: papers }, { data: users }, feedbackRes] = await Promise.race([paletteQuery, paletteTimeout])
+    openFeedbackCount = feedbackRes?.count || 0
 
     if (papers) {
       searchPapers = (papers as any[]).map((item: any) => {
@@ -77,6 +80,7 @@ export default async function AdminLayout({
         openReports: stats?.openReportsCount || 0,
         openRequests: stats?.openRequestsCount || 0,
         openDoubts: stats?.openDoubtsCount || 0,
+        openFeedback: openFeedbackCount,
         pendingCbt: 0
       }}
       searchPapers={searchPapers}

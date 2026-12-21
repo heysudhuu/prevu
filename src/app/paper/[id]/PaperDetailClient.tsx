@@ -26,6 +26,7 @@ import { submitReport } from '@/app/admin/actions'
 import ResourceUpvoteButton from '@/components/ResourceUpvoteButton'
 import DownloadButtonWithProgress from '@/components/ui/DownloadButtonWithProgress'
 import SaveOfflineButton from '@/components/offline/SaveOfflineButton'
+import DocumentThumbnail from '@/components/DocumentThumbnail'
 import { formatPrevuDownloadFilename } from '@/lib/utils/formatDownloadFilename'
 
 interface PaperDetailClientProps {
@@ -218,8 +219,30 @@ export default function PaperDetailClient({
             </div>
           </div>
 
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 w-full sm:w-auto">
+          {/* Right Column: Document Thumbnail + Action CTAs */}
+          <div className="flex flex-col gap-3 shrink-0 w-full lg:w-[300px]">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="block w-full text-left group/thumb cursor-pointer focus:outline-none"
+              aria-label="Open paper preview"
+            >
+              <DocumentThumbnail
+                resourceId={paper.id}
+                src={
+                  paper.thumbnail_path && typeof paper.thumbnail_path === 'string' && paper.thumbnail_path.startsWith('/')
+                    ? paper.thumbnail_path
+                    : `/api/preview/${paper.id}?thumb=1${paper.thumbnail_path ? '&hasThumb=1' : ''}`
+                }
+                alt={paper.original_filename || subject?.name || 'Document preview'}
+                examName={examType}
+                examYear={paper.exam_year}
+                subjectCode={subject?.code}
+                semester={subject?.semester}
+                docFormatLabel="PDF"
+              />
+            </button>
+
             <Button
               size="lg"
               onClick={() => setPreviewOpen(true)}

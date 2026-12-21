@@ -1,10 +1,21 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { Clock, Calendar, ChevronDown, ChevronUp, Sparkles, BookOpen } from 'lucide-react'
+import { Clock, Calendar, ChevronDown, ChevronUp, Sparkles, BookOpen, Mail, Phone, Copy, Check } from 'lucide-react'
 import Link from 'next/link'
 import Counter from '@/components/ui/Counter'
+import SplitFlapText from '@/components/ui/SplitFlapText'
 import { CU_ACADEMIC_EVENTS, CuAcademicEvent, getUpcomingCuEvents } from '@/lib/cu-academic-calendar'
+import { CU_CONTACTS, type ContactCategory } from '@/lib/data/cuContacts'
+
+const CONTACT_GROUPS: { id: ContactCategory; label: string }[] = [
+  { id: 'cumail', label: '🔐 CU Mail Login Issues' },
+  { id: 'cse', label: '🎓 CSE Department' },
+  { id: 'fees', label: '💸 Accounts & Fees' },
+  { id: 'authorities', label: '🏛️ Higher Authorities' },
+  { id: 'support', label: '📞 Student Help & Support' },
+  { id: 'exams', label: '📝 Examination Queries' },
+]
 
 // Department of Computer Science & Engineering - Student Guidelines (Jul-Dec 2026)
 const CSE_GUIDELINES = [
@@ -20,12 +31,43 @@ const CSE_GUIDELINES = [
   { id: 10, title: 'Academic Coordinators', text: 'Contact Mentor/Coordinator for fee, registration or academic queries.' },
 ]
 
+const ROTATING_HIGHLIGHTS: {
+  id: 'calendar' | 'guidelines' | 'contacts'
+  label: string
+}[] = [
+  { id: 'calendar', label: 'Academic Calendar' },
+  { id: 'guidelines', label: 'CSE Guidelines' },
+  { id: 'contacts', label: 'CU Mail IDs' },
+]
+
 export default function ExamCountdownTicker() {
   const [mounted, setMounted] = useState(false)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
   const [activeExam, setActiveExam] = useState<CuAcademicEvent>(CU_ACADEMIC_EVENTS[0])
   const [showSchedule, setShowSchedule] = useState(false)
-  const [activeTab, setActiveTab] = useState<'calendar' | 'guidelines'>('calendar')
+  const [activeTab, setActiveTab] = useState<'calendar' | 'guidelines' | 'contacts'>('calendar')
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [highlightIndex, setHighlightIndex] = useState(0)
+
+  useEffect(() => {
+    const cycle = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      setHighlightIndex((prev) => (prev + 1) % ROTATING_HIGHLIGHTS.length)
+    }, 3500)
+    return () => clearInterval(cycle)
+  }, [])
+
+  const handleCopy = async (id: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopiedId(id)
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev))
+      }, 1500)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
 
   const upcomingEvents = useMemo(() => {
     const now = mounted ? Date.now() : new Date('2026-12-12T00:00:00+05:30').getTime()
@@ -69,8 +111,33 @@ export default function ExamCountdownTicker() {
     )
   }
 
+  const activeHighlight = ROTATING_HIGHLIGHTS[highlightIndex]
+
   return (
-    <div className="relative">
+    <div className="relative flex items-center gap-1.5">
+      {/* Rotating Split-Flap Highlight Pill (Academic Calendar / CSE Guidelines / CU Mail IDs) */}
+      <button
+        type="button"
+        onClick={() => {
+          if (showSchedule && activeTab === activeHighlight.id) {
+            setShowSchedule(false)
+          } else {
+            setActiveTab(activeHighlight.id)
+            setShowSchedule(true)
+          }
+        }}
+        className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#16080b] border border-red-800/60 hover:border-red-600/80 shadow-sm transition-all duration-200 cursor-pointer text-xs"
+        title={`Open ${activeHighlight.label}`}
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
+        <SplitFlapText
+          text={activeHighlight.label}
+          stepMs={42}
+          staggerMs={20}
+          flips={4}
+        />
+      </button>
+
       {/* Ticker Pill */}
       <button
         onClick={() => setShowSchedule(prev => !prev)}
@@ -168,26 +235,36 @@ export default function ExamCountdownTicker() {
           </div>
 
           {/* Tab Switcher */}
-          <div className="flex p-0.5 rounded-xl bg-black/50 border border-red-900/40 text-xs font-semibold">
+          <div className="flex p-0.5 rounded-xl bg-black/50 border border-red-900/40 text-[11px] font-semibold">
             <button
               onClick={() => setActiveTab('calendar')}
-              className={`flex-1 py-1 rounded-lg text-center transition-all ${
+              className={`flex-1 py-1.5 rounded-lg text-center transition-all whitespace-nowrap ${
                 activeTab === 'calendar'
                   ? 'bg-red-700 text-white shadow-sm'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
-              📅 Exam Calendar
+              📅 Calendar
             </button>
             <button
               onClick={() => setActiveTab('guidelines')}
-              className={`flex-1 py-1 rounded-lg text-center transition-all ${
+              className={`flex-1 py-1.5 rounded-lg text-center transition-all whitespace-nowrap ${
                 activeTab === 'guidelines'
                   ? 'bg-red-700 text-white shadow-sm'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
-              📋 CSE Guidelines
+              📋 Guidelines
+            </button>
+            <button
+              onClick={() => setActiveTab('contacts')}
+              className={`flex-1 py-1.5 rounded-lg text-center transition-all whitespace-nowrap ${
+                activeTab === 'contacts'
+                  ? 'bg-red-700 text-white shadow-sm'
+                  : 'text-prevu-text-muted hover:text-white'
+              }`}
+            >
+              📧 Contacts
             </button>
           </div>
 
@@ -294,7 +371,7 @@ export default function ExamCountdownTicker() {
                 })}
               </div>
             </div>
-          ) : (
+          ) : activeTab === 'guidelines' ? (
             /* TAB 2: DEPARTMENT GUIDELINES */
             <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
               <div className="text-[11px] text-red-300 bg-red-950/40 border border-red-800/40 p-2.5 rounded-xl">
@@ -307,19 +384,78 @@ export default function ExamCountdownTicker() {
                 </div>
               ))}
             </div>
+          ) : (
+            /* TAB 3: IMPORTANT CU CONTACTS & EMAIL IDS */
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              {CONTACT_GROUPS.map((group) => {
+                const items = CU_CONTACTS.filter((c) => c.category === group.id)
+                if (items.length === 0) return null
+                return (
+                  <div key={group.id} className="space-y-1">
+                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-red-300/90 px-0.5">
+                      {group.label}
+                    </div>
+                    {items.map((item) => {
+                      const isCopied = copiedId === item.id
+                      const href =
+                        item.type === 'phone'
+                          ? `tel:${item.value.replace(/[^0-9+]/g, '')}`
+                          : `mailto:${item.value}`
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.03] border border-red-900/35 hover:border-red-700/60 transition-colors"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[11px] font-semibold text-white truncate">
+                                {item.role}
+                              </span>
+                            </div>
+                            <a
+                              href={href}
+                              className="inline-flex items-center gap-1 text-[10.5px] font-mono text-red-300 hover:text-red-200 truncate max-w-full"
+                            >
+                              {item.type === 'phone' ? (
+                                <Phone className="w-2.5 h-2.5 shrink-0" />
+                              ) : (
+                                <Mail className="w-2.5 h-2.5 shrink-0" />
+                              )}
+                              <span className="truncate">{item.value}</span>
+                            </a>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(item.id, item.value)}
+                            aria-label={`Copy ${item.value}`}
+                            className="h-6 w-6 shrink-0 inline-flex items-center justify-center rounded-md border border-red-900/50 bg-black/40 text-red-300 hover:border-red-600 hover:text-white transition-colors"
+                          >
+                            {isCopied ? (
+                              <Check className="w-3 h-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+            </div>
           )}
 
           <div className="pt-2 border-t border-prevu-surface-light flex items-center justify-between">
             <span className="text-[11px] text-prevu-text-muted flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-yellow-400" />
-              <span>Target 8.5+ CGPA</span>
+              <span>{activeTab === 'contacts' ? 'Official CU Directory' : 'Target 8.5+ CGPA'}</span>
             </span>
             <Link
-              href="/exam-prep"
+              href={activeTab === 'contacts' ? '/contacts' : '/exam-prep'}
               onClick={() => setShowSchedule(false)}
               className="text-xs font-bold text-red-400 hover:text-red-300"
             >
-              Open Exam Prep Hub →
+              {activeTab === 'contacts' ? 'Open Full Directory →' : 'Open Exam Prep Hub →'}
             </Link>
           </div>
         </div>

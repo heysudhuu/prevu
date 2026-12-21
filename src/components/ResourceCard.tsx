@@ -18,7 +18,7 @@ import { getCleanResourceCardTitle } from '@/lib/study-material/allInOneUtils'
 export { getCleanResourceCardTitle }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = false, upvoteCount = 0, compact = false }: { resource: any; isBookmarked?: boolean; initialUpvoted?: boolean; upvoteCount?: number; compact?: boolean }) {
+export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = false, upvoteCount = 0, compact = false, showThumbnail = true }: { resource: any; isBookmarked?: boolean; initialUpvoted?: boolean; upvoteCount?: number; compact?: boolean; showThumbnail?: boolean }) {
   const isVerified = resource.users?.cu_verified
   const isAdmin = resource.users?.role === 'admin'
   const examName = resource.exam_types?.name || 'MST'
@@ -60,6 +60,26 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
 
   const isNotes = normalizedType.includes('note') || normalizedType.includes('syllab') || normalizedType.includes('material')
 
+  const rawFileName = (resource.original_filename || resource.file_path || '').replace(/\s*\([^)]*\)\s*$/, '').trim()
+  const fileExt = (rawFileName.split('.').pop() || '').toLowerCase()
+  const isLocalStaticPdf = Boolean(typeof resource.file_path === 'string' && resource.file_path.startsWith('/cbt-notes/'))
+  const hasGeneratedThumb = Boolean(resource.thumbnail_path)
+  const isImageDoc = !externalUrl && ['jpg', 'jpeg', 'png', 'webp'].includes(fileExt)
+  const showRealThumb = !isYouTube && !isGDrive && (hasGeneratedThumb || isImageDoc)
+  const docThumbUrl =
+    typeof resource.thumbnail_path === 'string' && resource.thumbnail_path.startsWith('/')
+      ? resource.thumbnail_path
+      : `/api/preview/${resource.id}?thumb=1${hasGeneratedThumb ? '&hasThumb=1' : ''}`
+  const docFormatLabel = isGDrive
+    ? 'DRIVE'
+    : ['docx', 'doc'].includes(fileExt)
+      ? 'DOCX'
+      : ['pptx', 'ppt'].includes(fileExt)
+        ? 'PPT'
+        : isImageDoc
+          ? 'IMG'
+          : 'PDF'
+
   if (compact) {
     const compactPrimaryLabel = isYouTube
       ? isYtPlaylist
@@ -68,26 +88,6 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
       : isGDrive
         ? 'Drive'
         : examName
-
-    const rawFileName = (resource.original_filename || resource.file_path || '').replace(/\s*\([^)]*\)\s*$/, '').trim()
-    const fileExt = (rawFileName.split('.').pop() || '').toLowerCase()
-    const isLocalStaticPdf = Boolean(typeof resource.file_path === 'string' && resource.file_path.startsWith('/cbt-notes/'))
-    const hasGeneratedThumb = Boolean(resource.thumbnail_path)
-    const isImageDoc = !externalUrl && ['jpg', 'jpeg', 'png', 'webp'].includes(fileExt)
-    const showRealThumb = !isYouTube && !isGDrive && (hasGeneratedThumb || isImageDoc)
-    const docThumbUrl =
-      typeof resource.thumbnail_path === 'string' && resource.thumbnail_path.startsWith('/')
-        ? resource.thumbnail_path
-        : `/api/preview/${resource.id}?thumb=1${hasGeneratedThumb ? '&hasThumb=1' : ''}`
-    const docFormatLabel = isGDrive
-      ? 'DRIVE'
-      : ['docx', 'doc'].includes(fileExt)
-        ? 'DOCX'
-        : ['pptx', 'ppt'].includes(fileExt)
-          ? 'PPT'
-          : isImageDoc
-            ? 'IMG'
-            : 'PDF'
 
     return (
       <Card
@@ -293,82 +293,80 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
         ? 'hover:shadow-xl hover:shadow-purple-500/15' 
         : 'hover:shadow-xl hover:shadow-prevu-accent/10'
     }`}>
-      <CardHeader className="flex-none p-4 pb-2 border-b-0">
-        {/* Top Header: Badges & Quick Action Icons */}
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant={examBadgeVariant}>
-              {examName}
+      <div className="flex flex-col flex-none p-3 pb-1.5">
+        {/* Top Header: Single-Line Badges & Quick Action Icons (locked baseline across rows) */}
+        <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[24px]">
+          <div className="flex items-center gap-1.5 flex-nowrap overflow-hidden min-w-0">
+            <Badge variant={examBadgeVariant} className="shrink-0">
+              {isYouTube ? 'YouTube' : isGDrive ? 'Drive' : examName}
             </Badge>
 
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted">
+            <span className="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded-md bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted">
               {resource.exam_year}
             </span>
-
-            {isGDrive && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <FolderOpen className="w-3 h-3 text-emerald-400" /> Drive
-              </span>
-            )}
-
-            {isYouTube && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500/15 text-red-300 border border-red-500/30">
-                <Play className="w-3 h-3 text-red-400" /> YouTube
-              </span>
-            )}
-
-            {!isGDrive && !isYouTube && isNotes && (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                Notes
-              </span>
-            )}
-
-            {isAdmin && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                <ShieldCheck className="w-3 h-3" /> Official
-              </span>
-            )}
           </div>
 
           {/* Quick Actions (Upvote, Share, Bookmark) */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             <ResourceUpvoteButton resourceId={resource.id} initialUpvoted={initialUpvoted} initialCount={upvoteCount} />
             <SharePaperButton resource={resource} />
             <BookmarkButton resourceId={resource.id} initialBookmarked={isBookmarked} />
           </div>
         </div>
 
-        {/* Course Title */}
-        {isYouTube && externalUrl && (
-          <a
-            href={externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block relative aspect-video w-full rounded-xl overflow-hidden border border-prevu-surface-light/80 bg-[#0d1117] mb-3 group/thumb"
-          >
-            <YouTubeThumbnail
-              src={ytThumbUrl}
-              alt={displayTitle}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-11 h-11 rounded-full bg-red-600/90 group-hover/thumb:bg-red-500 text-white flex items-center justify-center shadow-lg shadow-black/50 transition-transform duration-200 group-hover/thumb:scale-110">
-                <Play className="w-5 h-5 fill-white ml-0.5" />
+        {/* Unified 16:9 Thumbnail: YouTube or Document 1st-page / Stylized Preview */}
+        {showThumbnail && (
+          isYouTube && externalUrl ? (
+            <a
+              href={externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block relative aspect-video w-full rounded-lg overflow-hidden border border-prevu-surface-light/80 bg-[#0d1117] mb-2 group/thumb"
+            >
+              <YouTubeThumbnail
+                src={ytThumbUrl}
+                alt={displayTitle}
+                className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-full bg-red-600/90 group-hover/thumb:bg-red-500 text-white flex items-center justify-center shadow-lg shadow-black/50 transition-transform duration-200 group-hover/thumb:scale-110">
+                  <Play className="w-5 h-5 fill-white ml-0.5" />
+                </div>
               </div>
-            </div>
-            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
-              <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-mono font-bold text-white uppercase tracking-wider">
-                {isYtPlaylist ? 'Playlist' : 'Lecture'}
-              </span>
-              <span className="px-1.5 py-0.5 rounded bg-red-600/85 text-[9px] font-mono font-bold text-white">
-                YouTube
-              </span>
-            </div>
-          </a>
+              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
+                <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-mono font-bold text-white uppercase tracking-wider">
+                  {isYtPlaylist ? 'Playlist' : 'Lecture'}
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-red-600/85 text-[9px] font-mono font-bold text-white">
+                  YouTube
+                </span>
+              </div>
+            </a>
+          ) : (
+            <Link
+              href={externalUrl || (isLocalStaticPdf ? resource.file_path : `/paper/${resource.id}`)}
+              target={externalUrl || isLocalStaticPdf ? '_blank' : undefined}
+              rel={externalUrl || isLocalStaticPdf ? 'noopener noreferrer' : undefined}
+              className="block mb-2 group/thumb"
+            >
+              <DocumentThumbnail
+                resourceId={resource.id}
+                pdfUrl={isLocalStaticPdf ? resource.file_path : undefined}
+                src={showRealThumb ? docThumbUrl : null}
+                alt={displayTitle}
+                examName={examName}
+                examYear={resource.exam_year}
+                subjectCode={resource.subjects?.code}
+                semester={resource.subjects?.semester}
+                docFormatLabel={docFormatLabel}
+                isGDrive={isGDrive}
+              />
+            </Link>
+          )
         )}
 
-        <CardTitle className="text-sm sm:text-base font-bold line-clamp-2 text-white group-hover:text-prevu-accent transition-colors leading-snug">
+        <CardTitle className="text-[13px] sm:text-sm font-bold line-clamp-1 text-white group-hover:text-emerald-300 transition-colors leading-snug">
           {externalUrl ? (
             <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1.5">
               <span>{displayTitle}</span>
@@ -382,7 +380,7 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
         </CardTitle>
 
         {/* Code & Semester Pill */}
-        <div className="flex items-center gap-2 mt-2">
+        <div className="flex items-center gap-1.5 mt-1">
           <Link 
             href={subjectUrl}
             className="text-[10px] font-mono font-bold text-prevu-accent bg-prevu-accent/10 hover:bg-prevu-accent/20 px-2 py-0.5 rounded border border-prevu-accent/25 transition-colors"
@@ -403,14 +401,17 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
             </span>
           )}
         </div>
-      </CardHeader>
+      </div>
       
-      <CardContent className="flex-1 flex flex-col justify-end px-4 py-2 pt-0">
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-prevu-surface-light/50 text-xs text-prevu-text-muted">
+      <div className="flex-1 flex flex-col justify-end px-3 pt-1 pb-1.5">
+        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-prevu-surface-light/50 text-xs text-prevu-text-muted">
           <div className="flex items-center gap-1.5 truncate text-[11px]">
             {isAdmin ? (
-              <span className="font-semibold text-purple-300 truncate">
-                Prevu Team
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <span className="font-semibold text-purple-300 truncate">Prevu Team</span>
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/35 shrink-0">
+                  <ShieldCheck className="w-2.5 h-2.5" /> Official
+                </span>
               </span>
             ) : (
               <span className="truncate">
@@ -444,9 +445,9 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
             )}
           </span>
         </div>
-      </CardContent>
+      </div>
       
-      <CardFooter className="flex-none p-4 pt-1 border-t-0 flex gap-2">
+      <div className="flex-none flex items-center p-3 pt-1.5 gap-2">
         {isGDrive && externalUrl ? (
           <ExternalResourceButton
             resource={resource}
@@ -465,7 +466,7 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
               resource={resource} 
               variant="secondary"
               label="Preview"
-              className="flex-1 text-xs font-semibold border border-prevu-surface-light hover:border-prevu-accent/50 hover:bg-prevu-surface-elevated transition-all"
+              className="flex-1 h-8 text-[11px] font-semibold border border-prevu-surface-light hover:border-prevu-accent/50 hover:bg-prevu-surface-elevated transition-all"
             />
             <DownloadButtonWithProgress
               resourceId={resource.id}
@@ -477,11 +478,11 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
               })}
               variant="outline"
               size="sm"
-              className="flex-1 text-xs border-prevu-surface-light hover:border-prevu-accent/40 font-semibold"
+              className="flex-1 h-8 text-[11px] border-prevu-surface-light hover:border-prevu-accent/40 font-semibold"
             />
           </>
         )}
-      </CardFooter>
+      </div>
     </Card>
   )
 }

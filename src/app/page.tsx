@@ -1,16 +1,12 @@
-import { Suspense } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { Terminal, Globe, Upload } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, RedditIcon } from '@/components/ui/SocialIcons'
 import Header from '@/components/Header'
 import LandingPageContent from '@/components/LandingPageContent'
-import RecentPapersSection from '@/components/landing/RecentPapersSection'
-import LazyRoamingRobot from '@/components/mascot/LazyRoamingRobot'
 import { getHomepageData } from '@/app/actions/homepage'
 
 const KarmaAchieversSection = dynamic(() => import('@/components/landing/KarmaAchieversSection'))
-const ThemeSelectorSection = dynamic(() => import('@/components/theme/ThemeSelectorSection'))
 const CommunityAndFaqSection = dynamic(() => import('@/components/landing/CommunityAndFaqSection'))
 const SocialHubSection = dynamic(() => import('@/components/landing/SocialHubSection'))
 
@@ -29,21 +25,13 @@ export default async function Home() {
         recentPeerReviews={homepageData.recentPeerReviews}
       />
 
-      {/* 2. Fresh Vault Additions — Recent Paper Carousels */}
-      <Suspense fallback={null}>
-        <RecentPapersSection />
-      </Suspense>
-
-      {/* 3. Real Contributor Hall of Fame & Top Karma Achievers */}
+      {/* 2. Real Contributor Hall of Fame & Top Karma Achievers */}
       <KarmaAchieversSection />
 
-      {/* 4. Compact Visual Theme Engine Workbench (10 Palettes) */}
-      <ThemeSelectorSection />
-
-      {/* 5. Consolidated FAQs, Community Channels & Feedback Box */}
+      {/* 4. Consolidated FAQs, Community Channels & Feedback Box */}
       <CommunityAndFaqSection />
 
-      {/* 6. Official Social Media & Community Channels Hub */}
+      {/* 5. Official Social Media & Community Channels Hub */}
       <SocialHubSection />
 
       {/* 5. GitHub-Style Academic Footer */}
@@ -87,6 +75,7 @@ export default async function Home() {
                 <li><Link href="/study-planner" className="hover:text-emerald-400 transition-colors">Study Planner &amp; Countdown</Link></li>
                 <li><Link href="/requests" className="hover:text-emerald-400 transition-colors">Peer Doubts &amp; Bounties</Link></li>
                 <li><Link href="/leaderboard" className="hover:text-emerald-400 transition-colors">Hall of Fame Ranks</Link></li>
+                <li><Link href="/contacts" className="hover:text-emerald-400 transition-colors">CU Important Contacts</Link></li>
               </ul>
             </div>
 
@@ -134,9 +123,6 @@ export default async function Home() {
           </div>
         </div>
       </footer>
-
-      {/* Futuristic 3D-Style Roaming Robot Mascot (idle-deferred for mobile perf) */}
-      <LazyRoamingRobot />
     </div>
   )
 }

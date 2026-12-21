@@ -1,8 +1,23 @@
 import PrevuLoadingIndicator from '@/components/ui/PrevuLoadingIndicator'
+import Ribbons from '@/components/animations/Ribbons'
 
 export default function AdminLoading() {
   return (
-    <div className="min-h-screen bg-prevu-bg">
+    <div className="relative min-h-screen overflow-hidden bg-prevu-bg">
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-40">
+        <Ribbons
+          colors={['#238636', '#00d084', '#a855f7']}
+          shape="lens"
+          thickness={20}
+          pointCount={30}
+          spread={16}
+          softness={6}
+          opacity={0.65}
+          fade
+          autoAnimate
+        />
+      </div>
+      <div className="relative z-10">
       <PrevuLoadingIndicator compact label="Loading admin" className="px-4 py-3" />
       {/* Admin header skeleton */}
       <div className="h-16 border-b border-prevu-surface-light bg-prevu-surface/50" />
@@ -34,6 +49,7 @@ export default function AdminLoading() {
             ))}
           </div>
         </main>
+      </div>
       </div>
     </div>
   )

@@ -27,6 +27,11 @@ const AuthListener = dynamic(
   { ssr: false }
 )
 
+const FeedbackWidget = dynamic(
+  () => import('@/components/FeedbackWidget'),
+  { ssr: false }
+)
+
 export default function RootOverlays() {
   return (
     <>
@@ -35,6 +40,14 @@ export default function RootOverlays() {
       <GlobalDownloadFeedbackToast />
       <CookieConsent />
       <AuthListener />
+      <FeedbackWidget
+        endpoint="/api/feedback"
+        theme="dark"
+        accent="#238636"
+        side="right"
+        title="Send feedback"
+        description="Found a bug, missing paper, or idea? Tell us."
+      />
     </>
   )
 }

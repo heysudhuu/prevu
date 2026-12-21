@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Star, X, Send, CheckCircle2, FileCheck2, Loader2 } from 'lucide-react'
+import { X, Send, CheckCircle2, FileCheck2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import PeekRating from '@/components/ui/PeekRating'
 import { submitPlatformFeedback } from '@/lib/feedback/actions'
 
 interface DownloadDetail {
@@ -26,7 +27,6 @@ export function notifyResourceDownloaded(resourceId: string | number, title?: st
 export default function GlobalDownloadFeedbackToast() {
   const [target, setTarget] = useState<DownloadDetail | null>(null)
   const [rating, setRating] = useState(0)
-  const [hoverRating, setHoverRating] = useState(0)
   const [tags, setTags] = useState<string[]>([])
   const [suggestion, setSuggestion] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -49,7 +49,6 @@ export default function GlobalDownloadFeedbackToast() {
       if (timer) clearTimeout(timer)
       timer = setTimeout(() => {
         setRating(0)
-        setHoverRating(0)
         setTags([])
         setSuggestion('')
         setSubmitted(false)
@@ -106,8 +105,6 @@ export default function GlobalDownloadFeedbackToast() {
     }
   }
 
-  const activeStar = hoverRating || rating
-
   return (
     <AnimatePresence>
       {target && (
@@ -154,29 +151,10 @@ export default function GlobalDownloadFeedbackToast() {
                 </button>
               </div>
 
-              {/* Stars Row */}
-              <div className="flex items-center justify-between bg-prevu-bg/85 border border-prevu-surface-light px-3 py-2 rounded-2xl">
-                <span className="text-[11px] text-prevu-text-muted">Rate quality:</span>
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      onClick={() => setRating(star)}
-                      className="p-0.5 cursor-pointer"
-                    >
-                      <Star
-                        className={`w-4 h-4 transition-colors ${
-                          star <= activeStar
-                            ? 'text-amber-400 fill-amber-400'
-                            : 'text-prevu-text-muted/40'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
+              {/* Peek Rating Row */}
+              <div className="flex items-center justify-between gap-2 bg-prevu-bg/85 border border-prevu-surface-light px-3 py-2 rounded-2xl">
+                <span className="text-[11px] text-prevu-text-muted shrink-0">Rate quality:</span>
+                <PeekRating value={rating} onChange={setRating} size="sm" />
               </div>
 
               {rating > 0 && (

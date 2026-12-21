@@ -27,7 +27,7 @@ interface SocialChannel {
 const CHANNELS: SocialChannel[] = [
   {
     id: 'whatsapp',
-    name: 'WhatsApp Community',
+    name: 'WhatsApp',
     handle: 'Prevu CU Official',
     copyValue: 'https://chat.whatsapp.com/I8GLpajPi397aWEhz61Vnt',
     statusText: 'Live Alerts',
@@ -175,59 +175,66 @@ function SpotlightSocialCard({
         {/* Subtle Top Highlight Line */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-        <div className="relative z-10 space-y-4">
-          <div className="flex items-start justify-between gap-3">
+        <div className="relative z-10 flex flex-col flex-1 gap-3.5">
+          <div className="flex items-center justify-between gap-3">
             <div className="relative">
               <div
-                className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 shadow-inner ${channel.iconBg}`}
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 shadow-inner ${channel.iconBg}`}
               >
                 <Icon className="w-5 h-5" />
               </div>
               <span
-                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${channel.dotColor} ring-2 ring-[#161b22] animate-pulse`}
+                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${channel.dotColor} ring-2 ring-[#161b22]`}
               />
             </div>
 
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border transition-all duration-300 ${channel.badgeBg}`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border transition-all duration-300 shrink-0 ${channel.badgeBg}`}
             >
               <span>{channel.cta}</span>
               <ArrowUpRight className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-white tracking-tight">
-                {channel.name}
-              </h3>
-              <span className="text-[10px] font-mono text-[#7d8590] shrink-0">
-                {channel.statusText}
-              </span>
-            </div>
+          <div className="flex-1 flex flex-col">
+            <h3 className="text-[15px] font-bold text-white tracking-tight truncate">
+              {channel.name}
+            </h3>
 
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <p className={`text-xs font-mono font-semibold truncate ${channel.accentText}`}>
-                {channel.handle}
-              </p>
-              <button
-                type="button"
-                onClick={handleCopy}
-                title={`Copy ${channel.handle}`}
-                className="p-1 rounded-md text-[#7d8590] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-                aria-label={`Copy ${channel.name} handle`}
-              >
-                {copied ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3 h-3" />
-                )}
-              </button>
-            </div>
+            <p className={`text-xs font-mono font-semibold truncate mt-0.5 ${channel.accentText}`}>
+              {channel.handle}
+            </p>
 
-            <p className="text-xs text-[#7d8590] leading-relaxed mt-2.5">
+            <p className="text-xs text-[#8b949e] leading-relaxed mt-2 line-clamp-2">
               {channel.description}
             </p>
+          </div>
+
+          <div className="pt-2.5 mt-auto border-t border-[#30363d]/60 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#8b949e]">
+              <span className={`w-1.5 h-1.5 rounded-full ${channel.dotColor} animate-pulse`} />
+              <span>{channel.statusText}</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              title={`Copy ${channel.handle}`}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono text-[#8b949e] hover:text-white bg-[#0d1117]/70 hover:bg-white/10 border border-[#30363d]/70 transition-colors cursor-pointer shrink-0"
+              aria-label={`Copy ${channel.name} handle`}
+            >
+              {copied ? (
+                <>
+                  <Check className="w-2.5 h-2.5 text-emerald-400" />
+                  <span className="text-emerald-400">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-2.5 h-2.5" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </motion.a>

@@ -24,7 +24,10 @@ import {
   GraduationCap,
   Sparkles,
   Zap,
-  ChevronDown
+  ChevronDown,
+  LayoutGrid,
+  List,
+  Image as ImageIcon
 } from 'lucide-react'
 import Link from 'next/link'
 import { ResourceCard } from '@/components/ResourceCard'
@@ -123,6 +126,8 @@ export default function StudentDashboardTabs({
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSemester, setSelectedSemester] = useState<number | 'ALL'>(userSem)
   const [selectedPattern, setSelectedPattern] = useState<string>('ALL')
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [showThumbnails, setShowThumbnails] = useState<boolean>(true)
   const [expandedMobileSubject, setExpandedMobileSubject] = useState<string | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const paperGridRef = useRef<HTMLDivElement>(null)
@@ -255,6 +260,60 @@ export default function StudentDashboardTabs({
             requests: paperRequests.length,
             uploads: myResources.length
           }}
+          footer={
+            <div className="space-y-3">
+              {/* Compact CBT Arena Performance Card */}
+              {cbtAttempts.length > 0 && (
+                <div className="relative p-3 rounded-2xl bg-gradient-to-br from-amber-500/12 via-purple-500/8 to-prevu-surface border border-amber-500/30 backdrop-blur-xl shadow-lg space-y-2.5 overflow-hidden">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shrink-0 shadow shadow-amber-500/30">
+                        <Zap className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 truncate">
+                          CBT Performance
+                        </div>
+                        <div className="text-[10px] font-mono text-amber-200/80">
+                          {cbtAttempts.length} Mock{cbtAttempts.length > 1 ? 's' : ''} Taken
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-sm font-black font-mono text-amber-300 shrink-0">
+                      {cbtAttempts[0].percentage}%
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] text-prevu-text-muted leading-snug line-clamp-2">
+                    Latest:{' '}
+                    <span className="font-bold text-white">
+                      {cbtAttempts[0].score}/{cbtAttempts[0].totalQuestions}
+                    </span>{' '}
+                    in <span className="text-emerald-400 font-semibold">{cbtAttempts[0].subjectName}</span>
+                  </p>
+
+                  <div className="h-1.5 rounded-full bg-prevu-bg/80 overflow-hidden border border-amber-500/15">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-700"
+                      style={{ width: `${Math.min(100, Math.max(4, cbtAttempts[0].percentage))}%` }}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('cbt-history')}
+                    className="w-full py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <span>View Mock Results</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+
+              {/* Compact Recently Studied & Practiced */}
+              <RecentlyViewedBar compact />
+            </div>
+          }
         />
 
         {/* Right Main Content Column */}
@@ -487,16 +546,58 @@ export default function StudentDashboardTabs({
                       </span>
                     </h3>
 
-                    {hasCustomFilters && (
+                    <div className="flex items-center gap-2 flex-wrap">
                       <button
                         type="button"
-                        onClick={resetFilters}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold text-prevu-text-muted hover:text-white bg-prevu-surface border border-prevu-surface-light hover:border-prevu-accent/40 transition-colors cursor-pointer"
+                        onClick={() => setShowThumbnails((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold border transition-colors cursor-pointer ${
+                          showThumbnails
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                            : 'bg-prevu-surface text-prevu-text-muted border-prevu-surface-light hover:text-white'
+                        }`}
                       >
-                        <X className="w-3 h-3" />
-                        <span>Reset to Sem {userSem}</span>
+                        <ImageIcon className="w-3.5 h-3.5" />
+                        <span>Thumbnails</span>
                       </button>
-                    )}
+
+                      <div className="hidden md:flex items-center p-0.5 rounded-xl bg-prevu-surface border border-prevu-surface-light">
+                        <button
+                          type="button"
+                          onClick={() => setViewMode('grid')}
+                          aria-label="Grid view"
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            viewMode === 'grid'
+                              ? 'bg-prevu-accent text-white'
+                              : 'text-prevu-text-muted hover:text-white'
+                          }`}
+                        >
+                          <LayoutGrid className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setViewMode('list')}
+                          aria-label="List view"
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            viewMode === 'list'
+                              ? 'bg-prevu-accent text-white'
+                              : 'text-prevu-text-muted hover:text-white'
+                          }`}
+                        >
+                          <List className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {hasCustomFilters && (
+                        <button
+                          type="button"
+                          onClick={resetFilters}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold text-prevu-text-muted hover:text-white bg-prevu-surface border border-prevu-surface-light hover:border-prevu-accent/40 transition-colors cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                          <span>Reset to Sem {userSem}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {filteredLiveResources.length > 0 ? (
@@ -557,6 +658,7 @@ export default function StudentDashboardTabs({
                                           <ResourceCard
                                             resource={resource}
                                             isBookmarked={savedResourceIds.includes(resource.id)}
+                                            showThumbnail={showThumbnails}
                                           />
                                         </div>
                                       ))}
@@ -569,11 +671,13 @@ export default function StudentDashboardTabs({
                         })}
                       </div>
 
-                      {/* Desktop Grid */}
+                      {/* Desktop Grid / List */}
                       <div
                         ref={paperGridRef}
-                        key={`grid-${selectedSemester}-${selectedPattern}`}
-                        className="hidden md:grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+                        key={`grid-${selectedSemester}-${selectedPattern}-${viewMode}`}
+                        className={`hidden md:grid gap-4 ${
+                          viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'
+                        }`}
                       >
                         {filteredLiveResources.map((resource) => (
                           <div key={resource.id} className="gsap-paper-card h-full">
@@ -584,6 +688,8 @@ export default function StudentDashboardTabs({
                               <ResourceCard
                                 resource={resource}
                                 isBookmarked={savedResourceIds.includes(resource.id)}
+                                showThumbnail={showThumbnails}
+                                compact={viewMode === 'list'}
                               />
                             </SpotlightCard>
                           </div>
@@ -761,81 +867,6 @@ export default function StudentDashboardTabs({
           </AnimatePresence>
         </div>
       </div>
-
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ZONE C: ACTIVITY & DISCOVERY STRIP (CBT SPARK + RECENTLY VIEWED) */}
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-6 pt-2"
-      >
-        {/* CBT Performance Spark Strip (if student has taken mock exams) */}
-        {cbtAttempts.length > 0 && (
-          <div className="relative p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-prevu-surface border border-amber-500/25 backdrop-blur-xl shadow-xl space-y-3 overflow-hidden">
-            {!prefersReduced && (
-              <BorderBeam duration={10} colorFrom="#f59e0b" colorTo="#a855f7" borderWidth={1.25} />
-            )}
-            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shadow-lg shadow-amber-500/30 shrink-0">
-                  <Zap className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <LottieBadge variant="spark" size={15} />
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-amber-400">
-                      CBT Arena Performance
-                    </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      {cbtAttempts.length} Mock{cbtAttempts.length > 1 ? 's' : ''} Taken
-                    </span>
-                  </div>
-                  <p className="text-xs text-white font-medium mt-0.5">
-                    Latest score:{' '}
-                    <span className="font-bold text-amber-300">
-                      {cbtAttempts[0].score}/{cbtAttempts[0].totalQuestions} ({cbtAttempts[0].percentage}%)
-                    </span>{' '}
-                    in <span className="text-prevu-accent">{cbtAttempts[0].subjectName}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="button"
-                  onClick={() => {
-                    handleTabChange('cbt-history')
-                    document.getElementById('workspace-zone')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/20 cursor-pointer transition-colors"
-                >
-                  <span>View All Mock Results</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </motion.button>
-              </div>
-            </div>
-
-            {/* Spring-animated accuracy spark progress bar */}
-            <div className="h-1.5 rounded-full bg-prevu-bg/80 overflow-hidden border border-amber-500/15">
-              <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400"
-                initial={{ width: 0 }}
-                whileInView={{ width: `${Math.min(100, Math.max(4, cbtAttempts[0].percentage))}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Recently Studied & Practiced Horizontal Strip */}
-        <RecentlyViewedBar />
-      </motion.section>
     </div>
   )
 }

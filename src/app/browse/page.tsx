@@ -205,8 +205,8 @@ export default async function BrowsePage({
     query = query.eq('exam_type_id', typeFilter)
   }
 
-  // Server-side elastic keyword search (sanitized against PostgREST injection)
-  if (searchFilter) {
+  // Server-side elastic keyword search (skipped when an exact subjectFilter is selected)
+  if (searchFilter && !subjectFilter) {
     const sanitizedSearch = searchFilter.replace(/[,()]/g, '').trim()
     const patternFilters = resolved.searchPatterns
       .map(p => p.replace(/[,()%]/g, '').trim())

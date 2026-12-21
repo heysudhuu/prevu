@@ -1,8 +1,23 @@
 import PrevuLoadingIndicator from '@/components/ui/PrevuLoadingIndicator'
+import Ribbons from '@/components/animations/Ribbons'
 
 export default function BrowseLoading() {
   return (
-    <div className="min-h-screen bg-prevu-bg">
+    <div className="relative min-h-screen overflow-hidden bg-prevu-bg">
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-45">
+        <Ribbons
+          colors={['#238636', '#00d084', '#38bdf8']}
+          shape="lens"
+          thickness={20}
+          pointCount={30}
+          spread={16}
+          softness={6}
+          opacity={0.7}
+          fade
+          autoAnimate
+        />
+      </div>
+      <div className="relative z-10">
       <PrevuLoadingIndicator compact label="Loading browse" className="px-4 py-3" />
       {/* Header skeleton */}
       <div className="h-16 border-b border-prevu-surface-light bg-prevu-surface/50" />
@@ -44,6 +59,7 @@ export default function BrowseLoading() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   )

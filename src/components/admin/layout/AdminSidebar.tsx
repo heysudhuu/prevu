@@ -32,6 +32,7 @@ export interface AdminNavBadgeCounts {
   openReports?: number
   openRequests?: number
   openDoubts?: number
+  openFeedback?: number
   pendingCbt?: number
 }
 
@@ -103,6 +104,13 @@ const NAV_GROUPS: NavGroup[] = [
         icon: MessageSquare,
         badgeKey: 'openDoubts',
         badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      },
+      {
+        name: 'Feedback Inbox',
+        href: '/admin/feedback',
+        icon: Inbox,
+        badgeKey: 'openFeedback',
+        badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
       },
       {
         name: 'CBT Arena MCQs',

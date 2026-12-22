@@ -89,7 +89,7 @@ export default function ReappearPage() {
               <ul className="space-y-2 text-xs font-mono">
                 <li><Link href="/reappear?tab=pyqs" className="hover:text-amber-400 transition-colors">Reappear PYQs &amp; Solved Papers</Link></li>
                 <li><Link href="/reappear?tab=notes" className="hover:text-emerald-400 transition-colors">80/20 Reappear Crash Notes</Link></li>
-                <li><Link href="/reappear?tab=questions" className="hover:text-purple-400 transition-colors">Reappear High-Yield Questions</Link></li>
+                <li><Link href="/reappear?tab=questions" className="hover:text-emerald-400 transition-colors">Reappear High-Yield Questions</Link></li>
                 <li><Link href="/reappear?tab=syllabus" className="hover:text-rose-400 transition-colors">Passing Blueprint &amp; Syllabus</Link></li>
                 <li><Link href="/upload?category=reappear" className="text-amber-400 hover:text-amber-300 font-bold transition-colors">Upload Remedial Resource</Link></li>
               </ul>

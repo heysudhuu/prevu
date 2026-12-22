@@ -14,7 +14,8 @@ import {
   ChevronRight,
   Compass,
   Sparkles,
-  Mail
+  Mail,
+  Coffee
 } from 'lucide-react'
 import ExamCountdownWidget from './ExamCountdownWidget'
 import AcademicCalendarModal from './AcademicCalendarModal'
@@ -182,6 +183,17 @@ export default function DashboardSideRail({
               <span>CU Important Contacts</span>
             </span>
             <ChevronRight className="w-3.5 h-3.5 text-prevu-text-muted group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all" />
+          </Link>
+
+          <Link
+            href="/support"
+            className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/[0.08] hover:bg-emerald-500/15 border border-emerald-500/25 hover:border-emerald-500/50 text-xs font-semibold text-emerald-300 transition-all group"
+          >
+            <span className="flex items-center gap-2">
+              <Coffee className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
+              <span>Buy Prevu a Chai</span>
+            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-emerald-400/80 group-hover:translate-x-0.5 transition-all" />
           </Link>
         </div>
       </div>

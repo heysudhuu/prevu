@@ -11,7 +11,9 @@ import {
   Lightbulb, 
   Users, 
   ArrowUpRight,
-  Globe
+  Globe,
+  Mail,
+  Copy
 } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, RedditIcon } from '@/components/ui/SocialIcons'
 
@@ -25,6 +27,17 @@ export default function CommunityAndFaqSection() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [copiedEmail, setCopiedEmail] = useState(false)
+
+  const handleCopySupportEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('prevucu@gmail.com')
+      setCopiedEmail(true)
+      window.setTimeout(() => setCopiedEmail(false), 1800)
+    } catch {
+      // Clipboard unavailable
+    }
+  }
 
   const faqs = [
     {
@@ -215,6 +228,29 @@ export default function CommunityAndFaqSection() {
                   </span>
                   <ArrowUpRight className="w-3.5 h-3.5 shrink-0 group-hover:text-cyan-400" />
                 </a>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#010409] border border-[#30363d] hover:border-emerald-500/40 transition-colors text-xs font-mono">
+                <a
+                  href="mailto:prevucu@gmail.com"
+                  className="inline-flex items-center gap-2 min-w-0 flex-1 text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-[11px] text-[#7d8590] shrink-0">Support:</span>
+                  <span className="text-[11px] font-semibold truncate">prevucu@gmail.com</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopySupportEmail}
+                  aria-label="Copy support email prevucu@gmail.com"
+                  className="h-6 w-6 shrink-0 inline-flex items-center justify-center rounded-md border border-[#30363d] bg-[#161b22] text-[#8b949e] hover:border-emerald-500/50 hover:text-emerald-400 transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <Check className="w-3 h-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                </button>
               </div>
             </div>
 

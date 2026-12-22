@@ -314,13 +314,13 @@ export default async function BrowsePage({
 
           {/* Cross-Semester Discovery Notice */}
           {crossSemesterNotice && (
-            <div className="my-5 p-4 rounded-2xl bg-gradient-to-r from-purple-950/70 via-prevu-surface to-purple-950/70 border border-purple-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl backdrop-blur-xl animate-fade-in">
+            <div className="my-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-prevu-surface to-emerald-950/70 border border-emerald-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl backdrop-blur-xl animate-fade-in">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
-                  <Sparkles className="w-4 h-4 text-purple-400" />
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
+                  <Sparkles className="w-4 h-4 text-emerald-400" />
                 </div>
-                <div className="text-xs sm:text-sm text-purple-100">
-                  Found question papers for <strong className="text-white">&ldquo;{crossSemesterNotice.searchedTerm}&rdquo;</strong> in <strong className="text-purple-300">Semester {(crossSemesterNotice.actualSemesters || []).join(' & ')}</strong> (none currently filed under Semester {semFilter}).
+                <div className="text-xs sm:text-sm text-emerald-100">
+                  Found question papers for <strong className="text-white">&ldquo;{crossSemesterNotice.searchedTerm}&rdquo;</strong> in <strong className="text-emerald-300">Semester {(crossSemesterNotice.actualSemesters || []).join(' & ')}</strong> (none currently filed under Semester {semFilter}).
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
@@ -329,7 +329,7 @@ export default async function BrowsePage({
                     Filter to Sem {crossSemesterNotice.actualSemesters[0]}
                   </Link>
                 </Button>
-                <Button size="sm" variant="outline" className="h-8 text-xs border-purple-500/40 text-purple-200 hover:text-white" asChild>
+                <Button size="sm" variant="outline" className="h-8 text-xs border-emerald-500/40 text-emerald-200 hover:text-white" asChild>
                   <Link href={`/browse?search=${encodeURIComponent(searchFilter)}`}>
                     View All
                   </Link>

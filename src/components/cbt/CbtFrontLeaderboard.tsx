@@ -23,6 +23,7 @@ import {
   Gauge
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 import { CollaboratorBadge } from '@/components/ui/CollaboratorBadge'
 import { getCbtLeaderboard } from '@/lib/cbt/actions'
 import { calculateArenaScore } from '@/lib/cbt/ranking'
@@ -461,10 +462,11 @@ export default function CbtFrontLeaderboard({
                     )}
 
                     {/* #1 Gold Champion */}
+                    <SnowCap block depth={8} overhang={2} radius={16} buildTime={7} className="order-1 sm:order-2">
                     <button
                       type="button"
                       onClick={() => setSelectedHistoryEntry(firstPlace)}
-                      className="order-1 sm:order-2 text-left relative overflow-hidden p-5 rounded-2xl bg-gradient-to-b from-amber-400/[0.14] via-amber-500/[0.04] to-transparent border border-amber-400/45 hover:border-amber-300/70 transition-colors cursor-pointer flex flex-col justify-between gap-4 sm:min-h-[192px] shadow-[0_12px_40px_-20px_rgba(251,191,36,0.45)]"
+                      className="w-full text-left relative overflow-hidden p-5 rounded-2xl bg-gradient-to-b from-amber-400/[0.14] via-amber-500/[0.04] to-transparent border border-amber-400/45 hover:border-amber-300/70 transition-colors cursor-pointer flex flex-col justify-between gap-4 sm:min-h-[192px] shadow-[0_12px_40px_-20px_rgba(251,191,36,0.45)]"
                     >
                       <div
                         aria-hidden="true"
@@ -507,6 +509,7 @@ export default function CbtFrontLeaderboard({
                         </span>
                       </div>
                     </button>
+                    </SnowCap>
 
                     {/* #3 Bronze */}
                     {thirdPlace ? (

@@ -1,14 +1,14 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { Globe, Upload } from 'lucide-react'
+import { Globe, Upload, Mail } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, RedditIcon } from '@/components/ui/SocialIcons'
 import Header from '@/components/Header'
 import LandingPageContent from '@/components/LandingPageContent'
+import FloatingChaiTab from '@/components/landing/FloatingChaiTab'
 import { getHomepageData } from '@/app/actions/homepage'
 
 const KarmaAchieversSection = dynamic(() => import('@/components/landing/KarmaAchieversSection'))
 const CommunityAndFaqSection = dynamic(() => import('@/components/landing/CommunityAndFaqSection'))
-const SocialHubSection = dynamic(() => import('@/components/landing/SocialHubSection'))
 
 export default async function Home() {
   const homepageData = await getHomepageData()
@@ -28,13 +28,10 @@ export default async function Home() {
       {/* 2. Real Contributor Hall of Fame & Top Karma Achievers */}
       <KarmaAchieversSection />
 
-      {/* 4. Consolidated FAQs, Community Channels & Feedback Box */}
+      {/* 3. Consolidated FAQs, Community Channels & Support */}
       <CommunityAndFaqSection />
 
-      {/* 5. Official Social Media & Community Channels Hub */}
-      <SocialHubSection />
-
-      {/* 5. GitHub-Style Academic Footer */}
+      {/* 4. Clean Academic Footer (Consolidates All Community & Utility Links) */}
       <footer className="py-12 border-t border-[#30363d]/60 relative overflow-hidden text-xs text-[#7d8590] bg-[#010409]">
         <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px] space-y-10 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -60,6 +57,13 @@ export default async function Home() {
                 <span className="w-2 h-2 rounded-full bg-[#238636] animate-pulse" />
                 <span className="text-[11px] font-mono text-emerald-400 font-semibold">Vault Operational</span>
               </div>
+              <a
+                href="mailto:prevucu@gmail.com"
+                className="inline-flex items-center gap-1.5 pt-0.5 font-mono text-[11px] text-[#8b949e] hover:text-emerald-400 transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>prevucu@gmail.com</span>
+              </a>
             </div>
 
             {/* Quick Links */}
@@ -83,6 +87,7 @@ export default async function Home() {
                 <li><Link href="/requests" className="hover:text-emerald-400 transition-colors">Peer Doubts &amp; Bounties</Link></li>
                 <li><Link href="/leaderboard" className="hover:text-emerald-400 transition-colors">Hall of Fame Ranks</Link></li>
                 <li><Link href="/contacts" className="hover:text-emerald-400 transition-colors">CU Important Contacts</Link></li>
+                <li><Link href="/support" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Buy Prevu a Chai ☕</Link></li>
               </ul>
             </div>
 
@@ -130,6 +135,8 @@ export default async function Home() {
           </div>
         </div>
       </footer>
+      {/* Floating right-edge Buy a Chai tab */}
+      <FloatingChaiTab />
     </div>
   )
 }

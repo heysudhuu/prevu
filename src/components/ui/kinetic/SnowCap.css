@@ -1,0 +1,16 @@
+.snow-cap {
+  position: relative;
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.snow-cap--block {
+  display: flex;
+  width: 100%;
+}
+
+.snow-cap__canvas {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+}

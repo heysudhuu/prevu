@@ -45,6 +45,7 @@ import { Button } from '@/components/ui/Button'
 import AuroraShader from '@/components/ui/kinetic/AuroraShader'
 import SpotlightCard from '@/components/ui/kinetic/SpotlightCard'
 import DecryptedText from '@/components/ui/kinetic/DecryptedText'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 import DocumentThumbnail from '@/components/DocumentThumbnail'
 import CbtExamConfigModal from './CbtExamConfigModal'
 import CbtExamRunner from './CbtExamRunner'
@@ -78,6 +79,8 @@ export default function CbtArenaHub({
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [subjectsView, setSubjectsView] = useState<'grid' | 'compact'>('grid')
   const [subjectSort, setSubjectSort] = useState<'popular' | 'alpha' | 'mcqs'>('popular')
+  const [subjectsPage, setSubjectsPage] = useState<number>(1)
+  const [showAllSubjects, setShowAllSubjects] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [notesPage, setNotesPage] = useState<number>(1)
   const [notesSearch, setNotesSearch] = useState('')
@@ -235,6 +238,19 @@ export default function CbtArenaHub({
   }, [readySubjectsList, selectedCategory, searchQuery, subjectSort, initialLeaderboards])
 
   useDebouncedSearchTelemetry(searchQuery, liveFilteredSubjects.length)
+
+  // Reset subject page when filter/search/sort changes
+  useEffect(() => {
+    setSubjectsPage(1)
+  }, [selectedCategory, searchQuery, subjectSort, subjectsView])
+
+  const SUBJECTS_PER_PAGE = subjectsView === 'compact' ? 20 : 12
+  const totalSubjectPages = Math.max(1, Math.ceil(liveFilteredSubjects.length / SUBJECTS_PER_PAGE))
+  const safeSubjectPage = Math.min(subjectsPage, totalSubjectPages)
+  const subjectStartIdx = (safeSubjectPage - 1) * SUBJECTS_PER_PAGE
+  const pagedSubjects = showAllSubjects
+    ? liveFilteredSubjects
+    : liveFilteredSubjects.slice(subjectStartIdx, subjectStartIdx + SUBJECTS_PER_PAGE)
 
   const drawerSubject = useMemo(
     () => (drawerSubjectCode ? subjects.find(s => s.code === drawerSubjectCode) || null : null),
@@ -400,7 +416,8 @@ export default function CbtArenaHub({
       {/* ========================================================================= */}
       {/* 1. MODERN HERO BANNER + WORKSPACE SWITCHER                                */}
       {/* ========================================================================= */}
-      <section className="relative rounded-3xl bg-[#0b0f14]/95 border border-white/[0.08] p-5 sm:p-7 shadow-2xl overflow-hidden">
+      <SnowCap block depth={9} overhang={2.5} radius={24} buildTime={8}>
+      <section className="relative w-full rounded-3xl bg-[#0b0f14]/95 border border-white/[0.08] p-5 sm:p-7 shadow-2xl overflow-hidden">
         <div className="pointer-events-none absolute inset-0 z-0 opacity-45">
           <AuroraShader opacity={0.85} speed={0.8} />
         </div>
@@ -553,6 +570,7 @@ export default function CbtArenaHub({
           </div>
         </div>
       </section>
+      </SnowCap>
 
       {/* ========================================================================= */}
       {/* VIEW 1: NEW CARD-GRID SUBJECT EXPLORER + SLIDE-OVER CHAPTER STUDIO        */}
@@ -682,9 +700,36 @@ export default function CbtArenaHub({
 
             {/* Responsive Subject Cards Grid / Compact List */}
             {liveFilteredSubjects.length > 0 ? (
-              subjectsView === 'compact' ? (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-mono text-zinc-400">
+                  <span>
+                    Showing{' '}
+                    <strong className="text-white tabular-nums">
+                      {showAllSubjects ? `1–${liveFilteredSubjects.length}` : `${subjectStartIdx + 1}–${Math.min(subjectStartIdx + SUBJECTS_PER_PAGE, liveFilteredSubjects.length)}`}
+                    </strong>{' '}
+                    of <strong className="text-white tabular-nums">{liveFilteredSubjects.length}</strong> subjects
+                  </span>
+                  <div className="flex items-center gap-3">
+                    {!showAllSubjects && totalSubjectPages > 1 && (
+                      <span className="text-emerald-400 tabular-nums">
+                        Page {safeSubjectPage} of {totalSubjectPages}
+                      </span>
+                    )}
+                    {liveFilteredSubjects.length > SUBJECTS_PER_PAGE && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllSubjects(prev => !prev)}
+                        className="text-zinc-300 hover:text-emerald-400 underline underline-offset-4 cursor-pointer transition-colors"
+                      >
+                        {showAllSubjects ? 'Paginate' : 'Show all'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+              {subjectsView === 'compact' ? (
                 <div className="rounded-2xl bg-[#0b0f14]/90 border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
-                  {liveFilteredSubjects.map((subject) => {
+                  {pagedSubjects.map((subject) => {
                     const theme = categoryColors[subject.category] || categoryColors.core
                     const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
                     const topEntry = entries[0] || null
@@ -754,7 +799,7 @@ export default function CbtArenaHub({
                 </div>
               ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                {liveFilteredSubjects.map((subject) => {
+                {pagedSubjects.map((subject) => {
                   const theme = categoryColors[subject.category] || categoryColors.core
                   const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
                   const topEntry = entries[0] || null
@@ -863,7 +908,59 @@ export default function CbtArenaHub({
                   )
                 })}
               </div>
-              )
+              )}
+
+              {/* Crisp Subject Pagination Bar */}
+              {!showAllSubjects && totalSubjectPages > 1 && (
+                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07]">
+                  <button
+                    type="button"
+                    disabled={safeSubjectPage <= 1}
+                    onClick={() => {
+                      setSubjectsPage(p => Math.max(1, p - 1))
+                      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+                    }}
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0b0f14] border border-white/[0.09] text-xs font-medium text-zinc-200 hover:border-emerald-500/45 hover:text-emerald-300 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    Previous
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {Array.from({ length: totalSubjectPages }, (_, i) => i + 1).map(pageNum => (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => {
+                          setSubjectsPage(pageNum)
+                          if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+                        }}
+                        className={`h-8 min-w-[32px] px-2 rounded-lg font-mono text-xs font-bold transition-colors cursor-pointer border tabular-nums ${
+                          pageNum === safeSubjectPage
+                            ? 'bg-emerald-500 text-[#04110b] border-emerald-400'
+                            : 'bg-[#0b0f14] border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.2]'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={safeSubjectPage >= totalSubjectPages}
+                    onClick={() => {
+                      setSubjectsPage(p => Math.min(totalSubjectPages, p + 1))
+                      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+                    }}
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0b0f14] border border-white/[0.09] text-xs font-medium text-zinc-200 hover:border-emerald-500/45 hover:text-emerald-300 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+                  >
+                    Next
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+              </div>
             ) : (
               <div className="p-12 rounded-3xl bg-prevu-surface/60 border border-prevu-surface-light text-center space-y-3">
                 <Search className="w-9 h-9 text-prevu-text-muted mx-auto" />

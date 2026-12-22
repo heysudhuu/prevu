@@ -3,6 +3,7 @@
 import React from 'react'
 import LanyardShowcase from '@/components/auth/LanyardShowcase'
 import GlitterWarp from '@/components/ui/GlitterWarp'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 import { Move } from 'lucide-react'
 
 export default function AuthSplitLayout({ children }: { children: React.ReactNode }) {
@@ -65,7 +66,9 @@ export default function AuthSplitLayout({ children }: { children: React.ReactNod
 
           {/* Sign In / Create Account Form */}
           <div className="pointer-events-auto w-full flex justify-center py-6">
-            {children}
+            <SnowCap block depth={8} overhang={2.5} radius={24} buildTime={8} className="w-full max-w-md justify-center">
+              {children}
+            </SnowCap>
           </div>
         </div>
       </div>

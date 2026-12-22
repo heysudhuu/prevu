@@ -246,7 +246,7 @@ export default function ExamPrepClient({
 
       {/* Target Focus Banner */}
       {activeSubject && (
-        <div className="p-6 rounded-3xl bg-gradient-to-r from-cyan-950/30 via-prevu-surface to-purple-950/30 border border-cyan-500/30 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-6 rounded-3xl bg-gradient-to-r from-cyan-950/30 via-prevu-surface to-emerald-950/30 border border-cyan-500/30 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
@@ -367,8 +367,8 @@ export default function ExamPrepClient({
 
         {/* Scoring Advice */}
         {studyKit?.examTips && studyKit.examTips.length > 0 && (
-          <div className="p-5 rounded-2xl bg-prevu-surface/90 border border-purple-500/30 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-purple-200">
+          <div className="p-5 rounded-2xl bg-prevu-surface/90 border border-emerald-500/30 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-200">
               <Lightbulb className="w-4 h-4 text-amber-400" />
               Faculty Examination Advice for {activeSubject?.code}
             </div>

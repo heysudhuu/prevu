@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 import ElasticSearchBar from '@/components/search/ElasticSearchBar'
 import DecryptedText from '@/components/ui/kinetic/DecryptedText'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 import { RealLiveLog, RealPlatformStats, RealPeerReview } from '@/app/actions/homepage'
 import { LeaderboardUser } from '@/app/leaderboard/actions'
 import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
@@ -384,67 +385,60 @@ export default function LandingPageContent({
 
         <div className="container mx-auto px-4 relative z-10 max-w-7xl 2xl:max-w-[1720px] flex flex-col items-start text-left md:items-center md:text-center">
           
-          {/* Mobile Compact Status Pill (Bento Command Center) */}
-          <div className="inline-flex md:hidden items-center gap-2 px-3 py-1 rounded-full border border-[#30363d] bg-[#161b22]/90 text-[11px] font-mono text-emerald-400 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="truncate">cu-portal v2.6 • {(stats?.totalPapers ?? 0).toLocaleString()} Verified Papers</span>
+          {/* Mobile Compact Status Pill */}
+          <div className="inline-flex md:hidden items-center gap-2 px-3 py-1 rounded-full border border-white/[0.08] bg-[#070a0d]/90 text-[11px] font-mono text-zinc-300 mb-3 tabular-nums">
+            <span className="text-emerald-400">PREVU_</span>
+            <span>{(stats?.totalPapers ?? 0).toLocaleString()} verified papers</span>
           </div>
 
-          {/* Desktop Eyebrow Badge Pill */}
-          <div className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#30363d] bg-[#161b22]/90 text-xs text-[#7d8590] mb-5 hover:border-[#3fb950]/50 transition-colors cursor-pointer group">
-            <span className="w-2 h-2 rounded-full bg-[#238636] animate-pulse" />
-            <span className="text-white font-semibold flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-              terminal-git
-            </span>
-            <span className="text-[#30363d]">|</span>
-            <span className="text-emerald-400">git::branch(main) // cu-portal v2.6.0</span>
-          </div>
-
-          {/* Desktop Terminal Command Line Header */}
-          <div className="hidden md:flex text-sm text-[#7d8590] mb-3 items-center gap-2">
-            <span className="text-emerald-400 font-bold">student@prevu-terminal:~$</span>
-            <span className="text-white">git checkout -b academic-ace</span>
+          {/* Desktop Subtle Context Pill */}
+          <div className="hidden md:inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/[0.08] bg-[#070a0d]/90 text-xs text-zinc-400 mb-5">
+            <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-zinc-200 font-medium">Chandigarh University</span>
+            <span className="text-zinc-600">·</span>
+            <span className="font-mono text-emerald-400 tabular-nums">{(stats?.totalPapers ?? 0).toLocaleString()} papers</span>
           </div>
 
           {/* Mobile Punchy Headline (Immediate SSR Paint for fast LCP) */}
-          <h1 className="md:hidden text-[28px] font-extrabold tracking-tight text-white mb-4 leading-[1.15] font-sans">
-            Ace your CU exams,
+          <h1 className="md:hidden text-[28px] font-semibold tracking-[-0.03em] text-zinc-100 mb-4 leading-[1.12] font-sans">
+            Every CU PYQ,
             <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-              zero guesswork.
+            <span className="text-emerald-400">organized in one place</span>
+          </h1>
+
+          {/* Desktop Master Headline (Calm, Exact, Immediate SSR Paint) */}
+          <h1 className="hidden md:block text-5xl lg:text-6xl 2xl:text-[66px] font-semibold tracking-[-0.035em] text-zinc-100 mb-5 leading-[1.06] max-w-4xl font-sans">
+            Every CU PYQ and CBT mock,
+            <br />
+            <span className="text-emerald-400">
+              <DecryptedText text="organized in one place" speed={30} stepSize={0.55} />
             </span>
           </h1>
 
-          {/* Desktop Master Headline with Blinking Cursor (Immediate SSR Paint for fast LCP) */}
-          <h1 className="hidden md:block text-5xl lg:text-6xl 2xl:text-[68px] font-extrabold tracking-tight text-white mb-5 leading-[1.1] max-w-5xl">
-            Academic excellence <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-              <DecryptedText text="still starts with you." speed={30} stepSize={0.55} />
-            </span>
-            <span className="inline-block w-3.5 h-12 bg-emerald-400 ml-2 animate-pulse align-middle" />
-          </h1>
-
-          {/* Desktop Terminal Words Subtitle */}
-          <motion.p 
-            initial={{ opacity: 0, y: 15 }}
+          {/* Desktop Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="hidden md:block text-sm text-[#7d8590] max-w-2xl mb-6 leading-relaxed font-mono"
+            transition={{ duration: 0.45, delay: 0.15 }}
+            className="hidden md:block text-sm sm:text-base text-zinc-400 max-w-xl mb-6 leading-relaxed font-sans"
           >
-            Open-source university repository for Chandigarh University engineering scholars. Verified question papers, zero-leakage CBT simulators, and collaborative peer git bounties.
+            Verified previous year papers, notes, reappear guides, and timed CBT mock tests for BE-CSE scholars — free and ad-free.
           </motion.p>
 
-          {/* Elastic Search CTA Box (Immediate SSR Paint for fast LCP) */}
+          {/* Elastic Search CTA Box with interactive winter SnowCap */}
           <div className="w-full max-w-2xl 2xl:max-w-3xl relative z-30 mb-3 sm:mb-4">
-            <ElasticSearchBar
-              variant="hero"
-              value={heroSearch}
-              onValueChange={setHeroSearch}
-              onSubmitSearch={handleHeroSearchSubmit}
-              placeholder="Search by subject name (e.g. Computer Org, Biology, Operating System)..."
-              showCtrlK
-            />
+            <SnowCap block depth={9} overhang={2.5} radius={16} buildTime={8} className="w-full">
+              <div className="w-full">
+                <ElasticSearchBar
+                  variant="hero"
+                  value={heroSearch}
+                  onValueChange={setHeroSearch}
+                  onSubmitSearch={handleHeroSearchSubmit}
+                  placeholder="Search by subject name (e.g. Computer Org, Biology, Operating System)..."
+                  showCtrlK
+                />
+              </div>
+            </SnowCap>
           </div>
 
           {/* Desktop Quick Trending Tags */}
@@ -834,72 +828,70 @@ export default function LandingPageContent({
           {/* Interactive GitHub Contribution Snake Game & Heatmap */}
           <AcademicCommitSnake />
 
-          {/* 3 Real Metric Sparkline Cards with Animated Meters */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
-            <div className="p-6 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-emerald-500/40 transition-all flex flex-col justify-between text-left">
+          {/* 3 Calm Hairline Metric Panels (Unified Emerald Accent) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#070a0d] border border-white/[0.08] hover:border-emerald-500/35 transition-colors flex flex-col justify-between text-left">
               <div>
-                <span className="text-xs font-mono uppercase text-emerald-400 font-bold">Verified Past Papers</span>
-                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{(stats?.totalPapers ?? 0).toLocaleString()} Papers</div>
-                <p className="text-xs text-[#7d8590] leading-relaxed">
-                  Authentic semester end-term (EST) and mid-term (MST-1 &amp; 2) papers with step-by-step solved student keys.
+                <span className="text-xs font-sans font-medium text-zinc-400">Verified past papers</span>
+                <div className="text-3xl font-semibold text-zinc-100 mt-1.5 mb-2 font-mono tabular-nums tracking-tight">
+                  {(stats?.totalPapers ?? 0).toLocaleString()}
+                </div>
+                <p className="text-xs text-zinc-500 leading-relaxed font-sans">
+                  EST and MST-1 / MST-2 question papers with verified student answer keys.
                 </p>
               </div>
-              <div className="h-8 mt-4 flex items-end gap-1">
-                <div className="w-full h-2 bg-emerald-500/20 rounded-full overflow-hidden">
-                  <motion.div 
-                    initial={{ width: 0 }}
-                    whileInView={{ width: '100%' }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="h-full bg-emerald-400 rounded-full" 
-                  />
-                </div>
+              <div className="mt-5 h-1 w-full bg-white/[0.06] rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: '100%' }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full bg-emerald-400 rounded-full"
+                />
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-cyan-500/40 transition-all flex flex-col justify-between text-left">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#070a0d] border border-white/[0.08] hover:border-emerald-500/35 transition-colors flex flex-col justify-between text-left">
               <div>
-                <span className="text-xs font-mono uppercase text-cyan-400 font-bold">Campus Contributors</span>
-                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{(stats?.totalContributors ?? 0).toLocaleString()} Scholars</div>
-                <p className="text-xs text-[#7d8590] leading-relaxed">
-                  Active BE-CSE students and department toppers uploading papers and earning community karma.
+                <span className="text-xs font-sans font-medium text-zinc-400">Campus contributors</span>
+                <div className="text-3xl font-semibold text-zinc-100 mt-1.5 mb-2 font-mono tabular-nums tracking-tight">
+                  {(stats?.totalContributors ?? 0).toLocaleString()}
+                </div>
+                <p className="text-xs text-zinc-500 leading-relaxed font-sans">
+                  Active BE-CSE students uploading papers and earning community karma.
                 </p>
               </div>
-              <div className="h-8 mt-4 flex items-end gap-1">
-                <div className="w-full h-2 bg-cyan-500/20 rounded-full overflow-hidden">
-                  <motion.div 
-                    initial={{ width: 0 }}
-                    whileInView={{ width: '85%' }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="h-full bg-cyan-400 rounded-full" 
-                  />
-                </div>
+              <div className="mt-5 h-1 w-full bg-white/[0.06] rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: '85%' }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full bg-emerald-400/80 rounded-full"
+                />
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#161b22] border border-[#30363d] hover:border-purple-500/40 transition-all flex flex-col justify-between text-left">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#070a0d] border border-white/[0.08] hover:border-emerald-500/35 transition-colors flex flex-col justify-between text-left">
               <div>
-                <span className="text-xs font-mono uppercase text-purple-400 font-bold">Community Solved Doubts</span>
-                <div className="text-3xl font-extrabold text-white mt-1 mb-2 font-mono">{(stats?.totalDoubtsSolved ?? 0).toLocaleString()} Solved</div>
-                <p className="text-xs text-[#7d8590] leading-relaxed">
-                  Verified derivations, algorithms, and formula proofs vetted by senior scholars and toppers.
+                <span className="text-xs font-sans font-medium text-zinc-400">Doubts solved</span>
+                <div className="text-3xl font-semibold text-zinc-100 mt-1.5 mb-2 font-mono tabular-nums tracking-tight">
+                  {(stats?.totalDoubtsSolved ?? 0).toLocaleString()}
+                </div>
+                <p className="text-xs text-zinc-500 leading-relaxed font-sans">
+                  Derivations, algorithms, and formula proofs vetted by senior peers.
                 </p>
               </div>
-              <div className="h-8 mt-4 flex items-end gap-1">
-                <div className="w-full h-2 bg-purple-500/20 rounded-full overflow-hidden">
-                  <motion.div 
-                    initial={{ width: 0 }}
-                    whileInView={{ width: '92%' }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="h-full bg-purple-400 rounded-full" 
-                  />
-                </div>
+              <div className="mt-5 h-1 w-full bg-white/[0.06] rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: '92%' }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full bg-emerald-400/65 rounded-full"
+                />
               </div>
             </div>
-
           </div>
 
         </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 import { useSearchParams } from 'next/navigation'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -1228,7 +1229,7 @@ function UploadFormContent() {
               
               {/* Smart Auto-Detected Metadata Alert & Suggestion Chips */}
               {autoDetected && (
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-500/15 via-prevu-accent/10 to-prevu-bg border border-prevu-accent/35 space-y-2.5 shadow-lg shadow-purple-500/5 animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-prevu-accent/10 to-prevu-bg border border-prevu-accent/35 space-y-2.5 shadow-lg shadow-emerald-500/5 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div className="w-8 h-8 rounded-xl bg-prevu-accent/20 text-prevu-accent flex items-center justify-center shrink-0 border border-prevu-accent/30 mt-0.5">
@@ -1588,7 +1589,7 @@ function UploadFormContent() {
                       <label className="text-xs font-semibold text-prevu-text-muted" htmlFor="file">
                         {isStudy ? 'Document / Notes Files' : 'Question Paper Files'}
                       </label>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         {files.length} / 3 Files Selected
                       </span>
                     </div>
@@ -1604,11 +1605,11 @@ function UploadFormContent() {
                         return (
                           <div
                             key={idx}
-                            className="p-3 rounded-xl bg-prevu-surface/60 border border-purple-500/30 text-xs space-y-2 transition-all"
+                            className="p-3 rounded-xl bg-prevu-surface/60 border border-emerald-500/30 text-xs space-y-2 transition-all"
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-6 h-6 rounded-lg bg-purple-600/30 text-purple-300 flex items-center justify-center text-[10px] font-mono font-bold shrink-0">
+                                <span className="w-6 h-6 rounded-lg bg-emerald-600/30 text-emerald-300 flex items-center justify-center text-[10px] font-mono font-bold shrink-0">
                                   #{idx + 1}
                                 </span>
                                 <div className="min-w-0">
@@ -1674,13 +1675,14 @@ function UploadFormContent() {
 
                   {/* Drag-and-drop zone / file picker */}
                   {files.length < 3 ? (
+                    <SnowCap block depth={8} overhang={2.5} radius={16} buildTime={7}>
                     <div
                       ref={dropZoneRef}
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      className={`relative group flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-200 select-none ${
+                      className={`relative w-full group flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-200 select-none ${
                         isDragging
                           ? isStudy
                             ? 'border-emerald-400 bg-emerald-500/10 scale-[1.01]'
@@ -1737,8 +1739,9 @@ function UploadFormContent() {
                         PDF · JPG · PNG · DOC · XLS · PPT
                       </p>
                     </div>
+                    </SnowCap>
                   ) : (
-                    <div className="p-2.5 rounded-xl bg-purple-950/20 border border-purple-500/30 text-center text-xs text-purple-300">
+                    <div className="p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-center text-xs text-emerald-300">
                       Maximum 3 files reached. Remove a file above to replace it.
                     </div>
                   )}
@@ -2152,7 +2155,7 @@ function UploadFormContent() {
                             ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
                             : isStudy
                               ? 'bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400'
-                              : 'bg-gradient-to-r from-purple-600 via-prevu-accent to-fuchsia-500'
+                              : 'bg-gradient-to-r from-emerald-600 via-prevu-accent to-fuchsia-500'
                         }`}
                         style={{ width: `${Math.max(4, uploadProgress)}%` }}
                       >

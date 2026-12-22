@@ -413,9 +413,9 @@ export default function RequestsPageClient({
       />
 
       {/* Peer-to-Peer Help & Admin Moderation Explanation Banner */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-950/40 via-prevu-surface to-indigo-950/40 border border-purple-500/30 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-prevu-surface to-teal-950/40 border border-emerald-500/30 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
@@ -433,7 +433,7 @@ export default function RequestsPageClient({
 
         <button
           onClick={handleOpenCreateRequest}
-          className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-purple-600 to-prevu-accent hover:from-purple-500 hover:to-prevu-accent-light text-white shadow-lg shadow-purple-600/25 shrink-0 inline-flex items-center gap-1.5 transition-all cursor-pointer"
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-prevu-accent hover:from-emerald-500 hover:to-prevu-accent-light text-white shadow-lg shadow-emerald-600/25 shrink-0 inline-flex items-center gap-1.5 transition-all cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5 fill-current" /> Raise a Request
         </button>
@@ -447,7 +447,7 @@ export default function RequestsPageClient({
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'ALL', label: 'All Queries', icon: null },
-              { id: 'pyq', label: 'Question Papers (PYQ)', icon: <FileText className="w-3 h-3 text-purple-400" /> },
+              { id: 'pyq', label: 'Question Papers (PYQ)', icon: <FileText className="w-3 h-3 text-emerald-400" /> },
               { id: 'study_material', label: 'Study Notes & Blueprint', icon: <BookOpen className="w-3 h-3 text-emerald-400" /> },
               { id: 'doubt', label: 'Academic Doubts', icon: <HelpCircle className="w-3 h-3 text-amber-400" /> }
             ].map(cat => (
@@ -456,7 +456,7 @@ export default function RequestsPageClient({
                 onClick={() => setCategoryFilter(cat.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                   categoryFilter === cat.id
-                    ? 'bg-purple-600 text-white shadow-md'
+                    ? 'bg-emerald-600 text-white shadow-md'
                     : 'bg-prevu-bg text-prevu-text-muted hover:text-white border border-prevu-surface-light'
                 }`}
               >
@@ -492,7 +492,7 @@ export default function RequestsPageClient({
               onClick={() => setStatusFilter(st.id)}
               className={`px-2.5 py-0.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 statusFilter === st.id
-                  ? 'bg-prevu-surface-light text-white font-bold border border-purple-500/50'
+                  ? 'bg-prevu-surface-light text-white font-bold border border-emerald-500/50'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
@@ -509,7 +509,7 @@ export default function RequestsPageClient({
               onClick={() => setSemFilter(sem as number | 'ALL')}
               className={`px-2 py-0.5 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
                 semFilter === sem
-                  ? 'bg-prevu-surface-light text-white font-bold border border-purple-500/50'
+                  ? 'bg-prevu-surface-light text-white font-bold border border-emerald-500/50'
                   : 'text-prevu-text-muted hover:text-white'
               }`}
             >
@@ -543,7 +543,7 @@ export default function RequestsPageClient({
               return (
                 <div
                   key={req.id}
-                  className="p-5 rounded-2xl bg-prevu-surface border border-prevu-surface-light hover:border-purple-500/40 transition-all flex flex-col justify-between shadow-lg space-y-4"
+                  className="p-5 rounded-2xl bg-prevu-surface border border-prevu-surface-light hover:border-emerald-500/40 transition-all flex flex-col justify-between shadow-lg space-y-4"
                 >
                   <div className="space-y-3">
                     {/* Top Row: Type Badge, Year/Exam, Status */}
@@ -559,7 +559,7 @@ export default function RequestsPageClient({
                             <HelpCircle className="w-2.5 h-2.5" /> Doubt
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                             <FileText className="w-2.5 h-2.5" /> PYQ
                           </span>
                         )}
@@ -755,7 +755,7 @@ export default function RequestsPageClient({
                       <Button
                         size="sm"
                         onClick={() => handleOpenHelpModal(req)}
-                        className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs h-8 px-3 shadow-md shadow-purple-600/20"
+                        className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs h-8 px-3 shadow-md shadow-emerald-600/20"
                       >
                         <Upload className="w-3.5 h-3.5 mr-1" />
                         <span>Help Batchmate</span>
@@ -793,8 +793,8 @@ export default function RequestsPageClient({
       {/* ============================================================ */}
       {authModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-[#11111a] border border-purple-500/40 shadow-2xl space-y-5 text-center relative">
-            <div className="w-14 h-14 rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center mx-auto text-purple-300">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-[#11111a] border border-emerald-500/40 shadow-2xl space-y-5 text-center relative">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto text-emerald-300">
               <Lock className="w-7 h-7" />
             </div>
 
@@ -807,9 +807,9 @@ export default function RequestsPageClient({
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-purple-950/30 border border-purple-500/30 text-xs text-purple-200 text-left space-y-1">
+            <div className="p-3 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-200 text-left space-y-1">
               <div className="font-bold flex items-center gap-1.5 text-white">
-                <Sparkles className="w-3.5 h-3.5 text-purple-400" /> Why create an ID?
+                <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> Why create an ID?
               </div>
               <ul className="text-[11px] text-prevu-text-muted space-y-1 pl-4 list-disc">
                 <li>Your batchmates can help answer your questions & PYQs</li>
@@ -821,7 +821,7 @@ export default function RequestsPageClient({
             <div className="flex flex-col gap-2 pt-2">
               <Button
                 asChild
-                className="w-full bg-gradient-to-r from-purple-600 to-prevu-accent hover:from-purple-500 hover:to-prevu-accent-light text-white font-bold h-10 shadow-lg shadow-purple-600/30"
+                className="w-full bg-gradient-to-r from-emerald-600 to-prevu-accent hover:from-emerald-500 hover:to-prevu-accent-light text-white font-bold h-10 shadow-lg shadow-emerald-600/30"
               >
                 <Link href={`/signup?redirect=${encodeURIComponent('/requests?action=new')}`}>
                   <span>Register Free on Prevu</span>
@@ -859,7 +859,7 @@ export default function RequestsPageClient({
             <div className="flex items-center justify-between border-b border-prevu-surface-light pb-3">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400" />
+                  <Sparkles className="w-4 h-4 text-emerald-400" />
                   Raise a Community Request
                 </h3>
                 <p className="text-xs text-prevu-text-muted mt-0.5">
@@ -882,7 +882,7 @@ export default function RequestsPageClient({
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'pyq', label: 'Question Paper', desc: 'MST / EST papers', icon: <FileText className="w-3.5 h-3.5 text-purple-400" /> },
+                    { id: 'pyq', label: 'Question Paper', desc: 'MST / EST papers', icon: <FileText className="w-3.5 h-3.5 text-emerald-400" /> },
                     { id: 'study_material', label: 'Study Material', desc: 'Notes / Blueprint', icon: <BookOpen className="w-3.5 h-3.5 text-emerald-400" /> },
                     { id: 'doubt', label: 'Academic Doubt', desc: 'Problem / Question', icon: <HelpCircle className="w-3.5 h-3.5 text-amber-400" /> }
                   ].map(cat => (
@@ -892,7 +892,7 @@ export default function RequestsPageClient({
                       onClick={() => setFormRequestType(cat.id)}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         formRequestType === cat.id
-                          ? 'bg-purple-600/20 border-purple-500 text-white shadow-sm'
+                          ? 'bg-emerald-600/20 border-emerald-500 text-white shadow-sm'
                           : 'bg-prevu-bg border-prevu-surface-light text-prevu-text-muted hover:text-white'
                       }`}
                     >
@@ -927,7 +927,7 @@ export default function RequestsPageClient({
                   <select
                     value={formSemester}
                     onChange={e => setFormSemester(e.target.value)}
-                    className="w-full h-9 bg-prevu-bg border border-prevu-surface-light rounded-xl px-2.5 text-white text-xs focus:outline-none focus:border-purple-500 cursor-pointer"
+                    className="w-full h-9 bg-prevu-bg border border-prevu-surface-light rounded-xl px-2.5 text-white text-xs focus:outline-none focus:border-emerald-500 cursor-pointer"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                       <option key={s} value={s}>Semester {s}</option>
@@ -942,7 +942,7 @@ export default function RequestsPageClient({
                   <select
                     value={formExamType}
                     onChange={e => setFormExamType(e.target.value)}
-                    className="w-full h-9 bg-prevu-bg border border-prevu-surface-light rounded-xl px-2.5 text-white text-xs focus:outline-none focus:border-purple-500 cursor-pointer"
+                    className="w-full h-9 bg-prevu-bg border border-prevu-surface-light rounded-xl px-2.5 text-white text-xs focus:outline-none focus:border-emerald-500 cursor-pointer"
                   >
                     <option value="MST1">MST-1</option>
                     <option value="MST2">MST-2</option>
@@ -978,7 +978,7 @@ export default function RequestsPageClient({
                   onChange={e => setFormNote(e.target.value)}
                   placeholder="e.g. Looking for Set B question paper, or Unit 3 formula notes..."
                   rows={3}
-                  className="w-full bg-prevu-bg border border-prevu-surface-light rounded-xl p-2.5 text-white text-xs focus:outline-none focus:border-purple-500"
+                  className="w-full bg-prevu-bg border border-prevu-surface-light rounded-xl p-2.5 text-white text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1002,7 +1002,7 @@ export default function RequestsPageClient({
                   type="submit"
                   size="sm"
                   disabled={submitting}
-                  className="text-xs bg-purple-600 hover:bg-purple-500 text-white font-bold"
+                  className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
                 >
                   {submitting ? 'Posting...' : 'Post Request'}
                 </Button>
@@ -1017,11 +1017,11 @@ export default function RequestsPageClient({
       {/* ============================================================ */}
       {helpModalOpen && selectedReqForHelp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-prevu-surface border border-purple-500/40 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
+          <div className="bg-prevu-surface border border-emerald-500/40 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-prevu-surface-light pb-3">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                     {selectedReqForHelp.request_type || 'pyq'}
                   </span>
                   <h3 className="text-base font-bold text-white">
@@ -1066,7 +1066,7 @@ export default function RequestsPageClient({
                       onClick={() => setHelpResponseType(opt.id as any)}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         helpResponseType === opt.id
-                          ? 'bg-purple-600/20 border-purple-500 text-white shadow-sm'
+                          ? 'bg-emerald-600/20 border-emerald-500 text-white shadow-sm'
                           : 'bg-prevu-bg border-prevu-surface-light text-prevu-text-muted hover:text-white'
                       }`}
                     >
@@ -1087,7 +1087,7 @@ export default function RequestsPageClient({
                     <label className="block text-prevu-text-muted font-medium">
                       Select Document / Scanned Papers (1 to 3 files) *
                     </label>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                       {helpFiles.length} / 3 Files
                     </span>
                   </div>
@@ -1097,7 +1097,7 @@ export default function RequestsPageClient({
                       {helpFiles.map((f, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between p-2 rounded-lg bg-prevu-surface/60 border border-purple-500/30 text-xs"
+                          className="flex items-center justify-between p-2 rounded-lg bg-prevu-surface/60 border border-emerald-500/30 text-xs"
                         >
                           <span className="truncate max-w-[240px] text-white">
                             #{idx + 1}: {f.name} ({(f.size / (1024 * 1024)).toFixed(2)} MB)
@@ -1129,14 +1129,14 @@ export default function RequestsPageClient({
                           })
                           e.target.value = ''
                         }}
-                        className="w-full text-xs text-prevu-text-muted file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer bg-prevu-bg p-2 rounded-xl border border-prevu-surface-light"
+                        className="w-full text-xs text-prevu-text-muted file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer bg-prevu-bg p-2 rounded-xl border border-prevu-surface-light"
                       />
                       <p className="text-[10px] text-prevu-text-muted mt-1">
                         💡 You can select up to 3 files at once (e.g. Page 1, Page 2, Page 3).
                       </p>
                     </div>
                   ) : (
-                    <p className="text-[11px] text-purple-300 font-medium">
+                    <p className="text-[11px] text-emerald-300 font-medium">
                       Maximum 3 files selected.
                     </p>
                   )}
@@ -1178,7 +1178,7 @@ export default function RequestsPageClient({
                   }
                   rows={helpResponseType === 'answer' ? 5 : 2}
                   required={helpResponseType === 'answer'}
-                  className="w-full bg-prevu-bg border border-prevu-surface-light rounded-xl p-2.5 text-white text-xs focus:outline-none focus:border-purple-500"
+                  className="w-full bg-prevu-bg border border-prevu-surface-light rounded-xl p-2.5 text-white text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1202,7 +1202,7 @@ export default function RequestsPageClient({
                   type="submit"
                   size="sm"
                   disabled={helpSubmitting}
-                  className="text-xs bg-purple-600 hover:bg-purple-500 text-white font-bold"
+                  className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
                 >
                   {helpSubmitting ? 'Uploading & Notifying...' : 'Submit for Admin Approval'}
                 </Button>

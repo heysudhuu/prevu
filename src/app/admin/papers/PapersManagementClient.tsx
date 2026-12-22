@@ -19,8 +19,10 @@ import {
   BookOpen,
   GraduationCap,
   X,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react'
+import { exportRowsToCsv } from '@/lib/admin/exportCsv'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
 import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog'
@@ -805,7 +807,42 @@ export default function PapersManagementClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={filteredPapers.length === 0}
+            onClick={() =>
+              exportRowsToCsv(
+                `prevu-papers-${new Date().toISOString().slice(0, 10)}.csv`,
+                [
+                  { key: 'title', label: 'Title' },
+                  { key: 'original_filename', label: 'Filename' },
+                  { key: 'subject_name', label: 'Subject' },
+                  { key: 'subject_code', label: 'Code' },
+                  { key: 'semester', label: 'Semester' },
+                  { key: 'exam_name', label: 'Pattern' },
+                  { key: 'exam_year', label: 'Year' },
+                  { key: 'status', label: 'Status' },
+                  { key: 'download_count', label: 'Downloads' },
+                ],
+                filteredPapers.map((p: any) => ({
+                  title: p.title || '',
+                  original_filename: p.original_filename || '',
+                  subject_name: p.subjects?.name || '',
+                  subject_code: p.subjects?.code || '',
+                  semester: p.semester || '',
+                  exam_name: p.exam_name || '',
+                  exam_year: p.exam_year || '',
+                  status: p.status || '',
+                  download_count: p.download_count ?? 0,
+                }))
+              )
+            }
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-white/[0.1] bg-black/50 hover:border-emerald-500/45 text-xs font-semibold text-zinc-200 hover:text-emerald-300 disabled:opacity-40 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
           <Button
             size="sm"
             variant="outline"

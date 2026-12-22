@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { PREVU_THEMES } from '@/lib/constants/themes'
 import DecryptedText from '@/components/ui/kinetic/DecryptedText'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 import {
   Terminal as TerminalIcon,
   Volume2,
@@ -394,7 +395,8 @@ export default function InteractiveTerminalConsole() {
   }
 
   return (
-    <div className="w-full max-w-3xl rounded-2xl bg-[#0d1117] border border-[#30363d] shadow-2xl overflow-hidden text-left mb-8 font-mono">
+    <SnowCap block depth={7} overhang={2} radius={16} buildTime={7} className="w-full max-w-3xl mb-8">
+    <div className="w-full rounded-2xl bg-[#0d1117] border border-[#30363d] shadow-2xl overflow-hidden text-left font-mono">
 
       {/* Terminal Titlebar */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#161b22] border-b border-[#30363d]">
@@ -539,6 +541,7 @@ export default function InteractiveTerminalConsole() {
       </div>
 
     </div>
+    </SnowCap>
   )
 }
 

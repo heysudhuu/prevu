@@ -150,7 +150,7 @@ export default function PaperDetailClient({
 
       {/* Main Metadata & Actions Card */}
       <div className="p-6 sm:p-8 rounded-3xl bg-prevu-surface border border-prevu-surface-light shadow-2xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute right-0 top-0 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative z-10">
           <div className="space-y-4 max-w-3xl">
@@ -203,7 +203,7 @@ export default function PaperDetailClient({
                     {isAdmin ? 'Prevu Official Vault' : `@${uploader?.username || uploader?.name || 'student'}`}
                   </strong>
                   {isAdmin ? (
-                    <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase">
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">
                       <ShieldCheck className="w-3 h-3" /> Staff
                     </span>
                   ) : isVerified ? (

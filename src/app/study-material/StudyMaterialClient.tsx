@@ -236,7 +236,7 @@ const NOTES_SECTION_TABS: {
     id: 'NOTE_QBANK',
     label: 'Question Banks',
     icon: BookMarked,
-    activeClass: 'border-purple-400 text-purple-300 bg-purple-500/10',
+    activeClass: 'border-emerald-400 text-emerald-300 bg-emerald-500/10',
   },
 ]
 
@@ -288,7 +288,7 @@ const CBT_NOTES_SECTION_TABS: {
     id: 'CBT_QBANK',
     label: 'Question Banks',
     icon: BookOpen,
-    activeClass: 'border-purple-400 text-purple-300 bg-purple-500/10',
+    activeClass: 'border-emerald-400 text-emerald-300 bg-emerald-500/10',
   },
 ]
 

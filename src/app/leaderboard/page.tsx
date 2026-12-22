@@ -254,8 +254,8 @@ export default async function LeaderboardPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-purple-300">
+              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
                   <span>⚡</span> <span>Bounty Hunter</span>
                 </div>
                 <p className="text-[11px] text-prevu-text-muted leading-snug">
@@ -275,7 +275,7 @@ export default async function LeaderboardPage() {
           </div>
 
           {/* Call to Action Banner */}
-          <div className="p-6 rounded-3xl bg-gradient-to-r from-purple-950/40 via-prevu-surface to-indigo-950/40 border border-purple-500/40 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-prevu-surface to-teal-950/40 border border-emerald-500/40 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
               <h3 className="text-base font-bold text-white flex items-center justify-center sm:justify-start gap-2">
                 <Sparkles className="w-4 h-4 text-yellow-300" />

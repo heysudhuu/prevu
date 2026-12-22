@@ -19,8 +19,10 @@ import {
   ShieldAlert,
   Timer,
   X,
-  Users
+  Users,
+  Download
 } from 'lucide-react'
+import { exportRowsToCsv } from '@/lib/admin/exportCsv'
 import { DataTable, Column } from '@/components/admin/ui/DataTable'
 import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
@@ -443,6 +445,42 @@ export default function UsersClient({
         countLabel="Users"
         icon={Users}
         actions={
+          <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={filteredUsers.length === 0}
+            onClick={() =>
+              exportRowsToCsv(
+                `prevu-users-${new Date().toISOString().slice(0, 10)}.csv`,
+                [
+                  { key: 'name', label: 'Name' },
+                  { key: 'username', label: 'Username' },
+                  { key: 'student_uid', label: 'UID' },
+                  { key: 'email', label: 'Email' },
+                  { key: 'branch', label: 'Branch' },
+                  { key: 'current_semester', label: 'Semester' },
+                  { key: 'role', label: 'Role' },
+                  { key: 'cu_verified', label: 'CU Verified' },
+                  { key: 'is_suspended', label: 'Suspended' },
+                ],
+                filteredUsers.map((u: any) => ({
+                  name: u.name || '',
+                  username: u.username || '',
+                  student_uid: u.student_uid || '',
+                  email: u.email || '',
+                  branch: u.branch || '',
+                  current_semester: u.current_semester || '',
+                  role: u.role || 'student',
+                  cu_verified: u.cu_verified ? 'Yes' : 'No',
+                  is_suspended: u.is_suspended ? 'Yes' : 'No',
+                }))
+              )
+            }
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-white/[0.1] bg-black/50 hover:border-emerald-500/45 text-xs font-semibold text-zinc-200 hover:text-emerald-300 disabled:opacity-40 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
           <div className="inline-flex p-1 rounded-xl bg-prevu-surface border border-prevu-surface-light">
             <button
               onClick={() => setActiveTab('all')}
@@ -465,6 +503,7 @@ export default function UsersClient({
               <ShieldAlert className="w-3.5 h-3.5" />
               Suspended Accounts ({suspendedUsers.length})
             </button>
+          </div>
           </div>
         }
       />

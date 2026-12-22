@@ -113,7 +113,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
   const getCategoryColor = (category: string) => {
     switch (category.toLowerCase()) {
       case 'exam':
-        return 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+        return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
       case 'practical':
         return 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25'
       case 'result':
@@ -139,7 +139,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
           <Button
             size="sm"
             onClick={() => setIsModalOpen(true)}
-            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+            className="h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Academic Event</span>
@@ -157,7 +157,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
               onClick={() => setCategoryFilter(cat)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${
                 isActive
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
                   : 'bg-prevu-surface border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -188,7 +188,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
               >
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-prevu-bg border border-prevu-surface-light flex flex-col items-center justify-center shrink-0">
-                    <CalendarIcon className="w-4 h-4 text-purple-400" />
+                    <CalendarIcon className="w-4 h-4 text-emerald-400" />
                   </div>
 
                   <div>
@@ -201,7 +201,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                         {evt.category}
                       </span>
                       {evt.practice_type && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">
                           {evt.practice_type}
                         </span>
                       )}
@@ -215,7 +215,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                     </h4>
 
                     <div className="flex items-center gap-2 text-[11px] text-prevu-text-muted font-mono mt-1">
-                      <Clock className="w-3 h-3 text-purple-400" />
+                      <Clock className="w-3 h-3 text-emerald-400" />
                       <span>{evt.start_date}</span>
                       {evt.end_date && <span>to {evt.end_date}</span>}
                     </div>
@@ -259,7 +259,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                   onChange={e => setFormActivity(e.target.value)}
                   rows={2}
                   placeholder="e.g. Mid Semester Test 1 (MST-1) for Senior Batches"
-                  className="w-full p-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   required
                 />
               </div>
@@ -271,7 +271,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                     type="date"
                     value={formStartDate}
                     onChange={e => setFormStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                     required
                   />
                 </div>
@@ -282,7 +282,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                     type="date"
                     value={formEndDate}
                     onChange={e => setFormEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -293,7 +293,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                   <select
                     value={formCategory}
                     onChange={e => setFormCategory(e.target.value)}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   >
                     <option value="exam">Examination</option>
                     <option value="practical">Practical</option>
@@ -310,7 +310,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                     value={formBatch}
                     onChange={e => setFormBatch(e.target.value)}
                     placeholder="All Batches / 2nd Year"
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -321,7 +321,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                   <select
                     value={formPracticeType}
                     onChange={e => setFormPracticeType(e.target.value)}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   >
                     <option value="MST1">MST 1</option>
                     <option value="MST2">MST 2</option>
@@ -344,7 +344,7 @@ export default function CalendarClient({ initialEvents }: CalendarClientProps) {
                   type="submit"
                   size="sm"
                   disabled={isSubmitting}
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
                 >
                   {isSubmitting ? 'Saving...' : 'Add to Calendar'}
                 </Button>

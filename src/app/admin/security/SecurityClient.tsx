@@ -81,7 +81,7 @@ export default function SecurityClient({ overview }: SecurityClientProps) {
             </p>
           </div>
           <span className="text-xs font-mono text-prevu-text-muted">
-            Current session: <strong className="text-purple-300">{currentAdmin?.email}</strong>
+            Current session: <strong className="text-emerald-300">{currentAdmin?.email}</strong>
           </span>
         </div>
 
@@ -124,7 +124,7 @@ export default function SecurityClient({ overview }: SecurityClientProps) {
       {/* Security Policies Overview */}
       <div className="p-5 rounded-2xl bg-prevu-surface/40 border border-prevu-surface-light space-y-3">
         <h4 className="text-xs font-bold text-prevu-text flex items-center gap-2">
-          <Shield className="w-4 h-4 text-purple-400" />
+          <Shield className="w-4 h-4 text-emerald-400" />
           Active Security Policies & Guarantees
         </h4>
         <ul className="text-xs text-prevu-text-muted space-y-1.5 list-disc list-inside">

@@ -61,7 +61,7 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
     if (action.includes('EDIT') || action.includes('UPDATE')) {
       return 'bg-amber-500/10 text-amber-300 border-amber-500/25'
     }
-    return 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+    return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
   }
 
   const columns: Column<AuditLogItem>[] = [
@@ -85,7 +85,7 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
       sortable: true,
       render: l => (
         <div className="flex items-center gap-1.5">
-          <User className="w-3.5 h-3.5 text-purple-400" />
+          <User className="w-3.5 h-3.5 text-emerald-400" />
           <span className="font-medium text-prevu-text">{l.admin_email}</span>
         </div>
       )
@@ -157,7 +157,7 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
           <select
             value={targetTypeFilter}
             onChange={e => setTargetTypeFilter(e.target.value)}
-            className="px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+            className="px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer"
           >
             <option value="ALL">All Entities</option>
             <option value="paper">Papers</option>
@@ -180,7 +180,7 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search audit trail by administrator email, action keyword, or target ID..."
-            className="w-full pl-10 pr-4 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500/50"
+            className="w-full pl-10 pr-4 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-emerald-500/50"
           />
         </div>
       </div>
@@ -206,7 +206,7 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
           <div className="space-y-4 text-xs">
             <div className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-purple-400 font-bold">{selectedLog.action}</span>
+                <span className="font-mono text-emerald-400 font-bold">{selectedLog.action}</span>
                 <span className="text-[10px] font-mono text-prevu-text-muted">
                   {new Date(selectedLog.created_at).toLocaleString()}
                 </span>
@@ -219,7 +219,7 @@ export default function AuditLogClient({ initialLogs }: AuditLogClientProps) {
 
             <div>
               <h4 className="font-semibold text-prevu-text mb-2">Detailed Payload JSON:</h4>
-              <pre className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light text-[11px] font-mono text-purple-300 overflow-x-auto whitespace-pre-wrap">
+              <pre className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light text-[11px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap">
                 {JSON.stringify(selectedLog.details || {}, null, 2)}
               </pre>
             </div>

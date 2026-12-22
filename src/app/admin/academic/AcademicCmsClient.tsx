@@ -185,7 +185,7 @@ export default function AcademicCmsClient({
             <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight">
               Academic Curriculum CMS
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
               BE-CSE Hierarchy
             </span>
           </div>
@@ -197,7 +197,7 @@ export default function AcademicCmsClient({
         <Button
           size="sm"
           onClick={handleOpenAddModal}
-          className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+          className="h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add Curriculum Subject</span>
@@ -217,7 +217,7 @@ export default function AcademicCmsClient({
                 key={b.id}
                 className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-prevu-bg border border-prevu-surface-light text-prevu-text flex items-center gap-1.5"
               >
-                <GraduationCap className="w-3.5 h-3.5 text-purple-400" />
+                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
                 {b.name}
               </span>
             ))}
@@ -233,7 +233,7 @@ export default function AcademicCmsClient({
             {examTypes.map(et => (
               <span
                 key={et.id}
-                className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20"
+                className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
               >
                 {et.name}
               </span>
@@ -254,7 +254,7 @@ export default function AcademicCmsClient({
               onClick={() => setSelectedSem(sem)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-2 ${
                 isActive
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
                   : 'bg-prevu-surface border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -283,7 +283,7 @@ export default function AcademicCmsClient({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Filter subjects by name or code..."
-              className="w-full px-3 py-1.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500"
+              className="w-full px-3 py-1.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-emerald-500"
             />
           </div>
         </div>
@@ -309,7 +309,7 @@ export default function AcademicCmsClient({
               ) : (
                 filteredSubjects.map(sub => (
                   <tr key={sub.id} className="hover:bg-prevu-surface-light/30 transition-colors">
-                    <td className="p-3.5 font-mono font-bold text-purple-400">
+                    <td className="p-3.5 font-mono font-bold text-emerald-400">
                       {sub.code}
                     </td>
                     <td className="p-3.5 font-semibold text-prevu-text">
@@ -326,7 +326,7 @@ export default function AcademicCmsClient({
                     <td className="p-3.5 text-right space-x-1">
                       <button
                         onClick={() => handleOpenEditModal(sub)}
-                        className="h-7 w-7 rounded-lg text-prevu-text-muted hover:text-purple-300 hover:bg-purple-500/10 inline-flex items-center justify-center transition-colors"
+                        className="h-7 w-7 rounded-lg text-prevu-text-muted hover:text-emerald-300 hover:bg-emerald-500/10 inline-flex items-center justify-center transition-colors"
                         title="Edit Subject"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -352,11 +352,11 @@ export default function AcademicCmsClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
           <div className="relative w-full max-w-lg rounded-2xl bg-prevu-surface border border-prevu-surface-light shadow-2xl overflow-hidden z-10">
-            <div className="h-1 w-full bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-500" />
+            <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
             <div className="p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/25 mb-1.5">
+                  <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 mb-1.5">
                     {editingSubject ? 'Edit Curriculum' : 'New Curriculum Entry'}
                   </span>
                   <h3 className="text-base font-bold text-prevu-text">
@@ -383,7 +383,7 @@ export default function AcademicCmsClient({
                     value={formName}
                     onChange={e => setFormName(e.target.value)}
                     placeholder="e.g. Database Management Systems"
-                    className="w-full h-10 px-3.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full h-10 px-3.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                     required
                   />
                 </div>
@@ -396,7 +396,7 @@ export default function AcademicCmsClient({
                       value={formCode}
                       onChange={e => setFormCode(e.target.value)}
                       placeholder="e.g. 23CSH-243"
-                      className="w-full h-10 px-3.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-purple-500"
+                      className="w-full h-10 px-3.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-emerald-500"
                       required
                     />
                   </div>
@@ -406,7 +406,7 @@ export default function AcademicCmsClient({
                     <select
                       value={formBranchId}
                       onChange={e => setFormBranchId(Number(e.target.value))}
-                      className="w-full h-10 px-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                      className="w-full h-10 px-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                     >
                       {branches.map(b => (
                         <option key={b.id} value={b.id}>{b.name}</option>
@@ -425,7 +425,7 @@ export default function AcademicCmsClient({
                         setFormSem(sem)
                         setFormYear(Math.ceil(sem / 2))
                       }}
-                      className="w-full h-10 px-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                      className="w-full h-10 px-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                         <option key={s} value={s}>Semester {s}</option>
@@ -458,7 +458,7 @@ export default function AcademicCmsClient({
                     type="submit"
                     size="sm"
                     disabled={isSubmitting}
-                    className="h-9 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold rounded-xl"
+                    className="h-9 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold rounded-xl"
                   >
                     {isSubmitting ? 'Saving...' : editingSubject ? 'Save Changes' : 'Create Subject'}
                   </Button>

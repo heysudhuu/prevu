@@ -43,8 +43,11 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   icons: {
-    icon: "/icon-512.svg",
-    apple: "/icon-512.svg",
+    icon: [
+      { url: "/images/prevu-icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/images/prevu-icon.svg",
+    apple: "/images/prevu-icon.svg",
   },
   openGraph: {
     type: "website",

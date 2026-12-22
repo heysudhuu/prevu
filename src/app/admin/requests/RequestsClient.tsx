@@ -780,7 +780,7 @@ export default function RequestsClient({
         <div>
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-prevu-text">{r.subject_name}</span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
               {r.request_type || 'pyq'}
             </span>
           </div>
@@ -796,7 +796,7 @@ export default function RequestsClient({
       key: 'pattern',
       header: 'Exam Format & Year',
       render: r => (
-        <span className="font-mono text-xs text-purple-300">
+        <span className="font-mono text-xs text-emerald-300">
           {r.exam_type} • {r.exam_year}
         </span>
       )
@@ -846,7 +846,7 @@ export default function RequestsClient({
             value={r.status}
             onChange={e => handleStatusChange(r.id, e.target.value)}
             disabled={actionLoading}
-            className="px-2 py-1 bg-prevu-bg border border-prevu-surface-light rounded-lg text-xs text-prevu-text focus:outline-none focus:border-purple-500"
+            className="px-2 py-1 bg-prevu-bg border border-prevu-surface-light rounded-lg text-xs text-prevu-text focus:outline-none focus:border-emerald-500"
           >
             <option value="open">Open</option>
             <option value="in_review">In Review</option>
@@ -876,7 +876,7 @@ export default function RequestsClient({
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
 
-          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-purple-400 hover:text-purple-300" asChild>
+          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-emerald-400 hover:text-emerald-300" asChild>
             <Link href={`/upload?subject=${encodeURIComponent(r.subject_name)}&sem=${r.semester}`}>
               <Upload className="w-3.5 h-3.5 mr-1" />
               Upload
@@ -897,8 +897,8 @@ export default function RequestsClient({
               Community Requests & Verification
             </h1>
             {pendingCbtCount > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 animate-pulse flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-purple-300" />
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-emerald-300" />
                 {pendingCbtCount} CBT MCQs Pending
               </span>
             )}
@@ -919,7 +919,7 @@ export default function RequestsClient({
             onClick={() => setActiveTab('overview')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
               activeTab === 'overview'
-                ? 'bg-purple-600 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-prevu-text-muted hover:text-white'
             }`}
           >
@@ -932,14 +932,14 @@ export default function RequestsClient({
             onClick={() => setActiveTab('cbt')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
               activeTab === 'cbt'
-                ? 'bg-purple-600 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-prevu-text-muted hover:text-white'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+            <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
             <span>CBT Arena MCQs</span>
             {pendingCbtCount > 0 ? (
-              <span className="w-5 h-5 rounded-full bg-purple-400 text-black text-[10px] font-bold flex items-center justify-center ml-1 animate-pulse">
+              <span className="w-5 h-5 rounded-full bg-emerald-400 text-black text-[10px] font-bold flex items-center justify-center ml-1 animate-pulse">
                 {pendingCbtCount}
               </span>
             ) : (
@@ -953,7 +953,7 @@ export default function RequestsClient({
             onClick={() => setActiveTab('submissions')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
               activeTab === 'submissions'
-                ? 'bg-purple-600 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-prevu-text-muted hover:text-white'
             }`}
           >
@@ -970,7 +970,7 @@ export default function RequestsClient({
             onClick={() => setActiveTab('requests')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
               activeTab === 'requests'
-                ? 'bg-purple-600 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-prevu-text-muted hover:text-white'
             }`}
           >
@@ -1002,20 +1002,20 @@ export default function RequestsClient({
             <button
               type="button"
               onClick={() => setActiveTab('submissions')}
-              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-purple-500/40 text-center space-y-1 transition-all cursor-pointer"
+              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-emerald-500/40 text-center space-y-1 transition-all cursor-pointer"
             >
               <div className="text-[10px] font-mono uppercase text-prevu-text-muted">Doc Approvals</div>
-              <div className="text-2xl font-bold font-mono text-purple-400">{pendingDocsTotalCount}</div>
+              <div className="text-2xl font-bold font-mono text-emerald-400">{pendingDocsTotalCount}</div>
               <div className="text-[10px] text-prevu-text-muted">Uploads &amp; Shared Notes</div>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('requests')}
-              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-purple-500/40 text-center space-y-1 transition-all cursor-pointer"
+              className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light hover:border-emerald-500/40 text-center space-y-1 transition-all cursor-pointer"
             >
               <div className="text-[10px] font-mono uppercase text-prevu-text-muted">Doc Requests</div>
-              <div className="text-2xl font-bold font-mono text-purple-400">{openDocRequestsCount}</div>
+              <div className="text-2xl font-bold font-mono text-emerald-400">{openDocRequestsCount}</div>
               <div className="text-[10px] text-prevu-text-muted">Missing Paper Requests</div>
             </button>
 
@@ -1034,7 +1034,7 @@ export default function RequestsClient({
           <div className="pt-3 border-t border-prevu-surface-light space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="text-xs font-bold text-prevu-text flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-purple-400" />
+                <Clock className="w-3.5 h-3.5 text-emerald-400" />
                 All Approvals &amp; Document Requests
                 <span className="text-[10px] font-mono text-prevu-text-muted font-normal ml-1">
                   ({filteredUnifiedItems.length} of {unifiedItems.length})
@@ -1057,7 +1057,7 @@ export default function RequestsClient({
                     onClick={() => setQueueTypeFilter(t.id)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                       queueTypeFilter === t.id
-                        ? 'bg-purple-600 text-white font-semibold'
+                        ? 'bg-emerald-600 text-white font-semibold'
                         : 'bg-prevu-bg text-prevu-text-muted border border-prevu-surface-light hover:text-white'
                     }`}
                   >
@@ -1074,7 +1074,7 @@ export default function RequestsClient({
                 value={queueSearch}
                 onChange={e => setQueueSearch(e.target.value)}
                 placeholder="Filter queue by subject, course code, student name, or question..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500/50"
+                className="w-full h-9 pl-9 pr-3 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
@@ -1096,7 +1096,7 @@ export default function RequestsClient({
                             item.kind === 'doc_approval'
                               ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                               : item.kind === 'help_approval'
-                              ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                               : item.kind === 'cbt_approval'
                               ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                               : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
@@ -1105,7 +1105,7 @@ export default function RequestsClient({
                           {item.kindLabel}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono text-purple-400 block truncate mt-0.5">
+                      <span className="text-[10px] font-mono text-emerald-400 block truncate mt-0.5">
                         {item.meta}
                       </span>
                     </div>
@@ -1118,7 +1118,7 @@ export default function RequestsClient({
                           href={item.previewUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-prevu-bg border border-prevu-surface-light text-prevu-text hover:border-purple-500/40 inline-flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-prevu-bg border border-prevu-surface-light text-prevu-text hover:border-emerald-500/40 inline-flex items-center gap-1"
                         >
                           <span>Preview</span>
                           <ExternalLink className="w-3 h-3" />
@@ -1151,7 +1151,7 @@ export default function RequestsClient({
                         <Button
                           size="sm"
                           onClick={() => setActiveTab('submissions')}
-                          className="h-7 px-2.5 text-[11px] bg-purple-600 hover:bg-purple-500 text-white rounded-lg"
+                          className="h-7 px-2.5 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg"
                         >
                           Review
                         </Button>
@@ -1161,7 +1161,7 @@ export default function RequestsClient({
                         <Button
                           size="sm"
                           onClick={() => setActiveTab('cbt')}
-                          className="h-7 px-2.5 text-[11px] bg-purple-600 hover:bg-purple-500 text-white rounded-lg"
+                          className="h-7 px-2.5 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg"
                         >
                           Verify MCQ
                         </Button>
@@ -1200,7 +1200,7 @@ export default function RequestsClient({
                   onClick={() => setSubmissionFilter(st)}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
                     submissionFilter === st
-                      ? 'bg-purple-600 text-white'
+                      ? 'bg-emerald-600 text-white'
                       : 'bg-prevu-bg text-prevu-text-muted hover:text-white border border-prevu-surface-light'
                   }`}
                 >
@@ -1246,7 +1246,7 @@ export default function RequestsClient({
                       <div className="space-y-3 flex-1 min-w-0">
                         {/* Target Request Info */}
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                             {req?.request_type || 'pyq'}
                           </span>
                           <span className="text-base font-bold text-white">
@@ -1259,7 +1259,7 @@ export default function RequestsClient({
 
                         {/* Contributor Student Details */}
                         <div className="flex items-center gap-3 text-xs text-prevu-text-muted bg-prevu-bg/60 p-2.5 rounded-xl border border-prevu-surface-light/60">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
                             {sub.users?.name?.charAt(0) || 'S'}
                           </div>
                           <div>
@@ -1267,7 +1267,7 @@ export default function RequestsClient({
                               <span className="font-bold text-white">
                                 {sub.users?.name || 'Batchmate'}
                               </span>
-                              <span className="font-mono text-[11px] text-purple-300">
+                              <span className="font-mono text-[11px] text-emerald-300">
                                 @{sub.users?.username || 'student'}
                               </span>
                               {sub.users?.cu_verified && (
@@ -1299,13 +1299,13 @@ export default function RequestsClient({
                             return (
                               <div className="space-y-1.5">
                                 {filesList.map((fItem, fIdx) => (
-                                  <div key={fIdx} className="flex items-center gap-3 p-3 rounded-xl bg-purple-950/20 border border-purple-500/30">
-                                    <FileText className="w-5 h-5 text-purple-400 shrink-0" />
+                                  <div key={fIdx} className="flex items-center gap-3 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30">
+                                    <FileText className="w-5 h-5 text-emerald-400 shrink-0" />
                                     <div className="flex-1 min-w-0">
                                       <p className="text-xs font-bold text-white truncate">
                                         {fItem.name}
                                       </p>
-                                      <p className="text-[10px] font-mono text-purple-300">
+                                      <p className="text-[10px] font-mono text-emerald-300">
                                         {filesList.length > 1 ? `Attached File ${fIdx + 1} of ${filesList.length}` : 'Uploaded File'} • Supabase Storage
                                       </p>
                                     </div>
@@ -1313,7 +1313,7 @@ export default function RequestsClient({
                                       href={`/api/responses/preview/${sub.id}?fileIndex=${fItem.idx}`}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white inline-flex items-center gap-1 shadow-sm transition-colors shrink-0"
+                                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1 shadow-sm transition-colors shrink-0"
                                     >
                                       <span>Inspect File</span>
                                       <ExternalLink className="w-3 h-3" />
@@ -1406,7 +1406,7 @@ export default function RequestsClient({
                                 variant="outline"
                                 onClick={() => openEditSubmissionModal(sub)}
                                 disabled={actionLoading}
-                                className="w-full border-purple-500/40 text-purple-300 hover:bg-purple-500/10 font-bold text-xs h-8"
+                                className="w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 font-bold text-xs h-8"
                               >
                                 <Edit3 className="w-3.5 h-3.5 mr-1" /> Edit Details & Notes
                               </Button>
@@ -1430,7 +1430,7 @@ export default function RequestsClient({
                               variant="outline"
                               onClick={() => openEditSubmissionModal(sub)}
                               disabled={actionLoading}
-                              className="w-full border-purple-500/40 text-purple-300 hover:bg-purple-500/10 font-bold text-xs h-8"
+                              className="w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 font-bold text-xs h-8"
                             >
                               <Edit3 className="w-3.5 h-3.5 mr-1" /> Edit Details & Remarks
                             </Button>
@@ -1455,7 +1455,7 @@ export default function RequestsClient({
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+              className="px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
               <option value="ALL">All Requests</option>
               <option value="open">Open Requests</option>
@@ -1485,7 +1485,7 @@ export default function RequestsClient({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-prevu-surface/60 p-3 rounded-2xl border border-prevu-surface-light">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-purple-400" />
+                <Layers className="w-3.5 h-3.5 text-emerald-400" />
                 Filter Status:
               </span>
               {(['pending', 'approved', 'rejected', 'ALL'] as const).map(st => (
@@ -1494,7 +1494,7 @@ export default function RequestsClient({
                   onClick={() => setCbtStatusFilter(st)}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
                     cbtStatusFilter === st
-                      ? 'bg-purple-600 text-white shadow-md'
+                      ? 'bg-emerald-600 text-white shadow-md'
                       : 'bg-prevu-bg text-prevu-text-muted hover:text-white border border-prevu-surface-light'
                   }`}
                 >
@@ -1531,7 +1531,7 @@ export default function RequestsClient({
                 value={cbtSearchQuery}
                 onChange={e => setCbtSearchQuery(e.target.value)}
                 placeholder="Search question text, topic tag, subject code, or student..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-prevu-surface border border-prevu-surface-light text-xs text-white placeholder-prevu-text-muted focus:outline-none focus:border-purple-500/60"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-prevu-surface border border-prevu-surface-light text-xs text-white placeholder-prevu-text-muted focus:outline-none focus:border-emerald-500/60"
               />
             </div>
 
@@ -1539,7 +1539,7 @@ export default function RequestsClient({
               <select
                 value={cbtSubjectFilter}
                 onChange={e => setCbtSubjectFilter(e.target.value)}
-                className="w-full md:w-auto px-3 py-2.5 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-white focus:outline-none focus:border-purple-500 cursor-pointer"
+                className="w-full md:w-auto px-3 py-2.5 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
               >
                 <option value="ALL">All Subjects ({cbtSubjectsList.length})</option>
                 {cbtSubjectsList.map(subj => (
@@ -1549,7 +1549,7 @@ export default function RequestsClient({
             )}
 
             <div className="flex items-center gap-2 self-end md:self-center">
-              <span className="text-xs font-mono text-purple-300 bg-purple-950/30 px-3 py-1.5 rounded-xl border border-purple-500/20">
+              <span className="text-xs font-mono text-emerald-300 bg-emerald-950/30 px-3 py-1.5 rounded-xl border border-emerald-500/20">
                 {filteredCbtQuestions.length} MCQ{filteredCbtQuestions.length !== 1 ? 's' : ''} listed
               </span>
             </div>
@@ -1558,7 +1558,7 @@ export default function RequestsClient({
           {/* Empty State */}
           {filteredCbtQuestions.length === 0 ? (
             <div className="p-12 text-center rounded-2xl bg-prevu-surface/40 border border-prevu-surface-light space-y-3">
-              <CheckCircle className="w-10 h-10 text-purple-400 mx-auto" />
+              <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto" />
               <h3 className="text-sm font-bold text-white">No CBT Arena Questions Found</h3>
               <p className="text-xs text-prevu-text-muted max-w-md mx-auto">
                 {cbtStatusFilter === 'pending'
@@ -1579,7 +1579,7 @@ export default function RequestsClient({
                     key={`cbt-q-${q.id || idx}-${idx}`}
                     className={`p-5 rounded-2xl border transition-all ${
                       isPending
-                        ? 'bg-prevu-surface border-purple-500/30 shadow-lg shadow-purple-950/20'
+                        ? 'bg-prevu-surface border-emerald-500/30 shadow-lg shadow-emerald-950/20'
                         : isApproved
                         ? 'bg-prevu-surface/80 border-emerald-500/20'
                         : 'bg-prevu-surface/40 border-red-500/20 opacity-80'
@@ -1590,7 +1590,7 @@ export default function RequestsClient({
                       <div className="space-y-3 flex-1 min-w-0">
                         {/* Subject, Topic & Status Tags */}
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                             {q.subject_code}
                           </span>
                           <span className="text-sm sm:text-base font-bold text-white">
@@ -1605,7 +1605,7 @@ export default function RequestsClient({
                               {q.unit_tag}
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono uppercase bg-teal-500/20 text-teal-300 border border-teal-500/30">
                             {q.question_type === 'multiple' ? 'Multiple Choice' : 'Single MCQ'}
                           </span>
                           {isPending && (
@@ -1627,7 +1627,7 @@ export default function RequestsClient({
 
                         {/* Contributor Profile */}
                         <div className="flex items-center gap-3 text-xs text-prevu-text-muted bg-prevu-bg/60 p-2.5 rounded-xl border border-prevu-surface-light/60">
-                          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
                             {q.user_name?.charAt(0) || q.users?.name?.charAt(0) || 'S'}
                           </div>
                           <div>
@@ -1635,7 +1635,7 @@ export default function RequestsClient({
                               <span className="font-bold text-white">
                                 {q.user_name || q.users?.name || 'Student Contributor'}
                               </span>
-                              <span className="font-mono text-[11px] text-purple-300">
+                              <span className="font-mono text-[11px] text-emerald-300">
                                 @{q.username || q.users?.username || 'student'}
                               </span>
                               {(q.users?.cu_verified || true) && (
@@ -1652,7 +1652,7 @@ export default function RequestsClient({
 
                         {/* Question Text */}
                         <div className="p-3.5 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light">
-                          <span className="text-[10px] font-mono font-bold uppercase text-purple-300 block mb-1">
+                          <span className="text-[10px] font-mono font-bold uppercase text-emerald-300 block mb-1">
                             Question Statement:
                           </span>
                           <p className="text-sm font-medium text-white whitespace-pre-wrap leading-relaxed">
@@ -1703,10 +1703,10 @@ export default function RequestsClient({
 
                         {/* Explanation (if provided) */}
                         {q.explanation && (
-                          <div className="p-3 rounded-xl bg-purple-950/20 border border-purple-500/30 text-xs text-purple-200 flex items-start gap-2">
+                          <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-xs text-emerald-200 flex items-start gap-2">
                             <Lightbulb className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
-                              <span className="text-[10px] font-mono font-bold uppercase text-purple-300 block">
+                              <span className="text-[10px] font-mono font-bold uppercase text-emerald-300 block">
                                 Solution Explanation:
                               </span>
                               <p className="whitespace-pre-wrap">{q.explanation}</p>
@@ -1746,7 +1746,7 @@ export default function RequestsClient({
                               variant="outline"
                               onClick={() => openEditCbtModal(q)}
                               disabled={actionLoading}
-                              className="w-full border-purple-500/40 text-purple-300 hover:bg-purple-500/10 font-bold text-xs h-8"
+                              className="w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 font-bold text-xs h-8"
                             >
                               <Edit3 className="w-3.5 h-3.5 mr-1" /> Edit Question
                             </Button>
@@ -1777,7 +1777,7 @@ export default function RequestsClient({
                               variant="outline"
                               onClick={() => openEditCbtModal(q)}
                               disabled={actionLoading}
-                              className="w-full border-purple-500/40 text-purple-300 hover:bg-purple-500/10 font-bold text-xs h-8"
+                              className="w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 font-bold text-xs h-8"
                             >
                               <Edit3 className="w-3.5 h-3.5 mr-1" /> Edit Details
                             </Button>
@@ -1805,7 +1805,7 @@ export default function RequestsClient({
                               variant="outline"
                               onClick={() => openEditCbtModal(q)}
                               disabled={actionLoading}
-                              className="w-full border-purple-500/40 text-purple-300 hover:bg-purple-500/10 font-bold text-xs h-8"
+                              className="w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 font-bold text-xs h-8"
                             >
                               <Edit3 className="w-3.5 h-3.5 mr-1" /> Edit & Fix
                             </Button>
@@ -1835,9 +1835,9 @@ export default function RequestsClient({
       {/* ============================================================ */}
       {editSubModalItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-          <div className="w-full max-w-xl my-8 p-6 rounded-3xl bg-[#12121a] border border-purple-500/30 shadow-2xl space-y-4">
+          <div className="w-full max-w-xl my-8 p-6 rounded-3xl bg-[#12121a] border border-emerald-500/30 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-prevu-surface-light pb-3">
-              <div className="flex items-center gap-2 text-purple-400">
+              <div className="flex items-center gap-2 text-emerald-400">
                 <PenLine className="w-5 h-5" />
                 <h3 className="text-base font-bold text-white">Edit Submission & Request Details</h3>
               </div>
@@ -1862,7 +1862,7 @@ export default function RequestsClient({
                   value={editSubSubject}
                   onChange={e => setEditSubSubject(e.target.value)}
                   placeholder="e.g. Parallel and Distributed Computing"
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1872,7 +1872,7 @@ export default function RequestsClient({
                   <select
                     value={editSubSemester}
                     onChange={e => setEditSubSemester(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                       <option key={s} value={s}>Sem {s}</option>
@@ -1885,7 +1885,7 @@ export default function RequestsClient({
                   <select
                     value={editSubExamType}
                     onChange={e => setEditSubExamType(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     <option value="MST1">MST 1</option>
                     <option value="MST2">MST 2</option>
@@ -1901,7 +1901,7 @@ export default function RequestsClient({
                     type="number"
                     value={editSubExamYear}
                     onChange={e => setEditSubExamYear(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -1910,7 +1910,7 @@ export default function RequestsClient({
                   <select
                     value={editSubRequestType}
                     onChange={e => setEditSubRequestType(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     <option value="pyq">PYQ</option>
                     <option value="notes">Notes</option>
@@ -1927,13 +1927,13 @@ export default function RequestsClient({
                   onChange={e => setEditSubMessage(e.target.value)}
                   placeholder="Notes, solution explanation, or formula guide..."
                   rows={3}
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               {/* Admin Department Verification Note */}
-              <div className="space-y-1 p-3 rounded-xl bg-purple-950/20 border border-purple-500/30">
-                <label className="font-semibold text-purple-300 flex items-center gap-1.5">
+              <div className="space-y-1 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30">
+                <label className="font-semibold text-emerald-300 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   <span>Admin Department Verification Remark</span>
                 </label>
@@ -1945,7 +1945,7 @@ export default function RequestsClient({
                   onChange={e => setEditSubAdminNote(e.target.value)}
                   placeholder="e.g. Verified 2025 MST2 question paper with complete answers for CSE Sem 7."
                   rows={2}
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-purple-500/30 text-white focus:outline-none focus:border-purple-400 mt-1"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-emerald-500/30 text-white focus:outline-none focus:border-emerald-400 mt-1"
                 />
               </div>
             </div>
@@ -1963,7 +1963,7 @@ export default function RequestsClient({
                 size="sm"
                 onClick={() => handleSaveSubmissionEdit(false)}
                 disabled={actionLoading}
-                className="bg-purple-600 hover:bg-purple-500 text-white font-bold"
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
               >
                 <Save className="w-3.5 h-3.5 mr-1" />
                 Save Changes
@@ -2047,9 +2047,9 @@ export default function RequestsClient({
       {/* ============================================================ */}
       {editReqItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg p-6 rounded-3xl bg-[#12121a] border border-purple-500/30 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg p-6 rounded-3xl bg-[#12121a] border border-emerald-500/30 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-prevu-surface-light pb-3">
-              <div className="flex items-center gap-2 text-purple-400">
+              <div className="flex items-center gap-2 text-emerald-400">
                 <Edit3 className="w-5 h-5" />
                 <h3 className="text-base font-bold text-white">Edit Paper Request #{editReqItem.id}</h3>
               </div>
@@ -2069,7 +2069,7 @@ export default function RequestsClient({
                   value={editReqSubject}
                   onChange={e => setEditReqSubject(e.target.value)}
                   placeholder="Subject Name"
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -2079,7 +2079,7 @@ export default function RequestsClient({
                   <select
                     value={editReqSemester}
                     onChange={e => setEditReqSemester(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                       <option key={s} value={s}>Sem {s}</option>
@@ -2092,7 +2092,7 @@ export default function RequestsClient({
                   <select
                     value={editReqExamType}
                     onChange={e => setEditReqExamType(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     <option value="MST1">MST 1</option>
                     <option value="MST2">MST 2</option>
@@ -2108,7 +2108,7 @@ export default function RequestsClient({
                     type="number"
                     value={editReqExamYear}
                     onChange={e => setEditReqExamYear(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -2119,7 +2119,7 @@ export default function RequestsClient({
                   <select
                     value={editReqType}
                     onChange={e => setEditReqType(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     <option value="pyq">PYQ</option>
                     <option value="notes">Notes</option>
@@ -2132,7 +2132,7 @@ export default function RequestsClient({
                   <select
                     value={editReqStatus}
                     onChange={e => setEditReqStatus(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                   >
                     <option value="open">Open</option>
                     <option value="in_review">In Review</option>
@@ -2149,7 +2149,7 @@ export default function RequestsClient({
                   onChange={e => setEditReqNote(e.target.value)}
                   placeholder="Additional student instructions or note..."
                   rows={2}
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -2167,7 +2167,7 @@ export default function RequestsClient({
                 size="sm"
                 onClick={handleSaveRequestEdit}
                 disabled={actionLoading}
-                className="bg-purple-600 hover:bg-purple-500 text-white font-bold"
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
               >
                 <Save className="w-3.5 h-3.5 mr-1" />
                 Save Changes
@@ -2266,9 +2266,9 @@ export default function RequestsClient({
       {/* ============================================================ */}
       {cbtEditModalItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-          <div className="w-full max-w-2xl my-8 p-6 rounded-3xl bg-[#12121a] border border-purple-500/30 shadow-2xl space-y-4">
+          <div className="w-full max-w-2xl my-8 p-6 rounded-3xl bg-[#12121a] border border-emerald-500/30 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-prevu-surface-light pb-3">
-              <div className="flex items-center gap-2 text-purple-400">
+              <div className="flex items-center gap-2 text-emerald-400">
                 <Edit3 className="w-5 h-5" />
                 <h3 className="text-base font-bold text-white">
                   Inspect & Edit CBT Question
@@ -2283,7 +2283,7 @@ export default function RequestsClient({
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              <span className="px-2 py-0.5 rounded font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {cbtEditModalItem.subject_code}
               </span>
               <span className="font-semibold text-white truncate">
@@ -2303,7 +2303,7 @@ export default function RequestsClient({
                   value={cbtEditUnitTag}
                   onChange={e => setCbtEditUnitTag(e.target.value)}
                   placeholder="e.g. Ratio & Proportion, Network Layer, Memory Management..."
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -2315,7 +2315,7 @@ export default function RequestsClient({
                   onChange={e => setCbtEditQuestion(e.target.value)}
                   rows={4}
                   placeholder="Enter the full question text..."
-                  className="w-full p-3 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500 leading-relaxed font-sans"
+                  className="w-full p-3 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500 leading-relaxed font-sans"
                 />
               </div>
 
@@ -2323,7 +2323,7 @@ export default function RequestsClient({
               <div className="space-y-2">
                 <label className="font-semibold text-white flex items-center justify-between">
                   <span>Options & Answer Key</span>
-                  <span className="text-[11px] text-purple-300 font-mono">
+                  <span className="text-[11px] text-emerald-300 font-mono">
                     Click an option&apos;s key badge to toggle it as correct
                   </span>
                 </label>
@@ -2391,7 +2391,7 @@ export default function RequestsClient({
                   onChange={e => setCbtEditExplanation(e.target.value)}
                   rows={3}
                   placeholder="Detailed step-by-step reasoning or formula..."
-                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -2411,7 +2411,7 @@ export default function RequestsClient({
                 variant="outline"
                 onClick={() => handleSaveCbtEdit(false)}
                 disabled={actionLoading}
-                className="border-purple-500/40 text-purple-300 hover:bg-purple-500/10 font-bold"
+                className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 font-bold"
               >
                 <Save className="w-3.5 h-3.5 mr-1" />
                 Save Changes

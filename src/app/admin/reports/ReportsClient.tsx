@@ -145,7 +145,7 @@ export default function ReportsClient({ initialReports, initialFeedback }: Repor
           <div className="font-semibold text-prevu-text">
             {r.resources?.subjects?.name || 'Deleted or Missing Paper'}
           </div>
-          <div className="text-[11px] font-mono text-purple-400">
+          <div className="text-[11px] font-mono text-emerald-400">
             {r.resources?.subjects?.code} • {r.resources?.exam_year}
           </div>
         </div>
@@ -312,7 +312,7 @@ export default function ReportsClient({ initialReports, initialFeedback }: Repor
 
                   {item.suggestion && (
                     <div className="p-3 rounded-xl bg-prevu-bg/80 border border-prevu-surface-light text-xs text-prevu-text flex items-start gap-2">
-                      <MessageSquare className="w-3.5 h-3.5 text-purple-400 shrink-0 mt-0.5" />
+                      <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                       <span>{item.suggestion}</span>
                     </div>
                   )}
@@ -351,7 +351,7 @@ export default function ReportsClient({ initialReports, initialFeedback }: Repor
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
-                className="px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+                className="px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="open">Open Reports</option>
@@ -444,7 +444,7 @@ export default function ReportsClient({ initialReports, initialFeedback }: Repor
                   <div className="font-bold text-sm text-prevu-text">
                     {selectedReport.resources.subjects?.name || 'Untitled Paper'}
                   </div>
-                  <div className="text-xs font-mono text-purple-400 mt-0.5">
+                  <div className="text-xs font-mono text-emerald-400 mt-0.5">
                     {selectedReport.resources.subjects?.code} • Sem {selectedReport.resources.subjects?.semester} • {selectedReport.resources.exam_year}
                   </div>
                 </div>
@@ -471,7 +471,7 @@ export default function ReportsClient({ initialReports, initialFeedback }: Repor
                 onChange={e => setResolutionNotes(e.target.value)}
                 rows={3}
                 placeholder="Log internal notes on how this report was handled..."
-                className="w-full p-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500"
+                className="w-full p-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>

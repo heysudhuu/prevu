@@ -167,7 +167,7 @@ export default function NotificationsClient({
           <Button
             size="sm"
             onClick={() => setIsModalOpen(true)}
-            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+            className="h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create Announcement</span>
@@ -257,7 +257,7 @@ export default function NotificationsClient({
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center gap-2">
                     <StatusBadge status={n.priority} label={n.priority.toUpperCase()} />
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                       Audience: {n.audience === 'all' ? 'All Students' : `Semester ${n.audience.replace('sem', '')}`}
                     </span>
                     <span className="text-[11px] font-mono text-prevu-text-muted">
@@ -322,7 +322,7 @@ export default function NotificationsClient({
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   placeholder="e.g. MST-2 Question Papers Uploaded"
-                  className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   required
                 />
               </div>
@@ -334,7 +334,7 @@ export default function NotificationsClient({
                   onChange={e => setMessage(e.target.value)}
                   rows={3}
                   placeholder="Enter the full announcement text..."
-                  className="w-full p-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                  className="w-full p-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   required
                 />
               </div>
@@ -345,7 +345,7 @@ export default function NotificationsClient({
                   <select
                     value={audience}
                     onChange={e => setAudience(e.target.value)}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   >
                     <option value="all">All Students</option>
                     <option value="sem1">Semester 1</option>
@@ -364,7 +364,7 @@ export default function NotificationsClient({
                   <select
                     value={priority}
                     onChange={e => setPriority(e.target.value)}
-                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                    className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                   >
                     <option value="info">Info</option>
                     <option value="important">Important</option>
@@ -381,7 +381,7 @@ export default function NotificationsClient({
                   type="date"
                   value={expiresAt}
                   onChange={e => setExpiresAt(e.target.value)}
-                  className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -399,7 +399,7 @@ export default function NotificationsClient({
                   type="submit"
                   size="sm"
                   disabled={isSubmitting}
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
                 >
                   {isSubmitting ? 'Publishing...' : 'Publish Announcement'}
                 </Button>

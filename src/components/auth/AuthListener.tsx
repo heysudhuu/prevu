@@ -12,10 +12,20 @@ export default function AuthListener() {
     const syncFreshToken = async (forceRefresh = false) => {
       const user = auth.currentUser
       if (!user) return
+      // Skip forced network refreshes when the browser reports offline
+      if (forceRefresh && typeof navigator !== 'undefined' && !navigator.onLine) {
+        return
+      }
       try {
         const token = await user.getIdToken(forceRefresh)
         await refreshAuthCookie(token)
       } catch (err) {
+        const code = (err as { code?: string })?.code
+        if (code === 'auth/network-request-failed') {
+          // Transient offline/network drop — will retry on next focus/interval/online event
+          console.warn('Skipped auth token refresh while network is unavailable.')
+          return
+        }
         console.error('Failed to sync refreshed auth token:', err)
       }
     }
@@ -68,8 +78,13 @@ export default function AuthListener() {
       syncFreshToken(true)
     }
 
+    const handleOnline = () => {
+      checkAndRefreshIfNeeded()
+    }
+
     document.addEventListener('visibilitychange', handleVisibilityChange)
     window.addEventListener('focus', handleWindowFocus)
+    window.addEventListener('online', handleOnline)
     window.addEventListener('auth-refresh-needed', handleAuthRefreshNeeded)
 
     return () => {
@@ -77,6 +92,7 @@ export default function AuthListener() {
       if (intervalId) clearInterval(intervalId)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('focus', handleWindowFocus)
+      window.removeEventListener('online', handleOnline)
       window.removeEventListener('auth-refresh-needed', handleAuthRefreshNeeded)
     }
   }, [])

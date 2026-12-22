@@ -37,10 +37,14 @@ import {
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
+  List,
   Download,
   ExternalLink
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import AuroraShader from '@/components/ui/kinetic/AuroraShader'
+import SpotlightCard from '@/components/ui/kinetic/SpotlightCard'
+import DecryptedText from '@/components/ui/kinetic/DecryptedText'
 import DocumentThumbnail from '@/components/DocumentThumbnail'
 import CbtExamConfigModal from './CbtExamConfigModal'
 import CbtExamRunner from './CbtExamRunner'
@@ -72,6 +76,8 @@ export default function CbtArenaHub({
 }: CbtArenaHubProps) {
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceTab>('portal')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
+  const [subjectsView, setSubjectsView] = useState<'grid' | 'compact'>('grid')
+  const [subjectSort, setSubjectSort] = useState<'popular' | 'alpha' | 'mcqs'>('popular')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [notesPage, setNotesPage] = useState<number>(1)
   const [notesSearch, setNotesSearch] = useState('')
@@ -192,7 +198,22 @@ export default function CbtArenaHub({
     const categoryList = readySubjectsList.filter(
       s => selectedCategory === 'all' || s.category === selectedCategory
     )
-    if (!q) return categoryList
+    if (!q) {
+      const sorted = [...categoryList]
+      if (subjectSort === 'popular') {
+        sorted.sort((a, b) => {
+          const countA = (initialLeaderboards[a.code] || initialLeaderboards[a.code.toUpperCase()] || []).length
+          const countB = (initialLeaderboards[b.code] || initialLeaderboards[b.code.toUpperCase()] || []).length
+          if (countB !== countA) return countB - countA
+          return (b.totalQuestions || 0) - (a.totalQuestions || 0)
+        })
+      } else if (subjectSort === 'mcqs') {
+        sorted.sort((a, b) => (b.totalQuestions || 0) - (a.totalQuestions || 0))
+      } else {
+        sorted.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+      }
+      return sorted
+    }
 
     const resolved = resolveSearchKeywords(q)
     return categoryList
@@ -211,7 +232,7 @@ export default function CbtArenaHub({
       .filter(x => x.score >= 28)
       .sort((a, b) => b.score - a.score)
       .map(x => x.subject)
-  }, [readySubjectsList, selectedCategory, searchQuery])
+  }, [readySubjectsList, selectedCategory, searchQuery, subjectSort, initialLeaderboards])
 
   useDebouncedSearchTelemetry(searchQuery, liveFilteredSubjects.length)
 
@@ -379,11 +400,11 @@ export default function CbtArenaHub({
       {/* ========================================================================= */}
       {/* 1. MODERN HERO BANNER + WORKSPACE SWITCHER                                */}
       {/* ========================================================================= */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-prevu-surface/95 via-prevu-surface/85 to-prevu-bg border border-prevu-surface-light/90 p-5 sm:p-7 shadow-2xl overflow-hidden">
-        <div
-          className="absolute -top-28 -right-16 w-[420px] h-[300px] pointer-events-none rounded-full blur-[120px] opacity-30"
-          style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.5), rgba(6, 182, 212, 0.25), transparent 70%)' }}
-        />
+      <section className="relative rounded-3xl bg-[#0b0f14]/95 border border-white/[0.08] p-5 sm:p-7 shadow-2xl overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 z-0 opacity-45">
+          <AuroraShader opacity={0.85} speed={0.8} />
+        </div>
+        <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-[#0b0f14]/90 via-[#0b0f14]/65 to-[#0b0f14]/45" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2.5 max-w-2xl">
@@ -410,7 +431,7 @@ export default function CbtArenaHub({
             <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
               Practice Smarter.{' '}
               <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-400 bg-clip-text text-transparent">
-                Ace Every CBT.
+                <DecryptedText text="Ace Every CBT." speed={30} stepSize={0.55} />
               </span>
             </h1>
 
@@ -547,7 +568,7 @@ export default function CbtArenaHub({
             className="space-y-5"
           >
             {/* Search & Category Filter Bar */}
-            <div className="p-3 rounded-2xl bg-prevu-surface/85 border border-prevu-surface-light/90 backdrop-blur-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-lg">
+            <div className="p-2.5 sm:p-3 rounded-2xl bg-[#0b0f14]/90 border border-white/[0.08] backdrop-blur-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 shadow-lg">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
                 {categories.map(cat => {
                   const isSelected = selectedCategory === cat.id
@@ -557,19 +578,19 @@ export default function CbtArenaHub({
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shrink-0 border ${
                         isSelected
-                          ? 'bg-prevu-accent text-white shadow-md shadow-prevu-accent/25'
-                          : 'text-prevu-text-muted hover:text-white hover:bg-prevu-bg/70'
+                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                          : 'border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{cat.label}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                        className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
                           isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted'
+                            ? 'bg-emerald-500/20 text-emerald-200'
+                            : 'bg-white/[0.05] text-zinc-500'
                         }`}
                       >
                         {cat.badge}
@@ -580,25 +601,67 @@ export default function CbtArenaHub({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="relative w-full lg:w-80">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted" />
+                <div className="relative flex-1 lg:w-64">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by subject name or topic..."
-                    className="w-full h-10 pl-10 pr-9 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs sm:text-sm text-white placeholder:text-prevu-text-muted/60 focus:border-prevu-accent focus:outline-none transition-colors"
+                    placeholder="Search subject or topic..."
+                    className="w-full h-9 pl-9 pr-8 bg-black/40 border border-white/[0.08] rounded-xl text-xs text-white placeholder:text-zinc-500 focus:border-emerald-500/60 focus:outline-none transition-colors"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-prevu-text-muted hover:text-white cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   )}
+                </div>
+
+                {/* Sort Selector */}
+                <select
+                  aria-label="Sort subjects"
+                  value={subjectSort}
+                  onChange={(e) => setSubjectSort(e.target.value as 'popular' | 'alpha' | 'mcqs')}
+                  className="hidden md:block h-9 px-2.5 rounded-xl bg-black/40 border border-white/[0.08] text-xs font-medium text-zinc-200 focus:border-emerald-500/60 focus:outline-none cursor-pointer shrink-0"
+                >
+                  <option value="popular">Popular first</option>
+                  <option value="mcqs">Most MCQs</option>
+                  <option value="alpha">A – Z</option>
+                </select>
+
+                {/* Grid / Compact View Toggle */}
+                <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-black/40 border border-white/[0.08] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSubjectsView('grid')}
+                    title="Card Grid view"
+                    aria-label="Grid view"
+                    className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                      subjectsView === 'grid'
+                        ? 'bg-white/[0.1] text-white'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSubjectsView('compact')}
+                    title="Compact List view"
+                    aria-label="Compact view"
+                    className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                      subjectsView === 'compact'
+                        ? 'bg-white/[0.1] text-white'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5" />
+                  </button>
                 </div>
 
                 {(selectedCategory !== 'all' || searchQuery) && (
@@ -608,7 +671,7 @@ export default function CbtArenaHub({
                       setSelectedCategory('all')
                       setSearchQuery('')
                     }}
-                    className="h-10 px-3.5 rounded-xl bg-prevu-bg border border-prevu-surface-light text-xs font-semibold text-purple-300 hover:text-white flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="h-9 px-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs font-semibold text-zinc-300 hover:text-white flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Reset</span>
@@ -617,114 +680,170 @@ export default function CbtArenaHub({
               </div>
             </div>
 
-            {/* Responsive Subject Cards Grid */}
+            {/* Responsive Subject Cards Grid / Compact List */}
             {liveFilteredSubjects.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-                {liveFilteredSubjects.map((subject, idx) => {
+              subjectsView === 'compact' ? (
+                <div className="rounded-2xl bg-[#0b0f14]/90 border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
+                  {liveFilteredSubjects.map((subject) => {
+                    const theme = categoryColors[subject.category] || categoryColors.core
+                    const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
+                    const topEntry = entries[0] || null
+                    const moduleCount = subject.topicsList?.filter(t => t.id !== 'all').length || 0
+
+                    return (
+                      <div
+                        key={subject.code}
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 hover:bg-white/[0.03] transition-colors"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <span className="px-2 py-1 rounded-md text-[11px] font-mono font-bold bg-black/40 text-emerald-400 border border-white/[0.08] shrink-0 w-[86px] text-center">
+                            {subject.code}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => setDrawerSubjectCode(subject.code)}
+                                className="text-sm font-semibold text-white group-hover:text-emerald-300 transition-colors truncate cursor-pointer text-left"
+                              >
+                                {subject.name}
+                              </button>
+                              <span
+                                className={`hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${theme.bg} ${theme.text} ${theme.border}`}
+                              >
+                                {subject.categoryLabel}
+                              </span>
+                            </div>
+                            <div className="text-[11px] font-mono text-zinc-500 flex items-center gap-2 mt-0.5">
+                              <span className="text-emerald-400/90">{subject.totalQuestions} MCQs</span>
+                              {moduleCount > 0 && <span>· {moduleCount} chapters</span>}
+                              {topEntry && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleJumpToLeaderboard(subject.code)}
+                                  className="text-amber-300/90 hover:text-amber-200 cursor-pointer"
+                                >
+                                  · #1 {topEntry.percentage}%
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                          <button
+                            type="button"
+                            onClick={() => setDrawerSubjectCode(subject.code)}
+                            className="h-8 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                          >
+                            Chapters
+                          </button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => handleOpenConfig(subject, 'all')}
+                            className="h-8 px-3.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg cursor-pointer flex items-center gap-1"
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            Start
+                          </Button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                {liveFilteredSubjects.map((subject) => {
                   const theme = categoryColors[subject.category] || categoryColors.core
                   const entries = initialLeaderboards[subject.code] || initialLeaderboards[subject.code.toUpperCase()] || []
                   const topEntry = entries[0] || null
                   const moduleCount = subject.topicsList?.filter(t => t.id !== 'all').length || 0
 
                   return (
-                    <motion.article
+                    <SpotlightCard
                       key={subject.code}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                      transition={{
-                        opacity: { duration: 0.24, ease: [0.23, 1, 0.32, 1], delay: Math.min((idx % 6) * 0.03, 0.18) },
-                        scale: { duration: 0.24, ease: [0.23, 1, 0.32, 1], delay: Math.min((idx % 6) * 0.03, 0.18) },
-                        y: { type: 'spring', stiffness: 380, damping: 28 },
-                      }}
-                      className="group relative rounded-3xl bg-prevu-surface/85 border border-prevu-surface-light hover:border-prevu-accent/55 transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl"
+                      spotlightColor={theme.glow}
+                      className="rounded-2xl bg-[#0b0f14]/90 border border-white/[0.08] hover:border-emerald-500/45 transition-colors duration-200 flex flex-col justify-between"
                     >
-                      <div>
-                        {/* Subtle top gradient strip */}
-                        <div className={`h-1.5 w-full bg-gradient-to-r ${theme.gradient}`} />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/[0.06] via-transparent to-emerald-500/[0.04] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-
-                        <div className="p-5 space-y-3.5">
-                          {/* Top Badges Row */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-prevu-bg text-cyan-400 border border-prevu-surface-light shrink-0">
-                                {subject.code}
-                              </span>
-                              <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border truncate ${theme.bg} ${theme.text} ${theme.border}`}
-                              >
-                                {subject.categoryLabel}
-                              </span>
-                            </div>
-
-                            {topEntry ? (
-                              <button
-                                type="button"
-                                onClick={() => handleJumpToLeaderboard(subject.code)}
-                                title="View subject rankings"
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-[11px] font-bold text-amber-300 shrink-0 cursor-pointer transition-colors"
-                              >
-                                <Crown className="w-3 h-3 text-amber-400" />
-                                <span>{topEntry.percentage}%</span>
-                              </button>
-                            ) : (
-                              <span className="text-[11px] text-prevu-text-muted shrink-0">
-                                Sem {subject.semester}
-                              </span>
-                            )}
+                      <div className="p-4 space-y-3">
+                        {/* Top Badges Row */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${theme.bar}`} />
+                            <span className="font-mono text-[11px] font-bold text-zinc-200 shrink-0">
+                              {subject.code}
+                            </span>
+                            <span className="text-[11px] text-zinc-500 truncate">
+                              {subject.categoryLabel}
+                            </span>
                           </div>
 
-                          {/* Subject Title & Description */}
-                          <div className="space-y-1.5">
-                            <h2
-                              onClick={() => setDrawerSubjectCode(subject.code)}
-                              className="text-base sm:text-lg font-extrabold text-white group-hover:text-cyan-200 transition-colors leading-snug cursor-pointer"
+                          {topEntry ? (
+                            <button
+                              type="button"
+                              onClick={() => handleJumpToLeaderboard(subject.code)}
+                              title="View subject rankings"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-[10px] font-mono font-bold text-amber-300 shrink-0 cursor-pointer transition-colors"
                             >
-                              {subject.name}
-                            </h2>
-                            <p className="text-xs text-prevu-text-muted line-clamp-2 leading-relaxed">
-                              {subject.description}
-                            </p>
-                          </div>
-
-                          {/* Compact Stats Pills */}
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light/80 text-[11px] font-semibold text-emerald-400">
-                              <FileText className="w-3 h-3" />
-                              {subject.totalQuestions} MCQs
+                              <Crown className="w-2.5 h-2.5 text-amber-400" />
+                              <span>{topEntry.percentage}%</span>
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-mono text-zinc-500 shrink-0">
+                              Sem {subject.semester}
                             </span>
+                          )}
+                        </div>
 
-                            {moduleCount > 0 && (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light/80 text-[11px] font-semibold text-prevu-text-muted">
-                                <Layers className="w-3 h-3 text-cyan-400" />
-                                {moduleCount} Chapters
-                              </span>
-                            )}
+                        {/* Subject Title & Description */}
+                        <div className="space-y-1">
+                          <h2
+                            onClick={() => setDrawerSubjectCode(subject.code)}
+                            className="text-[15px] font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug cursor-pointer line-clamp-1"
+                            title={subject.name}
+                          >
+                            {subject.name}
+                          </h2>
+                          <p className="text-xs text-zinc-500 line-clamp-2 leading-relaxed">
+                            {subject.description}
+                          </p>
+                        </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-prevu-bg/90 border border-prevu-surface-light/80 text-[11px] font-medium text-prevu-text-muted">
-                              <Clock className="w-3 h-3 text-purple-400" />
-                              ~1.5m/Q
+                        {/* Inline Meta */}
+                        <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400 pt-0.5">
+                          <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                            <FileText className="w-3 h-3" />
+                            {subject.totalQuestions} MCQs
+                          </span>
+                          {moduleCount > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                              <Layers className="w-3 h-3 text-zinc-500" />
+                              {moduleCount} ch
                             </span>
-                          </div>
+                          )}
+                          <span className="inline-flex items-center gap-1 text-zinc-500">
+                            <Clock className="w-3 h-3" />
+                            ~1.5m/Q
+                          </span>
                         </div>
                       </div>
 
-                      {/* Card Footer Actions (1-tap Start + Chapter Picker + Share) */}
-                      <div className="px-5 pb-5 pt-3 border-t border-prevu-surface-light/60 flex items-center gap-2">
+                      {/* Card Footer Actions */}
+                      <div className="px-4 pb-4 pt-2.5 border-t border-white/[0.06] flex items-center gap-2">
                         <Button
                           type="button"
                           onClick={() => handleOpenConfig(subject, 'all')}
-                          className="flex-1 h-10 px-3.5 text-xs font-bold bg-prevu-accent hover:bg-prevu-accent-hover text-white rounded-xl shadow-md shadow-prevu-accent/20 cursor-pointer flex items-center justify-center gap-1.5"
+                          className="flex-1 h-9 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
                         >
-                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <Play className="w-3 h-3 fill-current" />
                           <span>Start Test</span>
                         </Button>
 
                         <button
                           type="button"
                           onClick={() => setDrawerSubjectCode(subject.code)}
-                          className="h-10 px-3 rounded-xl bg-prevu-bg hover:bg-prevu-surface-light/60 border border-prevu-surface-light text-xs font-semibold text-cyan-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                          className="h-9 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0"
                         >
                           <span>{moduleCount > 0 ? 'Chapters' : 'Details'}</span>
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -735,15 +854,16 @@ export default function CbtArenaHub({
                           onClick={() => setSharingSubject(subject)}
                           title="Share with friends"
                           aria-label={`Share ${subject.name}`}
-                          className="h-10 w-10 rounded-xl bg-prevu-bg hover:bg-emerald-500/15 border border-prevu-surface-light text-prevu-text-muted hover:text-emerald-400 transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                          className="h-9 w-9 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 border border-white/[0.08] text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <Share2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                    </motion.article>
+                    </SpotlightCard>
                   )
                 })}
               </div>
+              )
             ) : (
               <div className="p-12 rounded-3xl bg-prevu-surface/60 border border-prevu-surface-light text-center space-y-3">
                 <Search className="w-9 h-9 text-prevu-text-muted mx-auto" />
@@ -998,13 +1118,9 @@ export default function CbtArenaHub({
                         transition={{ duration: 0.22, ease: 'easeOut' }}
                         className="space-y-6"
                       >
-                        {pagedGroups.map((group, groupIdx) => (
-                          <motion.div
+                        {pagedGroups.map((group) => (
+                          <div
                             key={group.title}
-                            initial={{ opacity: 0, y: 16 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: '-40px' }}
-                            transition={{ duration: 0.3, delay: Math.min(groupIdx * 0.05, 0.2), ease: 'easeOut' }}
                             className="space-y-3"
                           >
                             <div className="flex items-center justify-between">
@@ -1041,16 +1157,14 @@ export default function CbtArenaHub({
                                 return (
                                   <motion.div
                                     key={note.id}
-                                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
-                                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                                    viewport={{ once: true, margin: '-20px' }}
-                                    whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.01 }}
+                                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    whileHover={prefersReducedMotion ? undefined : { y: -3 }}
                                     transition={{
-                                      opacity: { duration: 0.24, ease: [0.23, 1, 0.32, 1], delay: Math.min((noteIdx % 4) * 0.035, 0.14) },
-                                      scale: { duration: 0.22, ease: [0.23, 1, 0.32, 1] },
-                                      y: { type: 'spring', stiffness: 380, damping: 26 },
+                                      opacity: { duration: 0.2, ease: [0.23, 1, 0.32, 1], delay: Math.min((noteIdx % 8) * 0.025, 0.16) },
+                                      y: { type: 'spring', stiffness: 380, damping: 28 },
                                     }}
-                                    className="group relative p-4 sm:p-5 rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 hover:border-cyan-400/60 hover:shadow-[0_16px_36px_-12px_rgba(34,211,238,0.32)] transition-[border-color,box-shadow] duration-200 flex flex-col justify-between gap-3.5 overflow-hidden"
+                                    className="group relative p-4 rounded-2xl border border-white/[0.08] bg-[#0b0f14]/90 hover:border-cyan-400/50 hover:shadow-[0_14px_32px_-16px_rgba(34,211,238,0.3)] transition-[border-color,box-shadow] duration-200 flex flex-col justify-between gap-3 overflow-hidden"
                                   >
                                     {/* Top animated accent beam */}
                                     <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
@@ -1117,7 +1231,7 @@ export default function CbtArenaHub({
                                 )
                               })}
                             </div>
-                          </motion.div>
+                          </div>
                         ))}
                       </motion.div>
                     </AnimatePresence>
@@ -1203,19 +1317,38 @@ export default function CbtArenaHub({
             transition={{ duration: 0.2 }}
             className="space-y-6"
           >
-            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-purple-950/60 via-prevu-surface to-prevu-bg border border-purple-500/35 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+            <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-[#0b0f14]/95 border border-white/[0.08] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-purple-500/[0.08] via-transparent to-emerald-500/[0.08]" />
+              <div
+                aria-hidden="true"
+                className="motion-safe:animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-300/[0.07] to-transparent"
+              />
+              <div className="relative z-10 space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Earn +5 Karma Per Question</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-white">
+                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                   Help Add Questions for Other Subjects
                 </h2>
-                <p className="text-xs sm:text-sm text-prevu-text-muted max-w-2xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
                   Have practice MCQs from class or previous tests? Submit them here so everyone can practice, and earn{' '}
                   <strong className="text-emerald-400">+5 Scholar Karma</strong> for each approved question.
                 </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1.5 text-[11px] font-mono">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-emerald-300">
+                    <Zap className="w-3 h-3" />
+                    +5 Karma / MCQ
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-cyan-300">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Verified Review
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-amber-300">
+                    <Trophy className="w-3 h-3" />
+                    Hall of Fame Points
+                  </span>
+                </div>
               </div>
 
               <Button

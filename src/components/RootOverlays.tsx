@@ -32,9 +32,33 @@ const FeedbackWidget = dynamic(
   { ssr: false }
 )
 
+const ScrollProgressBar = dynamic(
+  () => import('@/components/ui/kinetic/ScrollProgressBar'),
+  { ssr: false }
+)
+
+const ClickSpark = dynamic(
+  () => import('@/components/ui/kinetic/ClickSpark'),
+  { ssr: false }
+)
+
+const AmbientCursorGlow = dynamic(
+  () => import('@/components/ui/kinetic/AmbientCursorGlow'),
+  { ssr: false }
+)
+
+const BackToTopButton = dynamic(
+  () => import('@/components/ui/kinetic/BackToTopButton'),
+  { ssr: false }
+)
+
 export default function RootOverlays() {
   return (
     <>
+      <ScrollProgressBar />
+      <AmbientCursorGlow />
+      <ClickSpark sparkColor="#10b981" sparkSize={9} sparkRadius={18} sparkCount={7} duration={380} />
+      <BackToTopButton />
       <GlobalCommandPalette />
       <PWAProvider />
       <GlobalDownloadFeedbackToast />

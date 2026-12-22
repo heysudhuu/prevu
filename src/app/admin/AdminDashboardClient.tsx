@@ -133,7 +133,7 @@ export default function AdminDashboardClient({
             
             {/* Brand Title & Status */}
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-purple-500 flex items-center justify-center font-bold text-white text-base shadow-lg shadow-purple-600/30">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-500 flex items-center justify-center font-bold text-white text-base shadow-lg shadow-emerald-600/30">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
@@ -141,7 +141,7 @@ export default function AdminDashboardClient({
                   <h1 className="text-xl font-extrabold text-prevu-text tracking-tight">
                     Admin Command Studio
                   </h1>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
                     👑 Super Admin
                   </span>
                 </div>
@@ -161,7 +161,7 @@ export default function AdminDashboardClient({
               <Button
                 size="sm"
                 onClick={() => setBulkImportOpen(true)}
-                className="h-9 px-3.5 text-xs font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl shadow-md shadow-purple-600/30 flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3.5 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-1.5 cursor-pointer"
               >
                 <Archive className="w-3.5 h-3.5 text-white" />
                 <span>Bulk ZIP Import</span>
@@ -198,7 +198,7 @@ export default function AdminDashboardClient({
               onClick={() => { setActiveTab('pending'); setSearchQuery('') }}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'pending'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
+                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
                   : 'bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -217,7 +217,7 @@ export default function AdminDashboardClient({
               onClick={() => { setActiveTab('archive'); setSearchQuery('') }}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'archive'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
+                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
                   : 'bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -229,7 +229,7 @@ export default function AdminDashboardClient({
               onClick={() => { setActiveTab('students'); setSearchQuery('') }}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'students'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
+                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
                   : 'bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -241,7 +241,7 @@ export default function AdminDashboardClient({
               onClick={() => { setActiveTab('suggestions'); setSearchQuery('') }}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'suggestions'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
+                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
                   : 'bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -262,7 +262,7 @@ export default function AdminDashboardClient({
         {/* Live Site Watchers Ribbon (Strict Admin Only) */}
         <Link
           href="/admin/analytics"
-          className="group block p-4 rounded-2xl bg-gradient-to-r from-emerald-950/25 via-prevu-surface to-purple-950/20 border border-emerald-500/25 hover:border-emerald-500/40 transition-all shadow-lg"
+          className="group block p-4 rounded-2xl bg-gradient-to-r from-emerald-950/25 via-prevu-surface to-emerald-950/20 border border-emerald-500/25 hover:border-emerald-500/40 transition-all shadow-lg"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -275,7 +275,7 @@ export default function AdminDashboardClient({
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
                     Live Website Telemetry
                   </span>
-                  <span className="text-[10px] font-mono text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full border border-purple-500/30">
+                  <span className="text-[10px] font-mono text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">
                     Admin Eyes Only
                   </span>
                 </div>
@@ -292,7 +292,7 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-purple-400 group-hover:text-purple-300 transition-colors shrink-0 self-end sm:self-auto">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 group-hover:text-emerald-300 transition-colors shrink-0 self-end sm:self-auto">
               <span>View Detailed Traffic Breakdown</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
@@ -308,7 +308,7 @@ export default function AdminDashboardClient({
             onClick={() => setActiveTab('pending')}
             className={`p-5 rounded-2xl border transition-all cursor-pointer ${
               activeTab === 'pending'
-                ? 'bg-purple-950/20 border-purple-500/50 shadow-xl shadow-purple-950/30'
+                ? 'bg-emerald-950/20 border-emerald-500/50 shadow-xl shadow-emerald-950/30'
                 : 'bg-prevu-surface/80 border-prevu-surface-light hover:border-prevu-surface-light/80'
             }`}
           >
@@ -330,7 +330,7 @@ export default function AdminDashboardClient({
             onClick={() => setActiveTab('archive')}
             className={`p-5 rounded-2xl border transition-all cursor-pointer ${
               activeTab === 'archive'
-                ? 'bg-purple-950/20 border-purple-500/50 shadow-xl shadow-purple-950/30'
+                ? 'bg-emerald-950/20 border-emerald-500/50 shadow-xl shadow-emerald-950/30'
                 : 'bg-prevu-surface/80 border-prevu-surface-light hover:border-prevu-surface-light/80'
             }`}
           >
@@ -350,7 +350,7 @@ export default function AdminDashboardClient({
             onClick={() => setActiveTab('students')}
             className={`p-5 rounded-2xl border transition-all cursor-pointer ${
               activeTab === 'students'
-                ? 'bg-purple-950/20 border-purple-500/50 shadow-xl shadow-purple-950/30'
+                ? 'bg-emerald-950/20 border-emerald-500/50 shadow-xl shadow-emerald-950/30'
                 : 'bg-prevu-surface/80 border-prevu-surface-light hover:border-prevu-surface-light/80'
             }`}
           >
@@ -370,7 +370,7 @@ export default function AdminDashboardClient({
             onClick={() => setActiveTab('suggestions')}
             className={`p-5 rounded-2xl border transition-all cursor-pointer ${
               activeTab === 'suggestions'
-                ? 'bg-purple-950/20 border-purple-500/50 shadow-xl shadow-purple-950/30'
+                ? 'bg-emerald-950/20 border-emerald-500/50 shadow-xl shadow-emerald-950/30'
                 : 'bg-prevu-surface/80 border-prevu-surface-light hover:border-prevu-surface-light/80'
             }`}
           >
@@ -380,7 +380,7 @@ export default function AdminDashboardClient({
             </div>
             <div className="text-3xl font-extrabold font-mono text-prevu-text mt-1 flex items-baseline gap-2">
               <span>{suggestions.length}</span>
-              <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
+              <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
                 Inbox
               </span>
             </div>
@@ -411,7 +411,7 @@ export default function AdminDashboardClient({
                     </div>
                   </div>
 
-                  <Button size="sm" className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-purple-600/25 shrink-0" asChild>
+                  <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-600/25 shrink-0" asChild>
                     <Link href="/upload">
                       <Upload className="w-3.5 h-3.5 mr-1.5" /> Upload Verified Paper
                     </Link>
@@ -514,7 +514,7 @@ export default function AdminDashboardClient({
                     onClick={() => setExamTypeFilter(type)}
                     className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                       examTypeFilter === type
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
                         : 'bg-prevu-surface border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
                     }`}
                   >
@@ -549,10 +549,10 @@ export default function AdminDashboardClient({
                         <tr key={r.id} className="hover:bg-prevu-surface-light/30 transition-colors">
                           <td className="p-3.5">
                             <div className="font-bold text-prevu-text">{r.subjects?.name}</div>
-                            <div className="text-[11px] font-mono text-purple-400">{r.subjects?.code}</div>
+                            <div className="text-[11px] font-mono text-emerald-400">{r.subjects?.code}</div>
                           </td>
                           <td className="p-3.5 font-mono">
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                            <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                               {r.exam_types?.name}
                             </span>
                           </td>
@@ -632,7 +632,7 @@ export default function AdminDashboardClient({
                             <div className="font-bold text-prevu-text">{u.name || 'Student'}</div>
                             {u.email && <div className="text-[11px] font-mono text-prevu-text-muted">{u.email}</div>}
                           </td>
-                          <td className="p-3.5 font-mono text-purple-400">
+                          <td className="p-3.5 font-mono text-emerald-400">
                             @{u.username || 'user'}
                           </td>
                           <td className="p-3.5 font-mono text-prevu-text-muted">
@@ -643,7 +643,7 @@ export default function AdminDashboardClient({
                           </td>
                           <td className="p-3.5">
                             {u.role === 'admin' ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                                 👑 Admin
                               </span>
                             ) : u.cu_verified ? (
@@ -719,7 +719,7 @@ export default function AdminDashboardClient({
                       <div className="pt-2.5 border-t border-prevu-surface-light flex items-center justify-between text-[11px] text-prevu-text-muted">
                         <span className="font-medium text-prevu-text">👤 {s.name || 'Anonymous'}</span>
                         {s.email && (
-                          <span className="font-mono text-[10px] text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">
+                          <span className="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                             {s.email}
                           </span>
                         )}

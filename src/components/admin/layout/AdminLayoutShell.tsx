@@ -1,11 +1,12 @@
 'use client'
 
-import React, { useState, useEffect, Suspense } from 'react'
-import { usePathname } from 'next/navigation'
+import React, { useState, useEffect, Suspense, useRef } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { AdminSidebar, AdminNavBadgeCounts } from './AdminSidebar'
 import { AdminHeader } from './AdminHeader'
 import { AdminCommandPalette } from '../CommandPalette'
+import { KeyboardShortcutsModal } from '../ui/KeyboardShortcutsModal'
 
 interface AdminLayoutShellProps {
   children: React.ReactNode
@@ -25,20 +26,56 @@ export function AdminLayoutShell({
   searchUsers
 }: AdminLayoutShellProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
+  const gPressedAt = useRef<number>(0)
 
-  // Global ⌘K / Ctrl+K keyboard shortcut listener
+  // Global ⌘K, ?, and G-chord keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault()
         setIsCommandPaletteOpen(prev => !prev)
+        return
+      }
+      if (e.key === 'Escape') {
+        setIsShortcutsOpen(false)
+        return
+      }
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+
+      if (e.key === '?') {
+        e.preventDefault()
+        setIsShortcutsOpen(prev => !prev)
+        return
+      }
+
+      const key = e.key.toLowerCase()
+      if (key === 'g') {
+        gPressedAt.current = Date.now()
+        return
+      }
+      if (Date.now() - gPressedAt.current < 900) {
+        const routes: Record<string, string> = {
+          d: '/admin/dashboard',
+          a: '/admin/analytics',
+          p: '/admin/papers',
+          m: '/admin/moderation',
+          u: '/admin/users',
+          f: '/admin/feedback',
+        }
+        if (routes[key]) {
+          gPressedAt.current = 0
+          router.push(routes[key])
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [router])
 
   return (
     <div className="min-h-screen bg-prevu-bg text-prevu-text flex">
@@ -54,24 +91,27 @@ export function AdminLayoutShell({
       </Suspense>
 
       {/* Main Content Area with Desktop Sidebar offset */}
-      <div className="flex-1 flex flex-col md:pl-64 min-w-0 relative">
+      <div className="flex-1 flex flex-col md:pl-64 min-w-0 relative bg-[radial-gradient(rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:24px_24px]">
         <div
-          className="pointer-events-none fixed top-0 left-0 md:left-64 right-0 h-72 opacity-30 blur-[120px] z-0"
+          className="pointer-events-none fixed top-0 left-0 md:left-64 right-0 h-80 opacity-40 blur-[120px] z-0"
           style={{
-            background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.08), transparent)'
+            background:
+              'radial-gradient(ellipse 55% 50% at 30% 0%, rgba(16, 185, 129, 0.22), transparent 70%), radial-gradient(ellipse 45% 45% at 75% 0%, rgba(5, 150, 105, 0.14), transparent 70%)',
           }}
         />
         <AdminHeader
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onOpenShortcuts={() => setIsShortcutsOpen(true)}
+          badgeCounts={badgeCounts}
         />
 
-        <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           <motion.div
             key={pathname}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             {children}
           </motion.div>
@@ -84,6 +124,12 @@ export function AdminLayoutShell({
         onClose={() => setIsCommandPaletteOpen(false)}
         papers={searchPapers}
         users={searchUsers}
+      />
+
+      {/* Keyboard Shortcuts Guide (?) */}
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
     </div>
   )

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { StatCard } from '@/components/admin/ui/StatCard'
 import { StatusBadge } from '@/components/admin/ui/StatusBadge'
+import { AdminSemesterChart } from '@/components/admin/ui/AdminCharts'
 import { Button } from '@/components/ui/Button'
 
 interface DashboardClientProps {
@@ -72,11 +73,11 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
   return (
     <div className="space-y-8 pb-12">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-950/40 via-prevu-surface to-prevu-surface border border-purple-500/20 p-6 sm:p-8 shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/40 via-prevu-surface to-prevu-surface border border-emerald-500/20 p-6 sm:p-8 shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-xl">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wide">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wide">
                 Studio Command Center
               </span>
               <span className="text-xs text-prevu-text-muted">Prevu Vault v2.0</span>
@@ -115,7 +116,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
             </Button>
             <Button
               size="sm"
-              className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs h-9 px-4 rounded-xl shadow-lg shadow-purple-600/20 flex items-center gap-1.5"
+              className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs h-9 px-4 rounded-xl shadow-lg shadow-emerald-600/20 flex items-center gap-1.5"
               asChild
             >
               <Link href="/upload">
@@ -132,14 +133,14 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
             >
               <Link href="/browse">
                 <span>Browse Vault</span>
-                <ArrowRight className="w-3 h-3 ml-1 text-purple-400" />
+                <ArrowRight className="w-3 h-3 ml-1 text-emerald-400" />
               </Link>
             </Button>
           </div>
         </div>
 
         {/* Subtle decorative glow */}
-        <div className="absolute top-0 right-1/4 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-1/4 w-72 h-72 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Real-time Website Traffic & Live Watchers (Strict Admin Only) */}
@@ -153,7 +154,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
           </div>
           <Link
             href="/admin/analytics"
-            className="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
           >
             <span>View Full Traffic Trends</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -180,15 +181,15 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
 
           <Link
             href="/admin/analytics"
-            className="p-4 rounded-2xl bg-prevu-surface border border-prevu-surface-light hover:border-purple-500/30 transition-all shadow-lg group cursor-pointer"
+            className="p-4 rounded-2xl bg-prevu-surface border border-prevu-surface-light hover:border-emerald-500/30 transition-all shadow-lg group cursor-pointer"
           >
             <div className="flex items-center justify-between text-xs text-prevu-text-muted mb-1">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Today&apos;s Views</span>
-              <Eye className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
+              <Eye className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono text-prevu-text flex items-baseline gap-1.5">
               <span>{traffic?.todayTotalViews ?? 0}</span>
-              <span className="text-[11px] font-sans font-medium text-purple-300">screens</span>
+              <span className="text-[11px] font-sans font-medium text-emerald-300">screens</span>
             </div>
             <p className="text-[10px] text-prevu-text-muted mt-1 truncate">
               Total page hits today
@@ -328,32 +329,18 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
                   Verified papers distributed across BE-CSE academic semesters
                 </p>
               </div>
-              <Button size="sm" variant="ghost" className="h-7 text-xs text-purple-400 hover:text-purple-300" asChild>
+              <Button size="sm" variant="ghost" className="h-7 text-xs text-emerald-400 hover:text-emerald-300" asChild>
                 <Link href="/admin/academic">Manage Curriculum →</Link>
               </Button>
             </div>
 
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-2">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map(sem => {
-                const count = semesterDistribution[sem] || 0
-                return (
-                  <div
-                    key={sem}
-                    className="p-3 rounded-xl bg-prevu-bg/80 border border-prevu-surface-light text-center space-y-1 hover:border-purple-500/30 transition-colors"
-                  >
-                    <div className="text-[10px] font-mono uppercase text-prevu-text-muted">
-                      Sem {sem}
-                    </div>
-                    <div className="text-lg font-bold font-mono text-prevu-text">
-                      {count}
-                    </div>
-                    <div className="text-[9px] text-prevu-text-muted/80">
-                      {count === 1 ? 'Paper' : 'Papers'}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+            <AdminSemesterChart
+              data={[1, 2, 3, 4, 5, 6, 7, 8].map(sem => ({
+                label: `Sem ${sem}`,
+                value: semesterDistribution[sem] || 0,
+                href: `/admin/papers?semester=${sem}`,
+              }))}
+            />
           </div>
 
           {/* Recent Submissions Feed */}
@@ -365,7 +352,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
                   Latest question papers submitted to the vault
                 </p>
               </div>
-              <Button size="sm" variant="ghost" className="h-7 text-xs text-purple-400 hover:text-purple-300" asChild>
+              <Button size="sm" variant="ghost" className="h-7 text-xs text-emerald-400 hover:text-emerald-300" asChild>
                 <Link href="/admin/papers">View All Papers →</Link>
               </Button>
             </div>
@@ -393,10 +380,10 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
                       <tr key={r.id} className="hover:bg-prevu-surface-light/30 transition-colors">
                         <td className="p-3.5">
                           <div className="font-semibold text-prevu-text">{r.subjects?.name || 'Untitled'}</div>
-                          <div className="text-[11px] font-mono text-purple-400">{r.subjects?.code || 'CSE'}</div>
+                          <div className="text-[11px] font-mono text-emerald-400">{r.subjects?.code || 'CSE'}</div>
                         </td>
                         <td className="p-3.5 font-mono">
-                          <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                          <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                             {r.exam_types?.name || 'MST'}
                           </span>
                         </td>
@@ -410,7 +397,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
                           <Link
                             href={`/api/preview/${r.id}`}
                             target="_blank"
-                            className="text-xs text-purple-400 hover:text-purple-300 hover:underline"
+                            className="text-xs text-emerald-400 hover:text-emerald-300 hover:underline"
                           >
                             Preview
                           </Link>
@@ -449,7 +436,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
                     className="p-3 rounded-xl bg-prevu-bg/70 border border-prevu-surface-light flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <SvcIcon className="w-4 h-4 text-purple-400 shrink-0" />
+                      <SvcIcon className="w-4 h-4 text-emerald-400 shrink-0" />
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-prevu-text truncate">{svc.name}</div>
                         <div className="text-[10px] text-prevu-text-muted truncate">{svc.message}</div>
@@ -474,7 +461,7 @@ export default function DashboardClient({ initialData, systemHealth }: Dashboard
           <div className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/60 p-5 shadow-xl space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-prevu-text">Recent Administrative Audit</h3>
-              <Link href="/admin/audit-log" className="text-xs text-purple-400 hover:underline">
+              <Link href="/admin/audit-log" className="text-xs text-emerald-400 hover:underline">
                 View All
               </Link>
             </div>

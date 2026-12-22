@@ -12,8 +12,10 @@ import {
   ExternalLink,
   Search,
   Inbox,
+  Download,
 } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader'
+import { exportRowsToCsv } from '@/lib/admin/exportCsv'
 import {
   AdminSuggestionItem,
   updateFeedbackStatus,
@@ -87,8 +89,36 @@ export default function FeedbackInboxClient({
   return (
     <div className="space-y-6">
       <AdminPageHeader
+        badge="Inbox"
         title="Feedback Inbox"
         description="Messages, bug reports, and ideas sent from the floating Send feedback widget."
+        count={filtered.length}
+        countLabel="shown"
+        actions={
+          <button
+            type="button"
+            disabled={filtered.length === 0}
+            onClick={() =>
+              exportRowsToCsv(
+                `prevu-feedback-${new Date().toISOString().slice(0, 10)}.csv`,
+                [
+                  { key: 'created_at', label: 'Date' },
+                  { key: 'category', label: 'Category' },
+                  { key: 'status', label: 'Status' },
+                  { key: 'name', label: 'Name' },
+                  { key: 'email', label: 'Email' },
+                  { key: 'title', label: 'Title' },
+                  { key: 'message', label: 'Message' },
+                ],
+                filtered as unknown as Record<string, unknown>[]
+              )
+            }
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-black/50 border border-white/[0.1] hover:border-emerald-500/45 text-xs font-semibold text-zinc-200 hover:text-emerald-300 disabled:opacity-40 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
+        }
       />
 
       {/* Quick KPIs */}
@@ -209,7 +239,7 @@ export default function FeedbackInboxClient({
                         st === 'new'
                           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                           : st === 'resolved'
-                            ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                             : 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30'
                       }`}
                     >

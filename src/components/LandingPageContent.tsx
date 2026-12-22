@@ -34,6 +34,7 @@ import {
   Calculator
 } from 'lucide-react'
 import ElasticSearchBar from '@/components/search/ElasticSearchBar'
+import DecryptedText from '@/components/ui/kinetic/DecryptedText'
 import { RealLiveLog, RealPlatformStats, RealPeerReview } from '@/app/actions/homepage'
 import { LeaderboardUser } from '@/app/leaderboard/actions'
 import { CBT_SUBJECTS } from '@/lib/cbt/cbtRegistry'
@@ -419,7 +420,7 @@ export default function LandingPageContent({
           <h1 className="hidden md:block text-5xl lg:text-6xl 2xl:text-[68px] font-extrabold tracking-tight text-white mb-5 leading-[1.1] max-w-5xl">
             Academic excellence <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-              still starts with you.
+              <DecryptedText text="still starts with you." speed={30} stepSize={0.55} />
             </span>
             <span className="inline-block w-3.5 h-12 bg-emerald-400 ml-2 animate-pulse align-middle" />
           </h1>

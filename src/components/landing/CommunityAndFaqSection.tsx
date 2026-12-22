@@ -84,7 +84,13 @@ export default function CommunityAndFaqSection() {
       <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px] relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center max-w-2xl mx-auto mb-10"
+        >
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 mb-3">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Support &amp; Community Channels</span>
@@ -96,7 +102,7 @@ export default function CommunityAndFaqSection() {
           <p className="text-xs sm:text-sm text-[#7d8590] mt-1.5">
             Everything you need to know about verified question papers, exam simulators, and community channels.
           </p>
-        </div>
+        </motion.div>
 
         {/* 2-Column Split: FAQs Left, Community & Feedback Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -106,9 +112,15 @@ export default function CommunityAndFaqSection() {
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx
               return (
-                <div 
+                <motion.div
                   key={idx}
-                  className="rounded-2xl bg-[#0d1117] border border-[#30363d] overflow-hidden transition-all"
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  className={`rounded-2xl bg-[#0d1117] border overflow-hidden transition-colors duration-200 ${
+                    isOpen ? 'border-emerald-500/45 shadow-[0_0_24px_-12px_rgba(16,185,129,0.45)]' : 'border-[#30363d] hover:border-[#484f58]'
+                  }`}
                 >
                   <button
                     type="button"
@@ -136,7 +148,7 @@ export default function CommunityAndFaqSection() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               )
             })}
           </div>

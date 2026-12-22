@@ -551,7 +551,7 @@ export default function PapersManagementClient({
                 {fmt.label}
               </span>
               {p.unit && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                   {p.unit}
                 </span>
               )}
@@ -564,7 +564,7 @@ export default function PapersManagementClient({
             <div className="flex items-center gap-2 text-xs text-prevu-text-muted">
               <span className="font-semibold text-zinc-300">{p.subjects?.name || 'Subject'}</span>
               <span>•</span>
-              <span className="font-mono text-purple-400 font-medium">
+              <span className="font-mono text-emerald-400 font-medium">
                 {p.subjects?.code || 'CSE'}
               </span>
             </div>
@@ -579,7 +579,7 @@ export default function PapersManagementClient({
       sortValue: p => (p.exam_types?.name || '').toLowerCase(),
       render: p => (
         <div className="space-y-1">
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20 block w-max">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 block w-max">
             {p.exam_types?.name || 'MST'}
           </span>
           {p.channel_name && (
@@ -705,7 +705,7 @@ export default function PapersManagementClient({
             <button
               type="button"
               onClick={() => openEditDrawer(p)}
-              className="h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-prevu-text-muted hover:text-purple-300 hover:bg-purple-500/10 flex items-center justify-center transition-colors"
+              className="h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-prevu-text-muted hover:text-emerald-300 hover:bg-emerald-500/10 flex items-center justify-center transition-colors"
               title="Edit Details & Re-route"
               aria-label={`Edit details for ${getCleanResourceCardTitle(p)}`}
             >
@@ -792,7 +792,7 @@ export default function PapersManagementClient({
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-prevu-text tracking-tight flex flex-wrap items-center gap-2">
             <span>Academic Vault Repository</span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
               {hasActiveFilters
                 ? `${filteredPapers.length} of ${papers.length} Resources`
                 : `${papers.length} Resources`}
@@ -816,7 +816,7 @@ export default function PapersManagementClient({
           </Button>
           <Button
             size="sm"
-            className="h-9 px-4 text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl shadow-sm shadow-purple-600/20"
+            className="h-9 px-4 text-xs font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl shadow-sm shadow-emerald-600/20"
             asChild
           >
             <Link href="/upload">+ Add Resource</Link>
@@ -836,7 +836,7 @@ export default function PapersManagementClient({
               onChange={e => setSearchQuery(e.target.value)}
               aria-label="Search resources"
               placeholder="Search by title, subject name, course code (e.g. 23CST), uploader, or channel..."
-              className="w-full pl-10 pr-4 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500/50"
+              className="w-full pl-10 pr-4 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-emerald-500/50"
             />
           </div>
 
@@ -847,7 +847,7 @@ export default function PapersManagementClient({
               value={sectionFilter}
               onChange={e => setSectionFilter(e.target.value)}
               aria-label="Filter by section"
-              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer font-medium"
+              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer font-medium"
             >
               <option value="ALL">All Sections</option>
               <option value="regular_pyq">Regular PYQs</option>
@@ -860,7 +860,7 @@ export default function PapersManagementClient({
               value={formatFilter}
               onChange={e => setFormatFilter(e.target.value)}
               aria-label="Filter by format"
-              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
               <option value="ALL">All Formats</option>
               <option value="file">File / PDF</option>
@@ -873,7 +873,7 @@ export default function PapersManagementClient({
               value={semFilter}
               onChange={e => setSemFilter(e.target.value)}
               aria-label="Filter by semester"
-              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
               <option value="ALL">All Semesters</option>
               {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
@@ -888,7 +888,7 @@ export default function PapersManagementClient({
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
-              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500/50 cursor-pointer"
+              className="px-3 py-2 bg-prevu-bg/90 border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
               <option value="ALL">All Statuses</option>
               <option value="pending">Pending Review</option>
@@ -901,7 +901,7 @@ export default function PapersManagementClient({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-purple-300 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 transition-colors flex items-center gap-1.5"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors flex items-center gap-1.5"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Reset Filters</span>
@@ -993,7 +993,7 @@ export default function PapersManagementClient({
                 size="sm"
                 onClick={handleSaveEdit}
                 disabled={isSavingEdit}
-                className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-4"
+                className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4"
               >
                 {isSavingEdit ? 'Saving...' : 'Save & Update Details'}
               </Button>
@@ -1012,7 +1012,7 @@ export default function PapersManagementClient({
               id="edit-target-section-label"
               className="text-xs font-bold text-prevu-text uppercase tracking-wider flex items-center gap-1.5"
             >
-              <Layers className="w-3.5 h-3.5 text-purple-400" />
+              <Layers className="w-3.5 h-3.5 text-emerald-400" />
               <span>Target Section (Give Perfect Direction)</span>
             </span>
             <p className="text-xs text-prevu-text-muted">
@@ -1096,7 +1096,7 @@ export default function PapersManagementClient({
                     const partSuffix = partMatch ? ` ${partMatch[1]}` : ''
                     setEditTitle(`${editSubjectName.trim()}${partSuffix}`)
                   }}
-                  className="text-[11px] font-semibold text-purple-300 hover:text-purple-200 px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 transition-colors"
+                  className="text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 transition-colors"
                 >
                   Match Subject Title
                 </button>
@@ -1108,7 +1108,7 @@ export default function PapersManagementClient({
               value={editTitle}
               onChange={e => setEditTitle(e.target.value)}
               placeholder="e.g. MST1 Operating Systems Question Paper 2025"
-              className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+              className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
             />
           </div>
 
@@ -1125,7 +1125,7 @@ export default function PapersManagementClient({
                   onClick={() => setEditExamType(cat)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-medium border transition-colors ${
                     editExamType === cat
-                      ? 'bg-purple-600 text-white border-purple-500'
+                      ? 'bg-emerald-600 text-white border-emerald-500'
                       : 'bg-prevu-bg border-prevu-surface-light text-prevu-text hover:border-zinc-500'
                   }`}
                 >
@@ -1140,7 +1140,7 @@ export default function PapersManagementClient({
                 value={editExamType}
                 onChange={e => setEditExamType(e.target.value)}
                 placeholder="Or custom category name..."
-                className="w-full px-3 py-1.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text font-mono focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-1.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text font-mono focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -1170,7 +1170,7 @@ export default function PapersManagementClient({
                     onClick={() => setEditFormat(fmt.id as any)}
                     className={`flex-1 min-w-[120px] py-1.5 px-2.5 rounded-xl border text-xs flex items-center justify-center gap-1.5 transition-colors ${
                       active
-                        ? 'bg-purple-500/20 border-purple-500 text-purple-300 font-semibold'
+                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-semibold'
                         : 'bg-prevu-surface border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
                     }`}
                   >
@@ -1196,7 +1196,7 @@ export default function PapersManagementClient({
                       ? 'https://www.youtube.com/watch?v=... or playlist?list=...'
                       : 'https://drive.google.com/drive/folders/...'
                   }
-                  className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-prevu-text font-mono text-xs focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-prevu-text font-mono text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
             )}
@@ -1212,7 +1212,7 @@ export default function PapersManagementClient({
                   value={editChannelName}
                   onChange={e => setEditChannelName(e.target.value)}
                   placeholder="e.g. Gate Smashers, Neso Academy"
-                  className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-prevu-text text-xs focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-prevu-text text-xs focus:outline-none focus:border-emerald-500"
                 />
                 <div className="flex flex-wrap gap-1 pt-1">
                   {COMMON_CHANNELS.map(ch => (
@@ -1243,7 +1243,7 @@ export default function PapersManagementClient({
                   onClick={() => setEditUnit(u)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-colors border ${
                     editUnit === u
-                      ? 'bg-purple-600 text-white border-purple-500'
+                      ? 'bg-emerald-600 text-white border-emerald-500'
                       : 'bg-prevu-bg border-prevu-surface-light text-prevu-text hover:border-zinc-500'
                   }`}
                 >
@@ -1264,7 +1264,7 @@ export default function PapersManagementClient({
                 type="text"
                 value={editSubjectName}
                 onChange={e => setEditSubjectName(e.target.value)}
-                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -1278,7 +1278,7 @@ export default function PapersManagementClient({
                 value={editSubjectCode}
                 onChange={e => setEditSubjectCode(e.target.value)}
                 placeholder="23CST-302"
-                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -1293,7 +1293,7 @@ export default function PapersManagementClient({
                 id="edit-semester"
                 value={editSemester}
                 onChange={e => setEditSemester(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text focus:outline-none focus:border-emerald-500"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                   <option key={s} value={s}>
@@ -1312,7 +1312,7 @@ export default function PapersManagementClient({
                 type="number"
                 value={editExamYear}
                 onChange={e => setEditExamYear(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-prevu-text font-mono focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -1327,7 +1327,7 @@ export default function PapersManagementClient({
                 id="edit-status"
                 value={editStatus}
                 onChange={e => setEditStatus(e.target.value)}
-                className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text font-semibold focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text font-semibold focus:outline-none focus:border-emerald-500"
               >
                 <option value="approved">Approved & Live in Vault</option>
                 <option value="pending">Pending Moderation Review</option>
@@ -1346,7 +1346,7 @@ export default function PapersManagementClient({
                 value={editAdminNote}
                 onChange={e => setEditAdminNote(e.target.value)}
                 placeholder="Reason or notes regarding this status change..."
-                className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 bg-prevu-surface border border-prevu-surface-light rounded-xl text-xs text-prevu-text focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -1452,7 +1452,7 @@ export default function PapersManagementClient({
                     ? 'Optional note for moderation queue...'
                     : 'e.g. Blurry scan, duplicate upload, or wrong subject...'
                 }
-                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500 resize-none"
+                className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-emerald-500 resize-none"
               />
               {reasonError && (
                 <p className="text-xs text-red-400 flex items-center gap-1">

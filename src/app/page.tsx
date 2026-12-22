@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { Terminal, Globe, Upload } from 'lucide-react'
+import { Globe, Upload } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, RedditIcon } from '@/components/ui/SocialIcons'
 import Header from '@/components/Header'
 import LandingPageContent from '@/components/LandingPageContent'
@@ -40,11 +40,18 @@ export default async function Home() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {/* Brand Col */}
             <div className="space-y-3 md:col-span-1">
-              <div className="flex items-center gap-2.5 font-bold text-white text-base">
-                <div className="w-7 h-7 rounded-lg bg-[#238636] flex items-center justify-center text-white shadow-md shadow-[#238636]/30">
-                  <Terminal className="w-3.5 h-3.5 text-white" />
-                </div>
-                <span className="text-base font-extrabold tracking-tight font-mono">Prevu</span>
+              <div className="flex items-center gap-2.5 font-extrabold text-white text-base">
+                <img
+                  src="/images/prevu-icon.svg"
+                  alt="PREVU logo"
+                  className="w-8 h-8 rounded-lg shadow-md shadow-emerald-500/20 select-none"
+                  draggable={false}
+                />
+                <span className="text-lg font-black tracking-[0.04em] leading-none">
+                  <span className="text-white">PRE</span>
+                  <span className="text-emerald-400">VU</span>
+                  <span className="text-emerald-400 animate-pulse">_</span>
+                </span>
               </div>
               <p className="text-xs text-[#7d8590] leading-relaxed">
                 Open-access engineering repository for Chandigarh University scholars. Designed and maintained by BE-CSE peers.

@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { motion } from 'framer-motion'
 import {
   LayoutDashboard,
   FileText,
@@ -172,19 +173,26 @@ export function AdminSidebar({
   const sidebarContent = (
     <div className="flex flex-col h-full bg-prevu-surface border-r border-prevu-surface-light text-prevu-text">
       {/* Brand Header */}
-      <div className="p-4 sm:p-5 border-b border-prevu-surface-light/80 flex items-center justify-between">
-        <Link href="/admin/dashboard" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
+      <div className="p-4 sm:p-5 border-b border-white/[0.07] flex items-center justify-between">
+        <Link href="/admin/dashboard" className="flex items-center gap-2.5 group">
+          <img
+            src="/images/prevu-icon.svg"
+            alt="PREVU logo"
+            className="w-8 h-8 rounded-lg shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform select-none"
+            draggable={false}
+          />
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-sm tracking-tight text-prevu-text">PREVU</span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase">
+              <span className="font-black text-sm tracking-[0.04em] leading-none">
+                <span className="text-white">PRE</span>
+                <span className="text-emerald-400">VU</span>
+                <span className="text-emerald-400">_</span>
+              </span>
+              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase">
                 Admin
               </span>
             </div>
-            <p className="text-[11px] text-prevu-text-muted">BE-CSE Vault Studio</p>
+            <p className="text-[10.5px] text-zinc-400 mt-0.5">Vault Command Studio</p>
           </div>
         </Link>
 
@@ -223,19 +231,26 @@ export function AdminSidebar({
                   key={item.href}
                   href={item.href}
                   onClick={onCloseMobile}
-                  className={`relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group ${
+                  className={`relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors group ${
                     isActive
-                      ? 'bg-gradient-to-r from-purple-600/25 via-purple-600/15 to-transparent text-white font-semibold border border-purple-500/30 shadow-sm'
-                      : 'text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light/50 border border-transparent'
+                      ? 'text-white font-semibold'
+                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
                   {isActive && (
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-purple-400" />
+                    <>
+                      <motion.span
+                        layoutId="admin-sidebar-active-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent border border-emerald-500/35 shadow-sm"
+                      />
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-emerald-400 z-10" />
+                    </>
                   )}
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative z-10 flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={`w-4 h-4 shrink-0 transition-colors ${
-                        isActive ? 'text-purple-300' : 'text-prevu-text-muted group-hover:text-prevu-text'
+                        isActive ? 'text-emerald-400' : 'text-zinc-500 group-hover:text-zinc-200'
                       }`}
                     />
                     <span className="truncate">{item.name}</span>
@@ -243,8 +258,8 @@ export function AdminSidebar({
 
                   {count > 0 && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 border ${
-                        isActive ? 'bg-purple-500/30 text-white border-purple-400/40' : item.badgeColor
+                      className={`relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 border ${
+                        isActive ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40' : item.badgeColor
                       }`}
                     >
                       {count}
@@ -263,20 +278,18 @@ export function AdminSidebar({
           href="/dashboard"
           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light/50 transition-colors"
         >
-          <Compass className="w-4 h-4 text-purple-400" />
+          <Compass className="w-4 h-4 text-emerald-400" />
           <span>Switch to Student View</span>
         </Link>
 
-        <div className="pt-2 border-t border-prevu-surface-light/50 flex items-center justify-between gap-2 px-1">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-prevu-text truncate block">
-                {adminEmail}
-              </span>
-            </div>
+        <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 px-2">
+          <div className="min-w-0 flex-1 pl-1">
+            <span className="text-[11px] font-semibold text-zinc-100 truncate block" title={adminEmail}>
+              {adminEmail}
+            </span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-              <span className="text-[10px] font-mono text-purple-300 font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="text-[10px] font-mono text-emerald-300 font-medium truncate">
                 {adminRole}
               </span>
             </div>

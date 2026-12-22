@@ -28,6 +28,7 @@ import {
   downloadScoreReportPdf,
   printScoreReport,
 } from '@/lib/calculator/reportExport'
+import SgpaGauge from './SgpaGauge'
 import {
   CourseTypeId,
   GRADE_POINTS_MAP,
@@ -1384,10 +1385,11 @@ export default function CalculatorClient({
                 <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold block">
                   Calculated SGPA
                 </span>
-                <div className="text-4xl font-black text-white font-mono">
-                  {sgpaSummary.sgpa.toFixed(2)}{' '}
-                  <span className="text-base text-zinc-500 font-normal">/ 10.00</span>
-                </div>
+                <SgpaGauge
+                  value={sgpaSummary.sgpa}
+                  label="SGPA / 10"
+                  target={parseFloat(targetCgpa) || 8.5}
+                />
                 <div className="rounded-xl bg-white/[0.025] border border-white/[0.05] p-3 flex items-center justify-between text-xs font-mono">
                   <span className="text-prevu-text-muted">Stated Percentage</span>
                   <span className="text-emerald-300 font-bold">{sgpaSummary.percentage.toFixed(1)}%</span>
@@ -1597,10 +1599,11 @@ export default function CalculatorClient({
                 <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold block">
                   Final Cumulative CGPA
                 </span>
-                <div className="text-4xl font-black text-white font-mono">
-                  {cgpaResult.cgpa.toFixed(2)}{' '}
-                  <span className="text-base text-zinc-500 font-normal">/ 10.00</span>
-                </div>
+                <SgpaGauge
+                  value={cgpaResult.cgpa}
+                  label="CGPA / 10"
+                  target={parseFloat(targetCgpa) || 8.5}
+                />
                 <div className="rounded-xl bg-white/[0.025] border border-white/[0.05] p-3 flex items-center justify-between text-xs font-mono">
                   <span className="text-prevu-text-muted">Percentage (CGPA × 10)</span>
                   <span className="text-emerald-300 font-bold">{cgpaResult.percentage.toFixed(1)}%</span>

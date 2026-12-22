@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { PREVU_THEMES } from '@/lib/constants/themes'
+import DecryptedText from '@/components/ui/kinetic/DecryptedText'
 import {
   Terminal as TerminalIcon,
   Volume2,
@@ -439,6 +440,15 @@ export default function InteractiveTerminalConsole() {
         className="p-4 sm:p-5 text-xs text-[#e6edf3] space-y-2 max-h-52 sm:max-h-60 overflow-y-auto cursor-text select-text"
         onClick={() => inputRef.current?.focus()}
       >
+        <div className="mb-1 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-mono text-amber-300">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400 animate-pulse" />
+          <DecryptedText
+            text="Only Pro users or Legends can use this terminal."
+            speed={28}
+            stepSize={0.5}
+            replayOnHover
+          />
+        </div>
         {isMatrixRain ? (
           <div className="py-4 text-emerald-400 text-xs font-mono animate-pulse tracking-widest whitespace-pre-line leading-relaxed">
             {`01010000 01110010 01100101 01110110 01110101 // MATRIX PROTOCOL ENGAGED

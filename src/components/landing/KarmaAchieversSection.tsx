@@ -4,6 +4,7 @@ import { Trophy, Award, Sparkles, ArrowRight, Flame, ShieldCheck, CheckCircle2, 
 import { getLeaderboard, LeaderboardUser } from '@/app/leaderboard/actions'
 import { CollaboratorBadge, CollaboratorAvatar } from '@/components/ui/CollaboratorBadge'
 import { Button } from '@/components/ui/Button'
+import AuroraShader from '@/components/ui/kinetic/AuroraShader'
 
 export default async function KarmaAchieversSection() {
   const allContributors = await getLeaderboard()
@@ -51,11 +52,14 @@ export default async function KarmaAchieversSection() {
 
   return (
     <section className="py-10 sm:py-14 bg-[#010409] border-b border-[#30363d]/60 relative overflow-hidden">
-      {/* Dynamic Background Glows */}
-      <div className="absolute left-1/4 top-1/2 -translate-y-1/2 -z-10 h-[350px] w-[500px] rounded-full bg-amber-500/10 blur-[140px] pointer-events-none" />
-      <div className="absolute right-1/4 top-1/2 -translate-y-1/2 -z-10 h-[350px] w-[500px] rounded-full bg-purple-600/10 blur-[140px] pointer-events-none" />
+      {/* Dynamic WebGL Aurora Shader & Ambient Glows */}
+      <div className="pointer-events-none absolute inset-0 z-0">
+        <AuroraShader opacity={0.85} speed={1} />
+      </div>
+      <div className="absolute left-1/4 top-1/2 -translate-y-1/2 z-0 h-[350px] w-[500px] rounded-full bg-amber-500/10 blur-[140px] pointer-events-none animate-pulse" />
+      <div className="absolute right-1/4 top-1/2 -translate-y-1/2 z-0 h-[350px] w-[500px] rounded-full bg-purple-600/10 blur-[140px] pointer-events-none animate-pulse [animation-delay:1.2s]" />
 
-      <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px]">
+      <div className="container mx-auto px-4 max-w-6xl 2xl:max-w-[1720px] relative z-10">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -88,13 +92,18 @@ export default async function KarmaAchieversSection() {
           
           {/* Rank 1 Feature Card (Takes 5 columns) */}
           {topOne && (
-            <div className="lg:col-span-5 p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-amber-950/30 via-prevu-surface to-prevu-surface border-2 border-amber-500/50 shadow-2xl shadow-amber-950/20 relative flex flex-col justify-between overflow-hidden group">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
+            <div className="lg:col-span-5 p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-amber-950/30 via-prevu-surface to-prevu-surface border-2 border-amber-500/50 hover:border-amber-400/80 shadow-2xl shadow-amber-950/20 hover:shadow-amber-500/15 transition-all duration-300 hover:-translate-y-1 relative flex flex-col justify-between overflow-hidden group">
+              {/* Metallic golden sheen sweep */}
+              <div
+                aria-hidden="true"
+                className="motion-safe:animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-amber-300/10 to-transparent"
+              />
+              <div className="absolute top-0 right-0 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none group-hover:bg-amber-400/25 transition-colors duration-300" />
               
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <span className="px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-widest bg-gradient-to-r from-amber-400 to-yellow-500 text-black shadow-lg shadow-amber-500/30 flex items-center gap-1">
-                    <span>👑</span>
+                    <span className="inline-block motion-safe:animate-crown-float">👑</span>
                     <span>#1 Campus Leader</span>
                   </span>
                   <span className="text-[11px] font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">

@@ -17,6 +17,9 @@
   --font-sans: var(--font-inter);
   --font-serif: var(--font-source-serif);
   --font-mono: var(--font-ibm-plex);
+
+  --animate-gold-sheen: prevu-gold-sheen 4.8s ease-in-out infinite;
+  --animate-crown-float: prevu-crown-float 2.6s ease-in-out infinite;
 }
 
 /* ==========================================================================
@@ -1215,4 +1218,38 @@ html.theme-solarized-dark [class*="text-emerald-300"] {
 
 .btn-shimmer-sweep:hover::after {
   animation: shimmer-sweep 0.75s ease-out;
+}
+
+@keyframes prevu-gold-sheen {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  55%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes prevu-crown-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+/* Global emerald text selection & sleek dark scrollbar */
+::selection {
+  background-color: rgba(16, 185, 129, 0.3);
+  color: #ecfdf5;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #010409;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.55);
 }

@@ -84,7 +84,7 @@ export default function SystemHealthClient({
             size="sm"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
+            className="h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'Testing Connections...' : 'Run Diagnostics Now'}</span>
@@ -114,7 +114,7 @@ export default function SystemHealthClient({
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-prevu-bg border border-prevu-surface-light flex items-center justify-center shrink-0">
-                  <ServiceIcon className="w-5 h-5 text-purple-400" />
+                  <ServiceIcon className="w-5 h-5 text-emerald-400" />
                 </div>
 
                 <div className="space-y-0.5">
@@ -144,7 +144,7 @@ export default function SystemHealthClient({
       {/* Diagnostic Metadata Footer */}
       <div className="p-4 rounded-2xl bg-prevu-surface/40 border border-prevu-surface-light flex items-center justify-between text-xs text-prevu-text-muted">
         <div className="flex items-center gap-2">
-          <Clock className="w-3.5 h-3.5 text-purple-400" />
+          <Clock className="w-3.5 h-3.5 text-emerald-400" />
           <span>
             Last diagnostic run:{' '}
             {diagnostics?.timestamp

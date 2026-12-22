@@ -261,11 +261,11 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
             className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 ${autoRefresh
-                ? 'bg-purple-950/40 border-purple-500/40 text-purple-300'
+                ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
                 : 'bg-prevu-surface border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
           >
-            <Radio className={`w-3.5 h-3.5 ${autoRefresh ? 'text-purple-400 animate-pulse' : 'text-prevu-text-muted'}`} />
+            <Radio className={`w-3.5 h-3.5 ${autoRefresh ? 'text-emerald-400 animate-pulse' : 'text-prevu-text-muted'}`} />
             <span>{autoRefresh ? 'Live Auto-Sync (8s)' : 'Live Sync Paused'}</span>
           </button>
 
@@ -276,7 +276,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
             disabled={isRefreshing}
             className="h-8 px-3 text-xs border-prevu-surface-light bg-prevu-surface text-prevu-text hover:text-white rounded-xl flex items-center gap-1.5"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-purple-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-emerald-400' : ''}`} />
             <span>Refresh</span>
           </Button>
         </div>
@@ -340,11 +340,11 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
         <div className="p-5 rounded-2xl bg-prevu-surface border border-prevu-surface-light shadow-xl">
           <div className="flex items-center justify-between text-xs text-prevu-text-muted mb-2">
             <span className="font-semibold uppercase tracking-wider text-[10px]">Today&apos;s Total Views</span>
-            <Eye className="w-4 h-4 text-purple-400" />
+            <Eye className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl sm:text-4xl font-extrabold font-mono text-prevu-text mt-1 flex items-baseline gap-2">
             <span>{traffic?.todayTotalViews ?? 0}</span>
-            <span className="text-xs font-sans font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
+            <span className="text-xs font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
               Today
             </span>
           </div>
@@ -394,7 +394,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-prevu-text">Daily Visitor Traffic (Past 7 Days)</h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
                 Daily Breakdown
               </span>
             </div>
@@ -405,7 +405,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
 
           <div className="flex items-center gap-4 text-xs font-mono">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-md bg-gradient-to-tr from-purple-600 to-indigo-500" />
+              <span className="w-3 h-3 rounded-md bg-gradient-to-tr from-emerald-600 to-teal-500" />
               <span className="text-prevu-text-muted">Total Views</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -443,8 +443,8 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                     {/* Total Views Bar */}
                     <div
                       className={`w-1/2 rounded-lg transition-all duration-500 ${isToday
-                          ? 'bg-gradient-to-t from-purple-600 via-indigo-500 to-purple-400 shadow-lg shadow-purple-600/30'
-                          : 'bg-purple-600/80 group-hover:bg-purple-500'
+                          ? 'bg-gradient-to-t from-emerald-600 via-teal-500 to-emerald-400 shadow-lg shadow-emerald-600/30'
+                          : 'bg-emerald-600/80 group-hover:bg-emerald-500'
                         }`}
                       style={{ height: `${viewsHeightPercent}%` }}
                       title={`${day.views} views`}
@@ -462,7 +462,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
 
                   {/* Date Label */}
                   <div className="mt-3 text-center">
-                    <span className={`text-[11px] font-mono block ${isToday ? 'font-bold text-purple-300' : 'text-prevu-text-muted'}`}>
+                    <span className={`text-[11px] font-mono block ${isToday ? 'font-bold text-emerald-300' : 'text-prevu-text-muted'}`}>
                       {day.label.split(',')[0]}
                     </span>
                     {isToday && (
@@ -486,7 +486,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
         <div className="p-5 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-purple-400" />
+              <Globe className="w-4 h-4 text-emerald-400" />
               <h3 className="text-sm font-bold text-prevu-text">Top Watched Pages Today</h3>
             </div>
             <span className="text-[11px] font-mono text-prevu-text-muted">
@@ -513,7 +513,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                   </div>
                   <div className="h-2 w-full bg-prevu-bg rounded-full overflow-hidden border border-prevu-surface-light/40">
                     <div
-                      className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 rounded-full transition-all duration-500"
+                      className="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full transition-all duration-500"
                       style={{ width: `${Math.max(page.percentage, 4)}%` }}
                     />
                   </div>
@@ -549,7 +549,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                       {session.deviceType === 'mobile' ? (
                         <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
                       ) : (
-                        <Monitor className="w-3.5 h-3.5 text-purple-400" />
+                        <Monitor className="w-3.5 h-3.5 text-emerald-400" />
                       )}
                     </div>
                     <div className="min-w-0">
@@ -631,7 +631,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
               onClick={() => handleSelectDay('ALL_7D')}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors ${
                 selectedDay === 'ALL_7D'
-                  ? 'bg-purple-500/20 border-purple-500/40 text-purple-200'
+                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200'
                   : 'bg-prevu-bg/60 border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
               }`}
             >
@@ -643,7 +643,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                 onClick={() => handleSelectDay(day.dateKey)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors flex items-center gap-1.5 ${
                   selectedDay === day.dateKey
-                    ? 'bg-purple-500/20 border-purple-500/40 text-purple-200'
+                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200'
                     : 'bg-prevu-bg/60 border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
                 }`}
               >
@@ -680,7 +680,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                 item.type === 'download'
                   ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                   : item.type === 'cbt'
-                  ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                   : item.type === 'bookmark'
                   ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                   : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
@@ -731,7 +731,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                         {item.deviceType === 'mobile' ? (
                           <Smartphone className="w-3 h-3 text-cyan-400" />
                         ) : (
-                          <Monitor className="w-3 h-3 text-purple-400" />
+                          <Monitor className="w-3 h-3 text-emerald-400" />
                         )}
                       </span>
                     )}
@@ -864,10 +864,10 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
       {/* 4. DATABASE SYNC & SETUP HELPER */}
       {/* ============================================================ */}
       {traffic?.isFallback && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-prevu-surface to-prevu-surface border border-purple-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-prevu-surface to-prevu-surface border border-emerald-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
                 Supabase SQL Setup
               </span>
               <span className="text-xs text-prevu-text-muted font-mono">Migration 00010</span>
@@ -883,7 +883,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
           <Button
             size="sm"
             onClick={copySqlMigration}
-            className="shrink-0 h-9 px-4 text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-md shadow-purple-600/20 flex items-center gap-1.5"
+            className="shrink-0 h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
           >
             {copiedSql ? (
               <>
@@ -961,7 +961,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                     </div>
                     <div className="h-2.5 w-full bg-prevu-bg rounded-full overflow-hidden border border-prevu-surface-light/50">
                       <div
-                        className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 rounded-full transition-all duration-500"
+                        className="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(percentage, 2)}%` }}
                       />
                     </div>
@@ -981,13 +981,13 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
             <div className="grid grid-cols-3 gap-3 pt-2">
               <div className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light text-center space-y-1">
                 <div className="text-[10px] font-mono uppercase text-prevu-text-muted">MST 1</div>
-                <div className="text-2xl font-bold font-mono text-purple-400">{examTypeBreakdown.MST1 || 0}</div>
+                <div className="text-2xl font-bold font-mono text-emerald-400">{examTypeBreakdown.MST1 || 0}</div>
                 <div className="text-[10px] text-prevu-text-muted">Mid Sem 1</div>
               </div>
 
               <div className="p-4 rounded-xl bg-prevu-bg border border-prevu-surface-light text-center space-y-1">
                 <div className="text-[10px] font-mono uppercase text-prevu-text-muted">MST 2</div>
-                <div className="text-2xl font-bold font-mono text-purple-400">{examTypeBreakdown.MST2 || 0}</div>
+                <div className="text-2xl font-bold font-mono text-emerald-400">{examTypeBreakdown.MST2 || 0}</div>
                 <div className="text-[10px] text-prevu-text-muted">Mid Sem 2</div>
               </div>
 
@@ -1002,7 +1002,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
             <div className="pt-3 border-t border-prevu-surface-light space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs font-bold text-prevu-text flex items-center gap-1.5">
-                  <Download className="w-3.5 h-3.5 text-purple-400" />
+                  <Download className="w-3.5 h-3.5 text-emerald-400" />
                   Most Downloaded Question Papers
                 </div>
                 <span className="text-[10px] font-mono text-prevu-text-muted">
@@ -1018,7 +1018,7 @@ ALTER TABLE IF EXISTS site_page_views DISABLE ROW LEVEL SECURITY;`
                         {idx + 1}. {p.subjects?.name || 'Untitled'}
                         {p.unit ? ` (${p.unit})` : ''}
                       </span>
-                      <span className="text-[10px] font-mono text-purple-400 truncate block">
+                      <span className="text-[10px] font-mono text-emerald-400 truncate block">
                         {p.subjects?.code} • {p.exam_types?.name}
                         {p.original_filename ? ` • ${p.original_filename}` : ''}
                       </span>

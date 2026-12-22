@@ -280,7 +280,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
         actions={
           <Button
             size="sm"
-            className="h-9 px-4 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-sm"
+            className="h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm"
             asChild
           >
             <Link href="/upload">
@@ -324,7 +324,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
             return (
               <div
                 key={resource.id}
-                className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 p-5 shadow-xl space-y-4 flex flex-col justify-between hover:border-purple-500/30 transition-all duration-200"
+                className="rounded-2xl border border-prevu-surface-light bg-prevu-surface/80 p-5 shadow-xl space-y-4 flex flex-col justify-between hover:border-emerald-500/30 transition-all duration-200"
               >
                 {/* Top Info */}
                 <div className="space-y-3">
@@ -342,7 +342,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                         {fmt.label}
                       </span>
                       {resource.unit && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                           {resource.unit}
                         </span>
                       )}
@@ -361,8 +361,8 @@ export default function ModerationClient({ initialResources }: ModerationClientP
 
                   {isEditing ? (
                     /* Inline Editing & Section Direction Mode */
-                    <div className="space-y-3 p-3.5 rounded-xl bg-prevu-bg/95 border border-purple-500/40 text-xs">
-                      <div className="font-semibold text-purple-300 text-xs flex items-center justify-between">
+                    <div className="space-y-3 p-3.5 rounded-xl bg-prevu-bg/95 border border-emerald-500/40 text-xs">
+                      <div className="font-semibold text-emerald-300 text-xs flex items-center justify-between">
                         <span className="flex items-center gap-1">
                           <Edit3 className="w-3.5 h-3.5" /> Re-Route & Edit Metadata
                         </span>
@@ -457,7 +457,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                               onClick={() => setEditExamType(cat)}
                               className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
                                 editExamType === cat
-                                  ? 'bg-purple-600 text-white border-purple-500'
+                                  ? 'bg-emerald-600 text-white border-emerald-500'
                                   : 'bg-prevu-surface border-prevu-surface-light text-zinc-400'
                               }`}
                             >
@@ -484,7 +484,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                               onClick={() => setEditFormat(f)}
                               className={`flex-1 py-1 text-[10px] rounded border font-mono ${
                                 editFormat === f
-                                  ? 'bg-purple-600/30 text-purple-200 border-purple-500'
+                                  ? 'bg-emerald-600/30 text-emerald-200 border-emerald-500'
                                   : 'bg-prevu-bg border-prevu-surface-light text-zinc-400'
                               }`}
                             >
@@ -603,7 +603,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                             {getCleanResourceCardTitle(resource)}
                           </h3>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
-                            <span className="text-xs font-mono font-semibold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">
+                            <span className="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                               {resource.subjects?.code || 'CSE'}
                             </span>
                             <span className="text-xs font-semibold text-zinc-300">
@@ -624,7 +624,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
 
                         <button
                           onClick={() => handleStartEdit(resource)}
-                          className="p-1.5 rounded-lg text-prevu-text-muted hover:text-purple-300 hover:bg-purple-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-prevu-text-muted hover:text-emerald-300 hover:bg-emerald-500/10 transition-colors"
                           title="Edit details & re-route section before approving"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -636,7 +636,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                   {/* Uploader Meta */}
                   <div className="pt-2 border-t border-prevu-surface-light/80 flex items-center justify-between text-xs text-prevu-text-muted">
                     <div className="flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-purple-400" />
+                      <User className="w-3.5 h-3.5 text-emerald-400" />
                       <span>@{resource.users?.username || resource.users?.name || 'student'}</span>
                       {resource.users?.cu_verified && (
                         <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
@@ -746,7 +746,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                     }}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors border ${
                       selectedQuickReason === reason
-                        ? 'bg-purple-950/40 border-purple-500/50 text-purple-300 font-medium'
+                        ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300 font-medium'
                         : 'bg-prevu-bg border-prevu-surface-light text-prevu-text hover:bg-prevu-surface-light/40'
                     }`}
                   >
@@ -769,7 +769,7 @@ export default function ModerationClient({ initialResources }: ModerationClientP
                 }}
                 rows={3}
                 placeholder="Write specific feedback for this submission..."
-                className="w-full p-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-purple-500/50"
+                className="w-full p-3 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 

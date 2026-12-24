@@ -4,6 +4,10 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Lanyard from '@/components/ui/Lanyard'
 import { Camera, Sparkles, Palette, Download, Film, Loader2 } from 'lucide-react'
+import AuroraShader from '@/components/ui/kinetic/AuroraShader'
+import BorderBeam from '@/components/ui/kinetic/BorderBeam'
+import DecryptedText from '@/components/ui/kinetic/DecryptedText'
+import SnowCap from '@/components/ui/kinetic/SnowCap'
 
 interface ProfileLanyardCardProps {
   name: string
@@ -454,20 +458,36 @@ export default function ProfileLanyardCard(props: ProfileLanyardCardProps) {
   ])
 
   return (
+    <SnowCap block depth={7} color="#ffffff" className="flex-1 flex flex-col">
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="relative group/lanyard flex-1 flex flex-col rounded-3xl border border-white/[0.06] hover:border-white/[0.14] bg-white/[0.02] backdrop-blur-2xl overflow-hidden transition-colors duration-300 shadow-2xl shadow-black/40"
+      className="relative group/lanyard flex-1 flex flex-col rounded-3xl border border-white/[0.09] hover:border-emerald-500/35 bg-black/35 backdrop-blur-2xl overflow-hidden transition-colors duration-300 shadow-[0_24px_70px_-25px_rgba(16,185,129,0.28)]"
     >
-      {/* Animated subtle top hairline shimmer */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+      {/* Live WebGL Aurora Shader Backdrop */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl opacity-35">
+        <AuroraShader opacity={0.35} speed={0.65} />
+      </div>
 
-      <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2 border-b border-white/[0.06]">
+      {/* Orbiting Emerald Perimeter Light Beam */}
+      <BorderBeam duration={11} colorFrom="#10b981" colorTo="#34d399" borderWidth={1.35} />
+
+      {/* Animated top scan beam */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '-100%' }}
+        animate={{ x: '200%' }}
+        transition={{ duration: 4.8, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
+        className="pointer-events-none absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r from-transparent via-emerald-300 to-transparent"
+      />
+
+      <div className="relative z-10 px-4 pt-4 pb-2.5 flex items-center justify-between gap-2 border-b border-white/[0.07]">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
           <span className="text-xs font-mono uppercase tracking-[0.16em] text-emerald-300 font-bold">
-            3D Identity Lanyard
+            <DecryptedText text="3D Identity Lanyard" speed={28} stepSize={0.65} />
           </span>
         </div>
         <span className="text-[10px] font-mono text-zinc-400">
@@ -554,5 +574,6 @@ export default function ProfileLanyardCard(props: ProfileLanyardCardProps) {
         </div>
       </div>
     </motion.div>
+    </SnowCap>
   )
 }

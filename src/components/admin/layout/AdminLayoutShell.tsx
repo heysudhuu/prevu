@@ -106,7 +106,7 @@ export function AdminLayoutShell({
           badgeCounts={badgeCounts}
         />
 
-        <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-7 pb-12 max-w-[1480px] w-full mx-auto">
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 10 }}

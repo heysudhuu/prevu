@@ -458,17 +458,17 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
               setMoreMenuOpen(false)
             }}
             className={`relative px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors z-10 ${
-              isCbtActive || cbtMenuOpen ? 'text-cyan-300 font-bold' : 'text-[#8b949e] hover:text-white'
+              isCbtActive || cbtMenuOpen ? 'text-emerald-300 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
             {(hoveredNav === 'cbt' || cbtMenuOpen || isCbtActive) && (
               <motion.div
                 layoutId="capsuleHighlight"
-                className="absolute inset-0 rounded-full bg-[#21262d]/90 border border-[#30363d] -z-10 shadow-sm"
+                className="absolute inset-0 rounded-full bg-emerald-500/10 border border-emerald-500/25 -z-10"
                 transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 32 }}
               />
             )}
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
             <span>CBT</span>
             <ChevronDown className={`w-3 h-3 text-[#7d8590] transition-transform duration-150 ${cbtMenuOpen ? 'rotate-180 text-white' : ''}`} />
           </button>
@@ -571,17 +571,17 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
               setMoreMenuOpen(false)
             }}
             className={`relative px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors z-10 ${
-              isReappearActive || reappearMenuOpen ? 'text-amber-300 font-bold' : 'text-[#8b949e] hover:text-white'
+              isReappearActive || reappearMenuOpen ? 'text-emerald-300 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
             {(hoveredNav === 'reappear' || reappearMenuOpen || isReappearActive) && (
               <motion.div
                 layoutId="capsuleHighlight"
-                className="absolute inset-0 rounded-full bg-[#21262d]/90 border border-[#30363d] -z-10 shadow-sm"
+                className="absolute inset-0 rounded-full bg-emerald-500/10 border border-emerald-500/25 -z-10"
                 transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 32 }}
               />
             )}
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+            <ShieldAlert className="w-3.5 h-3.5 text-emerald-400" />
             <span>Reappear</span>
             <ChevronDown className={`w-3 h-3 text-[#7d8590] transition-transform duration-150 ${reappearMenuOpen ? 'rotate-180 text-white' : ''}`} />
           </button>
@@ -644,17 +644,17 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
           href="/requests"
           onMouseEnter={() => setHoveredNav('community')}
           className={`relative px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors z-10 ${
-            isCommunityActive ? 'text-purple-300 font-bold' : 'text-[#8b949e] hover:text-white'
+            isCommunityActive ? 'text-emerald-300 font-bold' : 'text-zinc-400 hover:text-white'
           }`}
         >
           {(hoveredNav === 'community' || isCommunityActive) && (
             <motion.div
               layoutId="capsuleHighlight"
-              className="absolute inset-0 rounded-full bg-[#21262d]/90 border border-[#30363d] -z-10 shadow-sm"
+              className="absolute inset-0 rounded-full bg-emerald-500/10 border border-emerald-500/25 -z-10"
               transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 32 }}
             />
           )}
-          <MessageSquare className="w-3.5 h-3.5 text-purple-400" />
+          <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
           <span>Community</span>
         </Link>
 
@@ -752,18 +752,18 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
           onClick={() => setAlertsModalOpen(true)}
           className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all flex items-center justify-center cursor-pointer relative shrink-0 ${
             unreadCount > 0
-              ? 'border-purple-500/60 bg-purple-500/15 text-white shadow-sm shadow-purple-500/30'
-              : 'border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#7d8590] hover:text-white'
+              ? 'border-emerald-500/50 bg-emerald-500/15 text-white'
+              : 'border-white/[0.1] bg-[#0a0f0c] hover:bg-[#101813] text-zinc-400 hover:text-white'
           }`}
           title={unreadCount > 0 ? `${unreadCount} unread community alerts` : 'Smart Exam Alerts & Notifications'}
         >
-          <Bell className={`w-3.5 h-3.5 ${unreadCount > 0 ? 'text-purple-300' : 'text-purple-400'}`} />
+          <Bell className={`w-3.5 h-3.5 ${unreadCount > 0 ? 'text-emerald-300' : 'text-emerald-400'}`} />
           {unreadCount > 0 ? (
-            <span className="min-w-[15px] h-3.5 px-1 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[9px] font-extrabold absolute -top-1 -right-1 flex items-center justify-center shadow-md shadow-rose-500/40 border border-[#0d0d14] animate-pulse">
+            <span className="min-w-[15px] h-3.5 px-1 rounded-full bg-emerald-500 text-[#041109] text-[9px] font-extrabold absolute -top-1 -right-1 flex items-center justify-center border border-black">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           ) : (
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-400/40 absolute top-2 right-2" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/50 absolute top-2 right-2" />
           )}
         </button>
 
@@ -771,10 +771,10 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
         {isAdmin && (
           <Link
             href="/admin/dashboard"
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-purple-500/40 bg-purple-950/40 hover:bg-purple-900/50 text-purple-200 text-xs font-bold transition-all shadow-sm shrink-0"
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-emerald-500/35 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 text-xs font-semibold transition-all shrink-0"
             title="Administrator Moderation Console"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Admin</span>
           </Link>
         )}
@@ -796,7 +796,7 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
           <Button
             size="sm"
             asChild
-            className="h-7.5 px-3 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 shrink-0 cursor-pointer"
+            className="h-7.5 px-3 text-xs font-semibold bg-[#238636] hover:bg-[#2ea043] text-white shadow-[0_0_16px_-4px_rgba(35,134,54,0.6)] shrink-0 cursor-pointer transition-colors"
           >
             <Link href="/upload" className="flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" />
@@ -811,10 +811,10 @@ export default function HeaderNav({ user, isAdmin }: HeaderNavProps) {
             <button
               type="button"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-1 p-0.5 sm:pl-1 rounded-xl border border-[#30363d] bg-[#161b22] hover:bg-[#21262d] text-[#e6edf3] transition-all cursor-pointer"
+              className="flex items-center gap-1 p-0.5 sm:pl-1 rounded-xl border border-white/[0.1] bg-[#0a0f0c] hover:bg-[#101813] text-zinc-100 transition-all cursor-pointer"
               title="Open User Profile & Settings"
             >
-              <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold shadow-sm overflow-hidden">
+              <div className="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 text-[11px] font-bold overflow-hidden">
                 {user?.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.avatarUrl} alt={userDisplayName} className="w-full h-full object-cover" />

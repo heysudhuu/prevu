@@ -192,6 +192,42 @@ export const PREVU_THEMES: ThemeDefinition[] = [
       border: 'rgba(42, 161, 152, 0.35)'
     },
     tag: 'Research Grade'
+  },
+  {
+    id: 'geist-dark',
+    name: 'Geist Dark',
+    description: 'High-contrast monochrome studio palette with #171717 obsidian surfaces, 6px precision corners, #323232 hairlines, and crisp white primary pills.',
+    category: 'Minimalist',
+    colors: {
+      bg: '#171717',
+      surface: '#222222',
+      surfaceLight: '#262626',
+      accent: '#0070f3',
+      accentHover: '#3291ff',
+      text: '#fafafa',
+      textMuted: '#bababa',
+      border: '#323232'
+    },
+    tag: 'Monochrome Pro',
+    isNew: true
+  },
+  {
+    id: 'geist-minimal',
+    name: 'Geist Light',
+    description: 'Clean pale-grey canvas (#fafafa) with near-black #171717 ink, 1px hairline rings, 6px radius, and subtle #0070f3 highlights.',
+    category: 'Minimalist',
+    colors: {
+      bg: '#fafafa',
+      surface: '#ffffff',
+      surfaceLight: '#efefef',
+      accent: '#171717',
+      accentHover: '#383838',
+      text: '#171717',
+      textMuted: '#4d4d4d',
+      border: '#e6e6e6'
+    },
+    tag: 'Crisp Light',
+    isNew: true
   }
 ]
 

@@ -1,9 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/components/ui/Button'
 import { toggleBookmark } from '@/app/dashboard/actions'
-import { ExternalLink, Download, Trash2, Star } from 'lucide-react'
+import { ExternalLink, Download, Trash2, Bookmark } from 'lucide-react'
 import Link from 'next/link'
 
 interface SavedPapersProps {
@@ -24,83 +23,112 @@ export default function SavedPapersList({ resources: initialResources }: SavedPa
 
   if (resources.length === 0) {
     return (
-      <div className="p-12 text-center border border-dashed border-prevu-surface-light rounded-3xl bg-prevu-surface/40 my-4 shadow-xl">
-        <Star className="w-10 h-10 text-amber-400/50 mx-auto mb-3" />
-        <h3 className="text-lg font-bold text-white">No Saved Papers Yet</h3>
-        <p className="text-xs text-prevu-text-muted mt-1 max-w-sm mx-auto">
-          Click the bookmark icon on any exam paper while browsing to save it here for fast revision during exams.
+      <div className="py-16 px-6 text-center border border-dashed border-white/[0.1] rounded-xl bg-[#080c0a]">
+        <div className="w-11 h-11 rounded-xl bg-[#0d1210] border border-white/[0.08] flex items-center justify-center mx-auto mb-3 text-zinc-400">
+          <Bookmark className="w-5 h-5" strokeWidth={1.6} />
+        </div>
+        <h3 className="text-sm font-semibold text-white">No saved papers yet</h3>
+        <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto leading-relaxed">
+          Bookmark any question paper while browsing to keep it ready for quick revision before exams.
         </p>
-        <Button size="sm" className="mt-4 text-xs font-bold" asChild>
-          <Link href="/browse">Browse Exam Archive</Link>
-        </Button>
+        <Link
+          href="/browse"
+          className="inline-flex items-center justify-center h-9 px-4 mt-5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041109] text-xs font-semibold transition-colors"
+        >
+          Browse archive
+        </Link>
       </div>
     )
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-prevu-surface-light bg-prevu-surface/90 shadow-xl">
-      <table className="w-full text-left text-xs">
-        <thead className="bg-prevu-bg/90 text-prevu-text-muted border-b border-prevu-surface-light">
-          <tr>
-            <th className="p-4 font-semibold">Subject & Code</th>
-            <th className="p-4 font-semibold">Exam Type</th>
-            <th className="p-4 font-semibold">Semester</th>
-            <th className="p-4 font-semibold">Uploader</th>
-            <th className="p-4 font-semibold text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-prevu-surface-light/60">
-          {resources.map((resource) => (
-            <tr key={resource.id} className="hover:bg-prevu-surface-light/30 transition-colors">
-              <td className="p-4">
-                <div className="font-semibold text-white text-sm">
-                  {resource.subjects?.name}
-                </div>
-                <div className="font-mono text-prevu-accent text-[11px]">
-                  {resource.subjects?.code}
-                </div>
-              </td>
-              <td className="p-4">
-                <span className="px-2.5 py-1 rounded-md font-mono font-bold text-xs bg-prevu-accent/15 text-prevu-accent border border-prevu-accent/30">
-                  {resource.exam_types?.name} • {resource.exam_year}
-                </span>
-              </td>
-              <td className="p-4 text-prevu-text-muted">
-                Sem {resource.subjects?.semester} (Year {resource.subjects?.year})
-              </td>
-              <td className="p-4 text-prevu-text-muted">
-                {resource.users?.role === 'admin' ? (
-                  <span className="text-purple-300 font-semibold">Prevu (Official)</span>
-                ) : (
-                  <span>@{resource.users?.username || resource.users?.name || 'student'}</span>
-                )}
-              </td>
-              <td className="p-4 text-right flex items-center justify-end gap-2">
-                <Button size="sm" variant="secondary" className="h-8 px-2.5 text-xs font-semibold" asChild>
-                  <a href={`/api/preview/${resource.id}`} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-3.5 h-3.5 mr-1 text-prevu-accent" /> View
-                  </a>
-                </Button>
-                <Button size="sm" variant="outline" className="h-8 px-2 text-xs border-prevu-surface-light" asChild>
-                  <a href={`/api/download/${resource.id}`}>
-                    <Download className="w-3.5 h-3.5" />
-                  </a>
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="ghost" 
-                  className="h-8 px-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer"
-                  disabled={removingId === resource.id}
-                  onClick={() => handleRemoveBookmark(resource.id)}
-                  title="Remove from saved"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </td>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between px-0.5">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-white">Saved papers</h3>
+          <span className="text-xs font-mono tabular-nums text-emerald-400">{resources.length}</span>
+        </div>
+        <Link
+          href="/browse"
+          className="text-xs text-zinc-400 hover:text-emerald-300 transition-colors"
+        >
+          Add more
+        </Link>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-black/35 backdrop-blur-xl">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead className="bg-[#0b100e] text-zinc-500 border-b border-white/[0.07]">
+            <tr>
+              <th className="px-4 py-3 font-medium">Subject</th>
+              <th className="px-4 py-3 font-medium">Exam</th>
+              <th className="px-4 py-3 font-medium">Semester</th>
+              <th className="px-4 py-3 font-medium">Uploader</th>
+              <th className="px-4 py-3 font-medium text-right">Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-white/[0.05]">
+            {resources.map((resource) => (
+              <tr key={resource.id} className="hover:bg-white/[0.025] transition-colors group">
+                <td className="px-4 py-3.5">
+                  <div className="font-medium text-zinc-100 text-[13px] group-hover:text-white transition-colors">
+                    {resource.subjects?.name}
+                  </div>
+                  <div className="font-mono text-emerald-400/90 text-[11px] mt-0.5">
+                    {resource.subjects?.code}
+                  </div>
+                </td>
+                <td className="px-4 py-3.5 whitespace-nowrap">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    {resource.exam_types?.name} · {resource.exam_year}
+                  </span>
+                </td>
+                <td className="px-4 py-3.5 text-zinc-400 font-mono text-[11px] tabular-nums whitespace-nowrap">
+                  Sem {resource.subjects?.semester} (Y{resource.subjects?.year})
+                </td>
+                <td className="px-4 py-3.5 text-zinc-400 whitespace-nowrap">
+                  {resource.users?.role === 'admin' ? (
+                    <span className="text-emerald-300 font-medium">Prevu Official</span>
+                  ) : (
+                    <span className="font-mono text-[11px]">@{resource.users?.username || resource.users?.name || 'student'}</span>
+                  )}
+                </td>
+                <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center justify-end gap-1.5">
+                    <a
+                      href={`/api/preview/${resource.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#0d1210] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-200 text-xs font-medium transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.6} />
+                      <span>View</span>
+                    </a>
+                    <a
+                      href={`/api/download/${resource.id}`}
+                      aria-label="Download paper"
+                      title="Download"
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-[#0d1210] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" strokeWidth={1.6} />
+                    </a>
+                    <button
+                      type="button"
+                      disabled={removingId === resource.id}
+                      onClick={() => handleRemoveBookmark(resource.id)}
+                      title="Remove from saved"
+                      aria-label="Remove from saved"
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.6} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

@@ -24,22 +24,22 @@ export default function ExamBlueprintModal({ semester = 1, compact = false }: { 
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-prevu-bg/60 hover:bg-prevu-surface-light/60 border border-prevu-surface-light/70 hover:border-emerald-500/40 text-xs font-semibold text-prevu-text transition-all cursor-pointer group"
+          className="w-full h-8.5 flex items-center justify-between px-2.5 rounded-lg hover:bg-white/[0.035] text-[13px] text-zinc-300 hover:text-white transition-colors cursor-pointer group"
         >
-          <span className="flex items-center gap-2">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
+          <span className="flex items-center gap-2.5">
+            <FileSpreadsheet className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 transition-colors" strokeWidth={1.6} />
             <span>Paper Blueprints</span>
           </span>
-          <span className="text-[10px] font-mono text-emerald-300/80">MST/EST</span>
+          <span className="text-[10px] font-mono text-zinc-500">MST/EST</span>
         </button>
       ) : (
         <Button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="h-10 px-4 rounded-2xl bg-prevu-surface hover:bg-prevu-surface-light border border-prevu-surface-light hover:border-emerald-500/40 text-xs font-bold text-prevu-text shadow-md flex items-center gap-2 transition-all hover:scale-[1.02]"
+          className="h-9 px-3.5 rounded-lg bg-[#0d1210] hover:bg-white/[0.05] border border-white/[0.09] hover:border-emerald-500/35 text-xs font-medium text-zinc-200 flex items-center gap-2 transition-colors"
         >
-          <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-          <span>Question Paper Pattern & Blueprints</span>
+          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.6} />
+          <span>Paper Blueprints</span>
         </Button>
       )}
 

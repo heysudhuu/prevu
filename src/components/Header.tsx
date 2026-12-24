@@ -67,7 +67,7 @@ export default async function Header() {
       <LiveExamRadarRibbon />
 
       {/* 2. MASTER COMPACT HEADER */}
-      <header className="border-b border-[#30363d]/70 bg-[#010409]/92 backdrop-blur-2xl sticky top-0 z-50 shadow-xl shadow-black/60">
+      <header className="border-b border-white/[0.08] bg-black/92 backdrop-blur-2xl sticky top-0 z-50">
         <div className="container mx-auto px-2.5 sm:px-4 max-w-7xl 2xl:max-w-[1720px] h-14 flex items-center justify-between gap-1.5 sm:gap-4">
           
           {/* Brand Logo & Compact Semester Compound: [prevu / Sem 1 ▾] */}

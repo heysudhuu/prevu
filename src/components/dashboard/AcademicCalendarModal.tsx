@@ -24,22 +24,22 @@ export default function AcademicCalendarModal({ semester = 1, compact = false }:
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-prevu-bg/60 hover:bg-prevu-surface-light/60 border border-prevu-surface-light/70 hover:border-purple-500/40 text-xs font-semibold text-prevu-text transition-all cursor-pointer group"
+          className="w-full h-8.5 flex items-center justify-between px-2.5 rounded-lg hover:bg-white/[0.035] text-[13px] text-zinc-300 hover:text-white transition-colors cursor-pointer group"
         >
-          <span className="flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-purple-400 group-hover:scale-110 transition-transform" />
+          <span className="flex items-center gap-2.5">
+            <Calendar className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 transition-colors" strokeWidth={1.6} />
             <span>Academic Calendar</span>
           </span>
-          <span className="text-[10px] font-mono text-purple-300/80">26-27</span>
+          <span className="text-[10px] font-mono tabular-nums text-zinc-500">26-27</span>
         </button>
       ) : (
         <Button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="h-10 px-4 rounded-2xl bg-prevu-surface hover:bg-prevu-surface-light border border-prevu-surface-light hover:border-purple-500/40 text-xs font-bold text-prevu-text shadow-md flex items-center gap-2 transition-all hover:scale-[1.02]"
+          className="h-9 px-3.5 rounded-lg bg-[#0d1210] hover:bg-white/[0.05] border border-white/[0.09] hover:border-emerald-500/35 text-xs font-medium text-zinc-200 flex items-center gap-2 transition-colors"
         >
-          <Calendar className="w-4 h-4 text-purple-400" />
-          <span>Official Academic Calendar (2026-27)</span>
+          <Calendar className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.6} />
+          <span>Academic Calendar (2026-27)</span>
         </Button>
       )}
 
@@ -64,8 +64,8 @@ export default function AcademicCalendarModal({ semester = 1, compact = false }:
               {/* Modal Header */}
               <div className="flex items-center justify-between border-b border-prevu-surface-light/80 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center justify-center">
-                    <Calendar className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 flex items-center justify-center">
+                    <Calendar className="w-4 h-4" strokeWidth={1.6} />
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-prevu-text">Official Chandigarh University Academic Calendar</h2>

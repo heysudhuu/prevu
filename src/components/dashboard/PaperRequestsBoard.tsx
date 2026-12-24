@@ -1,16 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
 import { createPaperRequest } from '@/app/dashboard/actions'
-import { 
-  HelpCircle, 
-  Plus, 
-  UploadCloud, 
-  CheckCircle2, 
-  Loader2, 
-  AlertCircle 
+import {
+  HelpCircle,
+  Plus,
+  UploadCloud,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
+  X
 } from 'lucide-react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -21,20 +20,20 @@ interface PaperRequestsProps {
   autoOpenModal?: boolean
 }
 
-export default function PaperRequestsBoard({ 
+export default function PaperRequestsBoard({
   requests: initialRequests,
-  autoOpenModal = false 
+  autoOpenModal = false
 }: PaperRequestsProps) {
   const [requests] = useState(initialRequests || [])
   const [showModal, setShowModal] = useState(autoOpenModal)
-  
+
   // Form state
   const [subjectName, setSubjectName] = useState('')
   const [examType, setExamType] = useState('MST1')
   const [examYear, setExamYear] = useState<number>(new Date().getFullYear())
   const [semester, setSemester] = useState<number>(1)
   const [note, setNote] = useState('')
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -69,217 +68,214 @@ export default function PaperRequestsBoard({
   }
 
   return (
-    <div className="space-y-6">
-      
-      {/* Header with Request Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-5">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
         <div>
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <span>Missing Paper Requests</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
-              Community Board
+          <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+            <span>Missing paper requests</span>
+            <span className="text-xs font-mono tabular-nums text-emerald-400">
+              {requests.length}
             </span>
           </h3>
-          <p className="text-xs text-prevu-text-muted mt-0.5">
-            Can’t find a past year question paper? Request it here and classmates can upload it for you.
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Request a past paper you cannot find so batchmates can upload it.
           </p>
         </div>
 
-        <Button 
+        <button
+          type="button"
           onClick={() => setShowModal(true)}
-          className="text-xs py-2 px-4 flex items-center gap-1.5 shadow-lg shadow-prevu-accent/20 font-bold"
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041109] text-xs font-semibold transition-colors cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4" /> Request a Missing Paper
-        </Button>
+          <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+          <span>Request paper</span>
+        </button>
       </div>
 
       {/* Request Modal */}
       <AnimatePresence>
         {showModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg"
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 6 }}
+              transition={{ duration: 0.18 }}
+              className="w-full max-w-lg rounded-xl border border-white/[0.1] bg-[#080c0a] shadow-2xl overflow-hidden"
             >
-              <Card className="border-prevu-surface-light bg-prevu-surface shadow-2xl">
-                <CardHeader className="pb-3 border-b border-prevu-surface-light/60">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
-                      <HelpCircle className="w-5 h-5 text-prevu-accent" />
-                      Request a Past Paper
-                    </CardTitle>
-                    <button 
-                      onClick={() => setShowModal(false)}
-                      className="text-xs text-prevu-text-muted hover:text-white cursor-pointer"
+              <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <HelpCircle className="w-4 h-4 text-emerald-400" strokeWidth={1.6} />
+                  <span>Request a past paper</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  aria-label="Close modal"
+                  className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.6} />
+                </button>
+              </div>
+
+              <form id="request-form" onSubmit={handleSubmit} className="p-5 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs text-zinc-400">Subject name</label>
+                  <input
+                    type="text"
+                    value={subjectName}
+                    onChange={e => setSubjectName(e.target.value)}
+                    placeholder="e.g. Operating Systems"
+                    required
+                    className="w-full h-9 px-3 bg-[#0d1210] border border-white/[0.08] focus:border-emerald-500/50 rounded-lg text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs text-zinc-400">Exam type</label>
+                    <select
+                      value={examType}
+                      onChange={e => setExamType(e.target.value)}
+                      className="w-full h-9 px-2.5 bg-[#0d1210] border border-white/[0.08] focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none"
                     >
-                      ✕ Close
-                    </button>
+                      <option value="MST1">MST 1</option>
+                      <option value="MST2">MST 2</option>
+                      <option value="EST">EST</option>
+                    </select>
                   </div>
-                </CardHeader>
 
-                <CardContent className="p-5">
-                  <form id="request-form" onSubmit={handleSubmit} className="space-y-4">
-                    
-                    <div className="space-y-1">
-                      <label className="text-xs text-prevu-text-muted">Subject Name</label>
-                      <input 
-                        type="text"
-                        value={subjectName}
-                        onChange={e => setSubjectName(e.target.value)}
-                        placeholder="e.g. Operating Systems"
-                        required
-                        className="w-full px-3 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/40 focus:outline-none focus:border-prevu-accent"
-                      />
-                    </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs text-zinc-400">Exam year</label>
+                    <input
+                      type="number"
+                      value={examYear}
+                      onChange={e => setExamYear(Number(e.target.value))}
+                      required
+                      min={2018}
+                      max={new Date().getFullYear()}
+                      className="w-full h-9 px-2.5 bg-[#0d1210] border border-white/[0.08] focus:border-emerald-500/50 rounded-lg text-xs text-white font-mono focus:outline-none"
+                    />
+                  </div>
 
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div className="space-y-1">
-                        <label className="text-xs text-prevu-text-muted">Exam Type</label>
-                        <select 
-                          value={examType}
-                          onChange={e => setExamType(e.target.value)}
-                          className="w-full px-2 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text font-medium"
-                        >
-                          <option value="MST1">MST 1</option>
-                          <option value="MST2">MST 2</option>
-                          <option value="EST">EST</option>
-                        </select>
-                      </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs text-zinc-400">Semester</label>
+                    <select
+                      value={semester}
+                      onChange={e => setSemester(Number(e.target.value))}
+                      className="w-full h-9 px-2.5 bg-[#0d1210] border border-white/[0.08] focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
+                        <option key={s} value={s}>Sem {s}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-                      <div className="space-y-1">
-                        <label className="text-xs text-prevu-text-muted">Exam Year</label>
-                        <input 
-                          type="number" 
-                          value={examYear}
-                          onChange={e => setExamYear(Number(e.target.value))}
-                          required
-                          min={2018}
-                          max={new Date().getFullYear()}
-                          className="w-full px-2 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text font-mono"
-                        />
-                      </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs text-zinc-400">Notes (optional)</label>
+                  <textarea
+                    value={note}
+                    onChange={e => setNote(e.target.value)}
+                    placeholder="Set A or regular batch details"
+                    rows={2}
+                    className="w-full px-3 py-2 bg-[#0d1210] border border-white/[0.08] focus:border-emerald-500/50 rounded-lg text-xs text-white placeholder:text-zinc-500 focus:outline-none resize-none"
+                  />
+                </div>
 
-                      <div className="space-y-1">
-                        <label className="text-xs text-prevu-text-muted">Semester</label>
-                        <select 
-                          value={semester}
-                          onChange={e => setSemester(Number(e.target.value))}
-                          className="w-full px-2 py-2.5 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text"
-                        >
-                          {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
-                            <option key={s} value={s}>Sem {s}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
+                {error && (
+                  <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-300 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+                    <span>{error}</span>
+                  </div>
+                )}
 
-                    <div className="space-y-1">
-                      <label className="text-xs text-prevu-text-muted">Specific Requirements (Optional)</label>
-                      <textarea 
-                        value={note}
-                        onChange={e => setNote(e.target.value)}
-                        placeholder="e.g. Looking specifically for Set A or 2023 regular batch question paper"
-                        rows={2}
-                        className="w-full px-3 py-2 bg-prevu-bg border border-prevu-surface-light rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/40 focus:outline-none focus:border-prevu-accent"
-                      />
-                    </div>
+                {success && (
+                  <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs text-emerald-300 flex items-center gap-2 font-medium">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+                    <span>Request posted to the community board</span>
+                  </div>
+                )}
+              </form>
 
-                    {error && (
-                      <div className="p-2.5 bg-red-500/10 border border-red-500/25 rounded-lg text-xs text-red-400 flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 shrink-0" />
-                        <span>{error}</span>
-                      </div>
-                    )}
-
-                    {success && (
-                      <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/25 rounded-lg text-xs text-emerald-400 flex items-center gap-2 font-medium">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>Request posted to the community board! 🎉</span>
-                      </div>
-                    )}
-
-                  </form>
-                </CardContent>
-
-                <CardFooter className="p-5 border-t border-prevu-surface-light/60 flex justify-end gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setShowModal(false)} className="text-xs">
-                    Cancel
-                  </Button>
-                  <Button type="submit" form="request-form" size="sm" disabled={isSubmitting} className="text-xs font-bold">
-                    {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Post Request'}
-                  </Button>
-                </CardFooter>
-              </Card>
+              <div className="px-5 py-3.5 border-t border-white/[0.07] bg-[#0b100e] flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="h-9 px-3.5 rounded-lg bg-transparent hover:bg-white/[0.05] border border-white/[0.09] text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form="request-form"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-[#041109] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Post request'}
+                </button>
+              </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Requests Cards List */}
+      {/* Requests Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {requests.length === 0 ? (
-          <div className="col-span-full p-10 text-center border border-dashed border-prevu-surface-light rounded-3xl bg-prevu-surface/30">
-            <HelpCircle className="w-8 h-8 text-prevu-text-muted/40 mx-auto mb-2" />
-            <h4 className="font-bold text-sm text-white">No Open Requests</h4>
-            <p className="text-xs text-prevu-text-muted mt-1">
-              Have a question paper that is missing? Click above to post a request to your classmates.
+          <div className="col-span-full py-14 px-6 text-center border border-dashed border-white/[0.1] rounded-xl bg-[#080c0a]">
+            <HelpCircle className="w-6 h-6 text-zinc-500 mx-auto mb-2.5" strokeWidth={1.6} />
+            <h4 className="font-semibold text-sm text-white">No open requests</h4>
+            <p className="text-xs text-zinc-400 mt-1">
+              Click above to ask batchmates for a missing question paper.
             </p>
           </div>
         ) : (
           requests.map((req) => (
-            <div 
+            <div
               key={req.id}
-              className="p-4 rounded-2xl bg-prevu-surface/85 border border-prevu-surface-light hover:border-purple-500/40 transition-all flex flex-col justify-between shadow-lg space-y-3"
+              className="p-4 rounded-xl bg-black/35 backdrop-blur-xl border border-white/[0.08] hover:border-emerald-500/35 transition-colors flex flex-col justify-between gap-4"
             >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-purple-500/15 text-purple-300 border border-purple-500/25">
-                    {req.exam_type} • {req.exam_year}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    {req.exam_type} · {req.exam_year}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                    🔥 +50 Karma
+                  <span className="font-mono text-[11px] text-zinc-400">
+                    +50 karma
                   </span>
                 </div>
 
-                <h4 className="font-bold text-sm text-white">
+                <h4 className="font-medium text-sm text-zinc-100 leading-snug">
                   {req.subject_name}
                 </h4>
 
                 {req.note && (
-                  <p className="text-xs text-prevu-text-muted mt-1.5 italic bg-prevu-bg/70 p-2 rounded-lg border border-prevu-surface-light/40">
-                    &ldquo;{req.note}&rdquo;
+                  <p className="text-xs text-zinc-400 bg-[#0d1210] px-2.5 py-2 rounded-lg border border-white/[0.05] leading-relaxed">
+                    {req.note}
                   </p>
                 )}
 
-                <div className="flex items-center justify-between text-[11px] text-prevu-text-muted mt-2">
-                  <span>
-                    Requested by: <strong className="text-prevu-text">@{req.users?.username || 'student'}</strong>
-                  </span>
-                  <span className="text-[10px] font-mono text-prevu-accent font-semibold">
-                    Sem {req.semester}
-                  </span>
+                <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-0.5">
+                  <span className="font-mono">@{req.users?.username || 'student'}</span>
+                  <span className="font-mono text-zinc-400">Sem {req.semester}</span>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-prevu-surface-light/60">
-                <Button 
-                  size="sm" 
-                  className="w-full text-xs h-8 bg-gradient-to-r from-purple-600/30 to-prevu-accent/30 hover:from-purple-600/50 hover:to-prevu-accent/50 text-white border border-purple-500/40 flex items-center justify-center gap-1.5 font-bold shadow-sm"
-                  asChild
+              <div className="pt-3 border-t border-white/[0.06]">
+                <Link
+                  href={`/upload?subject=${encodeURIComponent(req.subject_name)}&type=${req.exam_type}&sem=${req.semester}&year=${Math.ceil(req.semester / 2)}`}
+                  className="w-full h-8 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/20 text-emerald-300 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Link href={`/upload?subject=${encodeURIComponent(req.subject_name)}&type=${req.exam_type}&sem=${req.semester}&year=${Math.ceil(req.semester / 2)}`}>
-                    <UploadCloud className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Upload &amp; Claim Bounty</span>
-                  </Link>
-                </Button>
+                  <UploadCloud className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  <span>Upload and claim</span>
+                </Link>
               </div>
             </div>
           ))
         )}
       </div>
-
     </div>
   )
 }

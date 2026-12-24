@@ -106,80 +106,74 @@ export function AdminHeader({
   }, [])
 
   return (
-    <header className="sticky top-0 z-20 h-16 border-b border-white/[0.07] bg-[#07090e]/80 backdrop-blur-xl flex items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-20 h-14 border-b border-white/[0.07] bg-[#07090e]/85 backdrop-blur-xl flex items-center justify-between gap-3 px-4 sm:px-6">
       {/* Left: Mobile trigger & Breadcrumb */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 min-w-0">
         <button
           onClick={onOpenMobileSidebar}
-          className="md:hidden p-2 rounded-xl text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light transition-colors"
+          className="md:hidden p-1.5 rounded-lg text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light transition-colors shrink-0"
           aria-label="Open navigation sidebar"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
           <Link
             href="/admin/dashboard"
-            className="text-prevu-text-muted hover:text-prevu-text transition-colors font-medium flex items-center gap-1.5"
+            className="text-prevu-text-muted hover:text-prevu-text transition-colors font-medium flex items-center gap-1.5 shrink-0"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Admin</span>
+            <span className="hidden sm:inline">Admin</span>
           </Link>
-          <ChevronRight className="w-3 h-3 text-prevu-text-muted/60" />
-          <span className="font-semibold text-prevu-text capitalize">
+          <ChevronRight className="w-3 h-3 text-prevu-text-muted/60 shrink-0 hidden sm:inline" />
+          <span className="font-semibold text-prevu-text capitalize truncate">
             {currentModule.replace('-', ' ')}
           </span>
-          <span className="hidden sm:inline text-prevu-text-muted/60">•</span>
-          <span className="hidden sm:inline text-prevu-text-muted text-[11px]">
+          <span className="hidden xl:inline text-prevu-text-muted/40">·</span>
+          <span className="hidden xl:inline text-prevu-text-muted text-[11px] truncate">
             {moduleTitle}
           </span>
         </nav>
       </div>
 
-      {/* Right: ⌘K trigger, operational indicator, actions */}
-      <div className="flex items-center gap-3">
+      {/* Right: ⌘K trigger, live badge, actions */}
+      <div className="flex items-center gap-2 shrink-0">
         {/* Global ⌘K Search Button */}
         <button
           onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/50 border border-white/[0.08] text-xs text-zinc-400 hover:text-white hover:border-emerald-500/40 transition-all shadow-sm group"
+          className="flex items-center gap-2 px-2.5 py-1.5 h-8 rounded-lg bg-black/50 border border-white/[0.08] text-xs text-zinc-400 hover:text-white hover:border-emerald-500/40 transition-all shadow-sm group"
         >
           <Search className="w-3.5 h-3.5 text-zinc-500 group-hover:text-emerald-400 transition-colors" />
-          <span className="hidden md:inline text-xs">Search vault, users, codes...</span>
-          <span className="md:hidden text-xs">Search...</span>
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-prevu-surface border border-prevu-surface-light text-prevu-text-muted rounded">
-            <Command className="w-2.5 h-2.5" /> K
+          <span className="hidden lg:inline text-xs">Search vault, users...</span>
+          <span className="lg:hidden hidden sm:inline text-xs">Search...</span>
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-prevu-surface border border-prevu-surface-light text-prevu-text-muted rounded leading-none">
+            <Command className="w-2.5 h-2.5" />K
           </kbd>
         </button>
 
         {/* Live Active Viewers Counter (Admin Only) */}
         <Link
           href="/admin/analytics"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-semibold text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer shadow-sm"
+          className="flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-semibold text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer shrink-0"
           title="Live visitors watching website right now. Click for detailed analytics."
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
           <span>{liveCount !== null ? `${liveCount} Live` : 'Live'}</span>
         </Link>
 
-        {/* Operational Indicator */}
-        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-300">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Operational</span>
-        </div>
-
         {/* Quick Add Shortcuts */}
         <div className="hidden xl:flex items-center gap-1.5">
           <Link
             href="/admin/academic"
-            className="h-8 px-2.5 rounded-xl bg-black/50 border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white hover:border-emerald-500/40 transition-colors flex items-center gap-1.5"
+            className="h-8 px-2.5 rounded-lg bg-black/50 border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white hover:border-emerald-500/40 transition-colors flex items-center gap-1.5"
             title="Add or edit curriculum subjects"
           >
             <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
-            <span>+ Subject</span>
+            <span>Subject</span>
           </Link>
           <Link
             href="/admin/cbt-manager"
-            className="h-8 px-2.5 rounded-xl bg-black/50 border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white hover:border-emerald-500/40 transition-colors flex items-center gap-1.5"
+            className="h-8 px-2.5 rounded-lg bg-black/50 border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white hover:border-emerald-500/40 transition-colors flex items-center gap-1.5"
             title="Manage CBT Arena subjects & MCQs"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
@@ -193,7 +187,7 @@ export function AdminHeader({
             type="button"
             onClick={() => setBellOpen(prev => !prev)}
             aria-label="Admin notifications"
-            className="relative h-8 w-8 rounded-xl bg-black/50 border border-white/[0.08] hover:border-emerald-500/40 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="relative h-8 w-8 rounded-lg bg-black/50 border border-white/[0.08] hover:border-emerald-500/40 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <Bell className="w-3.5 h-3.5" />
             {totalNotifications > 0 && (
@@ -204,7 +198,7 @@ export function AdminHeader({
           </button>
 
           {bellOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#070a0d]/98 border border-white/[0.1] backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+            <div className="absolute right-0 mt-2 w-64 rounded-xl bg-[#070a0d]/98 border border-white/[0.1] backdrop-blur-xl shadow-2xl overflow-hidden z-50">
               <div className="px-3.5 py-2.5 border-b border-white/[0.07] flex items-center justify-between">
                 <span className="text-xs font-bold text-white">Action Queue</span>
                 <span className="text-[10px] font-mono text-emerald-400">
@@ -217,7 +211,7 @@ export function AdminHeader({
                     key={item.href}
                     href={item.href}
                     onClick={() => setBellOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
                   >
                     <span>{item.label}</span>
                     <span
@@ -241,7 +235,7 @@ export function AdminHeader({
             onClick={onOpenShortcuts}
             title="Keyboard shortcuts (?)"
             aria-label="Open keyboard shortcuts guide"
-            className="hidden sm:flex h-8 w-8 rounded-xl bg-black/50 border border-white/[0.08] hover:border-emerald-500/40 text-zinc-400 hover:text-white items-center justify-center transition-colors cursor-pointer"
+            className="hidden sm:flex h-8 w-8 rounded-lg bg-black/50 border border-white/[0.08] hover:border-emerald-500/40 text-zinc-400 hover:text-white items-center justify-center transition-colors cursor-pointer"
           >
             <Keyboard className="w-3.5 h-3.5" />
           </button>
@@ -250,7 +244,7 @@ export function AdminHeader({
         {/* Quick Upload Button */}
         <Button
           size="sm"
-          className="h-8 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm shadow-emerald-900/40 flex items-center gap-1.5"
+          className="h-8 px-3 text-xs font-semibold bg-[#238636] hover:bg-[#2ea043] text-white rounded-lg shadow-sm flex items-center gap-1.5"
           asChild
         >
           <Link href="/upload">

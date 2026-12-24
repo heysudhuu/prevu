@@ -90,33 +90,31 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
         : examName
 
     return (
-      <Card
-        className={`w-full flex flex-col justify-between h-full group transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:-translate-y-1 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-prevu-surface/85 border border-prevu-surface-light/90 hover:border-prevu-accent/45 rounded-xl ${
-          isAdmin ? 'hover:shadow-lg hover:shadow-purple-500/10' : 'hover:shadow-lg hover:shadow-black/30'
-        }`}
-      >
+    <Card
+      className="w-full flex flex-col justify-between h-full group transition-[transform,border-color] duration-200 hover:-translate-y-0.5 bg-black/35 backdrop-blur-xl border border-white/[0.08] hover:border-emerald-500/35 rounded-xl shadow-none"
+    >
         <div className="p-3.5 pb-2.5 space-y-2">
           {/* Top row: single-line badge + year + quick actions */}
           <div className="flex items-center justify-between gap-2 min-h-[24px]">
             <div className="flex items-center gap-1.5 min-w-0">
               {isYouTube ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap bg-red-500/12 text-red-300 border border-red-500/25">
-                  <Play className="w-3 h-3 text-red-400 fill-red-400/30 shrink-0" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium whitespace-nowrap bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  <Play className="w-3 h-3 text-emerald-400 shrink-0" />
                   {compactPrimaryLabel}
                 </span>
               ) : isGDrive ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap bg-emerald-500/12 text-emerald-300 border border-emerald-500/25">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium whitespace-nowrap bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                   <FolderOpen className="w-3 h-3 text-emerald-400 shrink-0" />
                   {compactPrimaryLabel}
                 </span>
               ) : (
-                <Badge variant={examBadgeVariant} className="text-[11px] px-2 py-0.5 whitespace-nowrap">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium whitespace-nowrap bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                   {compactPrimaryLabel}
-                </Badge>
+                </span>
               )}
 
               {!isYouTube && !isGDrive && resource.exam_year && (
-                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-prevu-bg/90 border border-prevu-surface-light text-prevu-text-muted whitespace-nowrap">
+                <span className="text-[11px] font-mono tabular-nums text-zinc-500 whitespace-nowrap">
                   {resource.exam_year}
                 </span>
               )}
@@ -222,16 +220,16 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
             </div>
 
             {/* Uploaded By */}
-            <div className="flex items-center gap-1.5 text-[11px] text-prevu-text-muted truncate">
+            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 truncate">
               {isAdmin ? (
-                <span className="inline-flex items-center gap-1 font-semibold text-purple-300 truncate">
-                  <ShieldCheck className="w-3 h-3 shrink-0 text-purple-400" />
-                  <span>Uploaded by Prevu Team</span>
+                <span className="inline-flex items-center gap-1 text-zinc-300 truncate">
+                  <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-400/80" strokeWidth={1.6} />
+                  <span>Prevu Official</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 truncate">
+                <span className="inline-flex items-center gap-1 truncate font-mono text-[10px]">
                   <span className="truncate">
-                    Uploaded by @{resource.users?.username || resource.users?.name || 'student'}
+                    @{resource.users?.username || resource.users?.name || 'student'}
                   </span>
                   {isVerified && (
                     <CheckCircle className="w-3 h-3 text-emerald-400 shrink-0" aria-label="CU Verified Student" />
@@ -288,20 +286,16 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
   }
 
   return (
-    <Card className={`w-full flex flex-col h-full group transition-all duration-300 card-hover-lift bg-prevu-surface/90 border border-prevu-surface-light hover:border-prevu-accent/50 ${
-      isAdmin 
-        ? 'hover:shadow-xl hover:shadow-purple-500/15' 
-        : 'hover:shadow-xl hover:shadow-prevu-accent/10'
-    }`}>
-      <div className="flex flex-col flex-none p-3 pb-1.5">
-        {/* Top Header: Single-Line Badges & Quick Action Icons (locked baseline across rows) */}
-        <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[24px]">
+    <Card className="w-full flex flex-col h-full group transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 bg-black/35 backdrop-blur-xl border border-white/[0.08] hover:border-emerald-500/35 rounded-xl shadow-none">
+      <div className="flex flex-col flex-none p-3 pb-2">
+        {/* Top Header: Single-Line Badges & Quick Action Icons */}
+        <div className="flex items-center justify-between gap-2 mb-2 min-h-[24px]">
           <div className="flex items-center gap-1.5 flex-nowrap overflow-hidden min-w-0">
-            <Badge variant={examBadgeVariant} className="shrink-0">
+            <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
               {isYouTube ? 'YouTube' : isGDrive ? 'Drive' : examName}
-            </Badge>
+            </span>
 
-            <span className="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded-md bg-prevu-bg border border-prevu-surface-light text-prevu-text-muted">
+            <span className="shrink-0 text-[10px] font-mono tabular-nums text-zinc-500">
               {resource.exam_year}
             </span>
           </div>
@@ -321,25 +315,22 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
               href={externalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block relative aspect-video w-full rounded-lg overflow-hidden border border-prevu-surface-light/80 bg-[#0d1117] mb-2 group/thumb"
+              className="block relative aspect-video w-full rounded-lg overflow-hidden border border-white/[0.07] bg-[#0b100e] mb-2.5 group/thumb"
             >
               <YouTubeThumbnail
                 src={ytThumbUrl}
                 alt={displayTitle}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-11 h-11 rounded-full bg-red-600/90 group-hover/thumb:bg-red-500 text-white flex items-center justify-center shadow-lg shadow-black/50 transition-transform duration-200 group-hover/thumb:scale-110">
-                  <Play className="w-5 h-5 fill-white ml-0.5" />
+                <div className="w-10 h-10 rounded-full bg-black/75 border border-white/20 group-hover/thumb:border-emerald-400/60 group-hover/thumb:bg-emerald-500 text-white group-hover/thumb:text-[#041109] flex items-center justify-center shadow-lg transition-colors duration-200">
+                  <Play className="w-4 h-4 fill-current ml-0.5" />
                 </div>
               </div>
-              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-mono font-bold text-white uppercase tracking-wider">
+              <div className="absolute bottom-2 left-2">
+                <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-mono text-zinc-200">
                   {isYtPlaylist ? 'Playlist' : 'Lecture'}
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-red-600/85 text-[9px] font-mono font-bold text-white">
-                  YouTube
                 </span>
               </div>
             </a>
@@ -348,7 +339,7 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
               href={externalUrl || (isLocalStaticPdf ? resource.file_path : `/paper/${resource.id}`)}
               target={externalUrl || isLocalStaticPdf ? '_blank' : undefined}
               rel={externalUrl || isLocalStaticPdf ? 'noopener noreferrer' : undefined}
-              className="block mb-2 group/thumb"
+              className="block mb-2.5 group/thumb"
             >
               <DocumentThumbnail
                 resourceId={resource.id}
@@ -366,11 +357,11 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
           )
         )}
 
-        <CardTitle className="text-[13px] sm:text-sm font-bold line-clamp-1 text-white group-hover:text-emerald-300 transition-colors leading-snug">
+        <CardTitle className="text-[13px] sm:text-sm font-medium line-clamp-1 text-zinc-100 group-hover:text-white transition-colors leading-snug">
           {externalUrl ? (
             <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1.5">
-              <span>{displayTitle}</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
+              <span className="truncate">{displayTitle}</span>
+              <ExternalLink className="w-3 h-3 shrink-0 text-zinc-500" />
             </a>
           ) : (
             <Link href={`/paper/${resource.id}`} className="hover:underline">
@@ -379,94 +370,84 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
           )}
         </CardTitle>
 
-        {/* Code & Semester Pill */}
-        <div className="flex items-center gap-1.5 mt-1">
-          <Link 
+        {/* Code & Semester Meta */}
+        <div className="flex items-center gap-1.5 mt-1 min-w-0">
+          <Link
             href={subjectUrl}
-            className="text-[10px] font-mono font-bold text-prevu-accent bg-prevu-accent/10 hover:bg-prevu-accent/20 px-2 py-0.5 rounded border border-prevu-accent/25 transition-colors"
+            className="text-[11px] font-mono text-emerald-400/90 hover:text-emerald-300 hover:underline transition-colors shrink-0"
           >
             {resource.subjects?.code || 'CSE'}
           </Link>
-          <span className="text-[11px] font-mono text-prevu-text-muted">
+          <span className="text-zinc-700 text-[10px]">/</span>
+          <span className="text-[11px] font-mono tabular-nums text-zinc-500 shrink-0">
             Sem {resource.subjects?.semester || 1}
           </span>
           {resource.subjects?.name && displayTitle !== resource.subjects.name && (
-            <span className="text-[10px] text-zinc-400 truncate max-w-[140px]" title={resource.subjects.name}>
-              {resource.subjects.name}
-            </span>
-          )}
-          {resource.channel_name && (
-            <span className="text-[10px] font-mono text-red-300 bg-red-500/10 px-1.5 py-0.5 rounded border border-red-500/20 truncate max-w-[120px]">
-              {resource.channel_name}
+            <span className="text-[11px] text-zinc-500 truncate">
+              · {resource.subjects.name}
             </span>
           )}
         </div>
       </div>
-      
-      <div className="flex-1 flex flex-col justify-end px-3 pt-1 pb-1.5">
-        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-prevu-surface-light/50 text-xs text-prevu-text-muted">
-          <div className="flex items-center gap-1.5 truncate text-[11px]">
+
+      <div className="flex-1 flex flex-col justify-end px-3 pt-1 pb-2">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-zinc-500">
+          <div className="flex items-center gap-1.5 truncate">
             {isAdmin ? (
-              <span className="inline-flex items-center gap-1.5 truncate">
-                <span className="font-semibold text-purple-300 truncate">Prevu Team</span>
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/35 shrink-0">
-                  <ShieldCheck className="w-2.5 h-2.5" /> Official
-                </span>
+              <span className="inline-flex items-center gap-1 truncate">
+                <ShieldCheck className="w-3 h-3 text-emerald-400/80 shrink-0" strokeWidth={1.6} />
+                <span className="text-zinc-300 truncate">Prevu Official</span>
               </span>
             ) : (
-              <span className="truncate">
-                By @{resource.users?.username || resource.users?.name || 'student'}
+              <span className="truncate font-mono text-[10px]">
+                @{resource.users?.username || resource.users?.name || 'student'}
               </span>
             )}
 
             {isVerified && !isAdmin && (
               <span className="inline-flex items-center text-emerald-400 shrink-0" title="CU Verified Student">
-                <CheckCircle className="w-3.5 h-3.5" />
-              </span>
-            )}
-
-            {!isAdmin && (
-              <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0" title="Verified Peer Collaborator">
-                ★ Contributor
+                <CheckCircle className="w-3 h-3" strokeWidth={1.6} />
               </span>
             )}
           </div>
 
-          <span className="text-[10px] text-prevu-text-muted font-mono shrink-0 flex items-center gap-1">
+          <span className="text-[10px] text-zinc-500 font-mono shrink-0 flex items-center gap-1">
             {isGDrive ? (
-              <span className="text-emerald-400 font-bold">Drive Link</span>
+              <span>Drive</span>
             ) : isYouTube ? (
-              <span className="text-red-400 font-bold">YouTube</span>
+              <span>Video</span>
             ) : (
               <>
-                <FileText className="w-3 h-3 text-prevu-text-muted" />
-                <span>PDF</span>
+                <FileText className="w-3 h-3" strokeWidth={1.5} />
+                <span>{docFormatLabel}</span>
               </>
             )}
           </span>
         </div>
       </div>
-      
-      <div className="flex-none flex items-center p-3 pt-1.5 gap-2">
+
+      <div className="flex-none flex items-center p-3 pt-1 gap-2">
         {isGDrive && externalUrl ? (
           <ExternalResourceButton
             resource={resource}
             type="gdrive"
             url={externalUrl}
+            className="w-full !bg-none !bg-emerald-500/10 hover:!bg-emerald-500/15 !text-emerald-300 border border-emerald-500/20 !shadow-none h-8 text-xs font-medium"
           />
         ) : isYouTube && externalUrl ? (
           <ExternalResourceButton
             resource={resource}
             type="youtube"
             url={externalUrl}
+            className="w-full !bg-none !bg-[#0d1210] hover:!bg-white/[0.06] !text-zinc-100 border border-white/[0.09] hover:border-emerald-500/35 !shadow-none h-8 text-xs font-medium"
           />
         ) : (
           <>
-            <PreviewButton 
-              resource={resource} 
+            <PreviewButton
+              resource={resource}
               variant="secondary"
               label="Preview"
-              className="flex-1 h-8 text-[11px] font-semibold border border-prevu-surface-light hover:border-prevu-accent/50 hover:bg-prevu-surface-elevated transition-all"
+              className="flex-1 h-8 text-xs font-medium bg-[#0d1210] hover:bg-white/[0.06] border border-white/[0.08] hover:border-emerald-500/35 text-zinc-200 transition-colors"
             />
             <DownloadButtonWithProgress
               resourceId={resource.id}
@@ -478,7 +459,7 @@ export function ResourceCard({ resource, isBookmarked = false, initialUpvoted = 
               })}
               variant="outline"
               size="sm"
-              className="flex-1 h-8 text-[11px] border-prevu-surface-light hover:border-prevu-accent/40 font-semibold"
+              className="flex-1 h-8 text-xs bg-transparent hover:bg-emerald-500/10 border border-white/[0.08] hover:border-emerald-500/35 text-zinc-200 hover:text-emerald-300 font-medium transition-colors"
             />
           </>
         )}

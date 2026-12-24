@@ -10,7 +10,6 @@ import StudentDashboardTabs from '@/components/dashboard/StudentDashboardTabs'
 import WelcomeFamilyModal from '@/components/dashboard/WelcomeFamilyModal'
 import DashboardWelcomeBanner from '@/components/dashboard/DashboardWelcomeBanner'
 import DashboardHero from '@/components/dashboard/DashboardHero'
-import DashboardDock from '@/components/dashboard/DashboardDock'
 import ScrollProgressBar from '@/components/ui/kinetic/ScrollProgressBar'
 
 export const dynamic = 'force-dynamic'
@@ -122,11 +121,26 @@ export default async function StudentDashboardPage({
     .limit(12)
 
   return (
-    <div className="min-h-screen bg-prevu-bg text-prevu-text flex flex-col pb-28 overflow-x-clip">
+    <div className="relative min-h-screen bg-black text-zinc-100 flex flex-col overflow-x-clip">
+      {/* Ambient Emerald-to-Black Atmospheric Fade & Masked Dot Grid */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_65%_55%_at_50%_-10%,rgba(16,185,129,0.14),transparent_72%)]" />
+        <div className="absolute -top-24 right-[10%] h-72 w-72 rounded-full bg-emerald-500/[0.05] blur-[100px]" />
+        <div
+          className="absolute inset-x-0 top-0 h-[420px] opacity-[0.22]"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(16,185,129,0.35) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent)'
+          }}
+        />
+      </div>
+
       <ScrollProgressBar />
       <Header />
 
-      <main className="flex-1 container mx-auto px-4 py-8 max-w-7xl space-y-8">
+      <main className="relative z-10 flex-1 container mx-auto px-4 py-6 max-w-7xl space-y-6">
         
         {/* Zone A: Hero Command Center (Welcome + Actions + Animated Stat Counters) */}
         <DashboardHero
@@ -159,10 +173,30 @@ export default async function StudentDashboardPage({
           initialAction={targetAction}
         />
 
-        {/* macOS-style Quick-Launch Dock */}
-        <DashboardDock />
-
       </main>
+
+      {/* Modern Minimal Black & Green Dashboard Footer */}
+      <footer className="relative z-10 mt-14 border-t border-white/[0.06] bg-gradient-to-b from-black to-[#030705]">
+        <div className="container mx-auto px-4 max-w-7xl py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono font-bold tracking-tight text-white">
+              PRE<span className="text-emerald-400">VU_</span>
+            </span>
+            <span className="text-zinc-700">·</span>
+            <span>Chandigarh University student workspace</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <a href="/browse" className="hover:text-emerald-300 transition-colors">Archive</a>
+            <a href="/cbt" className="hover:text-emerald-300 transition-colors">CBT Arena</a>
+            <a href="/contacts" className="hover:text-emerald-300 transition-colors">CU Contacts</a>
+            <a href="/support" className="text-emerald-400/90 hover:text-emerald-300 transition-colors">Buy Prevu a Chai</a>
+            <a href="mailto:prevucu@gmail.com" className="font-mono text-[11px] hover:text-zinc-300 transition-colors">
+              prevucu@gmail.com
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

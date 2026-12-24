@@ -163,26 +163,20 @@ export default function DocumentThumbnail({
     return (
       <div
         ref={containerRef}
-        className="relative aspect-video w-full rounded-lg overflow-hidden border border-prevu-surface-light bg-gradient-to-br from-[#0f171e] via-[#10161d] to-[#0a0f14] p-3"
+        className="relative aspect-video w-full rounded-lg overflow-hidden border border-white/[0.08] bg-[#040705] p-3"
       >
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:12px_12px]" />
-        <div className="relative h-full w-full rounded-md border border-white/10 bg-prevu-bg/85 p-2.5 flex flex-col justify-between shadow-inner">
+        <div className="absolute inset-0 opacity-[0.14] bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:12px_12px]" />
+        <div className="relative h-full w-full rounded-md border border-emerald-500/15 bg-black/80 p-2.5 flex flex-col justify-between shadow-inner">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-mono font-bold text-emerald-400">
+            <span className="text-[10px] font-mono font-semibold text-emerald-400">
               {subjectCode || 'PREVU'}
             </span>
-            <span
-              className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border ${
-                isGDrive
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                  : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-              }`}
-            >
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
               {docFormatLabel}
             </span>
           </div>
 
-          <div className="my-auto py-1 flex items-center justify-center gap-2 opacity-80">
+          <div className="my-auto py-1 flex items-center justify-center gap-2 opacity-85">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/prevu-icon.svg"
@@ -190,11 +184,11 @@ export default function DocumentThumbnail({
               className="w-7 h-7 rounded-md shrink-0"
             />
             <span className="font-mono text-sm font-black tracking-tight text-white">
-              PRE<span className="text-[#10b981]">VU_</span>
+              PRE<span className="text-emerald-400">VU_</span>
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[9px] font-mono text-prevu-text-muted">
+          <div className="flex items-center justify-between text-[9px] font-mono text-zinc-500">
             <span className="truncate">{examName}</span>
             <span>Sem {semester || 1}</span>
           </div>

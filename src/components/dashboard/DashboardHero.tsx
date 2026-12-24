@@ -1,38 +1,25 @@
 'use client'
 
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import gsap from 'gsap'
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useMotionTemplate,
-  useReducedMotion
-} from 'framer-motion'
-import BorderBeam from '@/components/ui/kinetic/BorderBeam'
+import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion'
 import {
   Upload,
   Search,
-  User,
   ShieldCheck,
-  CheckCircle,
-  GraduationCap,
-  FileText,
-  Bookmark,
-  Zap,
-  HelpCircle,
-  Sparkles,
-  ArrowUpRight
+  CheckCircle2,
+  ArrowUpRight,
+  User
 } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
 import type { DashboardTabType } from './DashboardSideRail'
+import AuroraShader from '@/components/ui/kinetic/AuroraShader'
+import BorderBeam from '@/components/ui/kinetic/BorderBeam'
+import DecryptedText from '@/components/ui/kinetic/DecryptedText'
 
-// ─── Animated Number Counter ───────────────────────────────────────
 function AnimatedCounter({ value }: { value: number }) {
   const [display, setDisplay] = useState(value)
-  const mv = useMotionValue(0)
-  const spring = useSpring(mv, { stiffness: 90, damping: 20 })
+  const mv = useMotionValue(value)
+  const spring = useSpring(mv, { stiffness: 120, damping: 24 })
   const prefersReduced = useReducedMotion()
 
   useEffect(() => {
@@ -49,26 +36,9 @@ function AnimatedCounter({ value }: { value: number }) {
     return unsub
   }, [spring, prefersReduced])
 
-  return <span>{display}</span>
+  return <span className="tabular-nums">{display}</span>
 }
 
-// ─── Stagger Variants ──────────────────────────────────────────────
-const staggerContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06, delayChildren: 0.14 } }
-}
-
-const fadeUpItem = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: 'spring' as const, stiffness: 320, damping: 24 }
-  }
-}
-
-// ─── Types ─────────────────────────────────────────────────────────
 interface DashboardHeroProps {
   userProfile: {
     name?: string
@@ -92,334 +62,225 @@ interface DashboardHeroProps {
 }
 
 export default function DashboardHero({ userProfile, isAdmin, stats }: DashboardHeroProps) {
-  const prefersReduced = useReducedMotion()
-  const heroContainerRef = useRef<HTMLElement>(null)
-
-  // GSAP entrance timeline choreography for hero typography & action strip
-  useEffect(() => {
-    if (prefersReduced || !heroContainerRef.current) return
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.gsap-hero-stagger',
-        { y: 12, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.065,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity'
-        }
-      )
-    }, heroContainerRef)
-
-    return () => ctx.revert()
-  }, [prefersReduced])
-
-  // Cursor spotlight tracking across the hero surface
-  const mouseX = useMotionValue(-400)
-  const mouseY = useMotionValue(-400)
-  const spotlightBackground = useMotionTemplate`radial-gradient(520px circle at ${mouseX}px ${mouseY}px, rgba(56, 189, 248, 0.09), rgba(35, 134, 54, 0.06) 40%, transparent 75%)`
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    mouseX.set(e.clientX - rect.left)
-    mouseY.set(e.clientY - rect.top)
-  }
-
-  const handleMouseLeave = () => {
-    mouseX.set(-400)
-    mouseY.set(-400)
-  }
-
   const jumpToWorkspaceTab = (tab: DashboardTabType) => {
     if (typeof window === 'undefined') return
     window.dispatchEvent(new CustomEvent('prevu-switch-tab', { detail: tab }))
     document.getElementById('workspace-zone')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const statCards: {
+  const statItems: {
     label: string
     value: number
-    color: string
-    barColor: string
-    glowBorder: string
-    iconBg: string
     sub: string
-    subColor: string
     targetTab: DashboardTabType
-    icon: React.ComponentType<{ className?: string }>
+    highlight?: boolean
   }[] = [
     {
-      label: 'My Contributions',
+      label: 'Contributions',
       value: stats.contributions,
-      color: 'text-white',
-      barColor: 'bg-prevu-accent',
-      glowBorder: 'hover:border-prevu-accent/50',
-      iconBg: 'bg-prevu-accent/15 text-prevu-accent border-prevu-accent/25',
       sub: 'Uploaded papers',
-      subColor: 'text-prevu-accent',
-      targetTab: 'my-uploads',
-      icon: Upload
+      targetTab: 'my-uploads'
     },
     {
-      label: 'Saved Papers',
+      label: 'Saved papers',
       value: stats.saved,
-      color: 'text-amber-400',
-      barColor: 'bg-amber-400',
-      glowBorder: 'hover:border-amber-400/50',
-      iconBg: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
-      sub: 'Quick revision hub',
-      subColor: 'text-amber-400/80',
-      targetTab: 'saved',
-      icon: Bookmark
+      sub: 'Bookmarks',
+      targetTab: 'saved'
     },
     {
-      label: 'CBT Mock Exams',
+      label: 'CBT mocks',
       value: stats.cbtMocks,
-      color: 'text-cyan-400',
-      barColor: 'bg-cyan-400',
-      glowBorder: 'hover:border-cyan-400/50',
-      iconBg: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25',
-      sub: 'Tests attempted',
-      subColor: 'text-cyan-400/80',
-      targetTab: 'cbt-history',
-      icon: Zap
+      sub: 'Attempts logged',
+      targetTab: 'cbt-history'
     },
     {
-      label: 'Community Requests',
+      label: 'Requests',
       value: stats.requests,
-      color: 'text-purple-400',
-      barColor: 'bg-purple-400',
-      glowBorder: 'hover:border-purple-400/50',
-      iconBg: 'bg-purple-500/15 text-purple-400 border-purple-500/25',
-      sub: 'Peer study requests',
-      subColor: 'text-purple-400/80',
-      targetTab: 'requests',
-      icon: HelpCircle
+      sub: 'Open paper asks',
+      targetTab: 'requests'
     },
     {
-      label: 'Approved & Live',
+      label: 'Approved live',
       value: stats.approved,
-      color: 'text-emerald-400',
-      barColor: 'bg-emerald-400',
-      glowBorder: 'hover:border-emerald-400/50',
-      iconBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
-      sub: 'Helping students',
-      subColor: 'text-emerald-400/80',
+      sub: 'Published in vault',
       targetTab: 'browse',
-      icon: FileText
+      highlight: true
     }
   ]
 
-  const maxBarRef = Math.max(10, stats.contributions, stats.saved, stats.cbtMocks, stats.requests, stats.approved)
-
   return (
     <motion.section
-      ref={heroContainerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="relative p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-prevu-surface via-prevu-surface/95 to-prevu-bg border border-prevu-surface-light/90 shadow-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] overflow-hidden group/hero"
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-black/35 backdrop-blur-2xl p-4 sm:p-5 space-y-5 shadow-[0_20px_60px_-30px_rgba(16,185,129,0.25)]"
     >
-      {/* 21st.dev Animated Perimeter Light Beam */}
-      {!prefersReduced && (
-        <BorderBeam duration={9} colorFrom="#38bdf8" colorTo="#238636" borderWidth={1.5} />
-      )}
-      {/* Subtle Architectural Dot-Grid Texture */}
-      <div
-        className="absolute inset-0 opacity-[0.18] pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-          maskImage: 'radial-gradient(ellipse 85% 75% at 50% 20%, black 35%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 85% 75% at 50% 20%, black 35%, transparent 100%)'
-        }}
+      {/* Real WebGL Aurora Shader Backdrop (subtle black & emerald) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl opacity-55">
+        <AuroraShader opacity={0.42} speed={0.75} />
+      </div>
+
+      {/* Orbiting Emerald Perimeter Light Beam */}
+      <BorderBeam duration={10} colorFrom="#10b981" colorTo="#34d399" borderWidth={1.25} />
+
+      {/* Top Emerald Hairline Sheen + Animated Scan Beam */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/45 to-transparent" />
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '-100%' }}
+        animate={{ x: '200%' }}
+        transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 3.5, ease: 'easeInOut' }}
+        className="pointer-events-none absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r from-transparent via-emerald-300 to-transparent opacity-90"
+      />
+      {/* Subtle Internal Radial Glow */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: [0.65, 1, 0.65], scale: [1, 1.04, 1] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -top-24 left-12 h-56 w-80 rounded-full bg-emerald-500/[0.1] blur-3xl"
       />
 
-      {/* Interactive Cursor Spotlight */}
-      {!prefersReduced && (
-        <motion.div
-          className="absolute inset-0 pointer-events-none opacity-0 group-hover/hero:opacity-100 transition-opacity duration-300"
-          style={{ background: spotlightBackground }}
-        />
-      )}
-
-      {/* Ambient Glow Orbs */}
-      <div className="absolute -top-12 -right-12 w-80 h-80 bg-prevu-accent/15 blur-[100px] rounded-full pointer-events-none animate-gradient-shift" />
-      <div className="absolute -bottom-16 -left-12 w-64 h-64 bg-purple-600/12 blur-[90px] rounded-full pointer-events-none" />
-
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-          {/* Avatar with animated gradient ring */}
-          <Link href="/profile" className="shrink-0 relative group" title="View Digital Student ID & Profile">
-            <motion.div
-              className="absolute -inset-1 rounded-2xl opacity-65 group-hover:opacity-100 blur-[1px] transition-opacity"
-              style={{ background: 'conic-gradient(from 0deg, #238636, #8b5cf6, #06b6d4, #f59e0b, #238636)' }}
-              animate={prefersReduced ? undefined : { rotate: 360 }}
-              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-            />
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-prevu-accent to-purple-700 flex items-center justify-center text-white text-2xl font-bold border-2 border-prevu-bg shadow-xl group-hover:scale-[1.04] transition-transform">
+      {/* Workspace Hero Header Row */}
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <Link
+            href="/profile"
+            className="relative shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl"
+            title="View profile"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-black border border-emerald-500/20 group-hover:border-emerald-400/50 flex items-center justify-center text-white text-lg font-medium transition-colors shadow-[0_0_24px_-8px_rgba(16,185,129,0.45)]">
               {userProfile?.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={userProfile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                <img src={userProfile.avatar_url} alt={userProfile.name || 'Profile'} className="w-full h-full object-cover" />
               ) : (
                 <span>{userProfile?.name ? userProfile.name.charAt(0).toUpperCase() : 'S'}</span>
               )}
             </div>
             <span
-              className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-prevu-bg shadow-md"
-              title="Active Session"
+              className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#050806] shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+              title="Active session"
             />
           </Link>
 
-          <div className="space-y-1">
-            <div className="gsap-hero-stagger flex items-center gap-2 mb-1.5 flex-wrap">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight bg-gradient-to-r from-white via-zinc-100 to-emerald-200 bg-clip-text text-transparent truncate">
+                <DecryptedText
+                  text={userProfile?.name || 'Student workspace'}
+                  speed={28}
+                  stepSize={0.6}
+                />
+              </h1>
               {isAdmin ? (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase tracking-wider">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Administrator
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
+                  <ShieldCheck className="w-3 h-3" strokeWidth={1.75} /> Admin
                 </span>
               ) : userProfile?.cu_verified ? (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  <CheckCircle className="w-3.5 h-3.5" /> Verified CU Student
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
+                  <CheckCircle2 className="w-3 h-3" strokeWidth={1.75} /> Verified CU
                 </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-[11px] bg-zinc-800/80 text-prevu-text-muted border border-prevu-surface-light">
-                  Student Member
-                </span>
-              )}
-              <span className="text-xs font-mono text-prevu-accent">@{userProfile?.username || 'student'}</span>
-              {userProfile?.student_uid && (
-                <span className="text-[11px] font-mono text-prevu-text-muted bg-prevu-bg/90 px-2 py-0.5 rounded-md border border-prevu-surface-light">
-                  UID: {userProfile.student_uid}
-                </span>
-              )}
+              ) : null}
             </div>
 
-            <h1 className="gsap-hero-stagger text-2xl sm:text-3xl lg:text-[2.15rem] font-black tracking-tight leading-tight">
-              <span className="text-white/90">Welcome back, </span>
-              <span className="bg-gradient-to-r from-white via-emerald-200 via-cyan-300 to-white bg-clip-text text-transparent animate-text-shimmer">
-                {userProfile?.name || 'Student'}
-              </span>
-              <span className="ml-1.5 inline-block">👋</span>
-            </h1>
-
-            <div className="gsap-hero-stagger flex flex-wrap items-center gap-2.5 text-xs text-prevu-text-muted pt-0.5">
-              <span className="inline-flex items-center gap-1.5 text-prevu-text font-semibold px-2 py-0.5 rounded-lg bg-prevu-bg/60 border border-prevu-surface-light/60">
-                <GraduationCap className="w-3.5 h-3.5 text-prevu-accent" />
-                {userProfile?.branch || 'BE-CSE'}
-              </span>
-              <span className="text-prevu-surface-light">•</span>
-              <span className="font-mono text-[11px] text-prevu-text">
-                Semester {userProfile?.current_semester || 1}
-              </span>
-              <span className="text-prevu-surface-light">•</span>
-              <span className="inline-flex items-center gap-1 text-[11px]">
-                <Sparkles className="w-3 h-3 text-amber-400/80" />
-                Chandigarh University
-              </span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-zinc-400">
+              <span className="text-zinc-200 font-medium">{userProfile?.branch || 'BE-CSE'}</span>
+              <span className="text-zinc-700">/</span>
+              <span className="font-mono text-[11px] tabular-nums">Sem {userProfile?.current_semester || 1}</span>
+              <span className="text-zinc-700">/</span>
+              <span className="font-mono text-[11px] text-emerald-400">@{userProfile?.username || 'student'}</span>
+              {userProfile?.student_uid && (
+                <>
+                  <span className="text-zinc-700">/</span>
+                  <span className="font-mono text-[11px] text-zinc-500">{userProfile.student_uid}</span>
+                </>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Quick Primary Actions */}
-        <motion.div
-          className="flex flex-wrap items-center gap-2.5"
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2, duration: 0.4 }}
-        >
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button asChild className="btn-shimmer-sweep py-2.5 px-4 shadow-lg shadow-prevu-accent/25 font-bold">
-              <Link href="/upload" className="flex items-center gap-1.5 text-xs">
-                <Upload className="w-4 h-4" /> Upload Paper
-              </Link>
-            </Button>
-          </motion.div>
+        {/* Focused Action Strip */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link
+            href="/browse"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white hover:bg-zinc-200 text-[#050806] text-xs font-semibold transition-colors"
+          >
+            <Search className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>Browse archive</span>
+          </Link>
 
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button variant="outline" asChild className="py-2.5 px-4 bg-prevu-bg/60 border-prevu-surface-light hover:border-prevu-accent font-semibold">
-              <Link href="/profile" className="flex items-center gap-1.5 text-xs">
-                <User className="w-4 h-4 text-prevu-accent" /> My Profile
-              </Link>
-            </Button>
-          </motion.div>
+          <Link
+            href="/profile"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-black/70 hover:bg-[#0c1410] border border-white/[0.1] hover:border-emerald-500/35 text-zinc-200 text-xs font-medium transition-colors"
+          >
+            <User className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.75} />
+            <span>My profile</span>
+          </Link>
 
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button variant="outline" size="sm" asChild className="py-2.5 px-3.5 bg-prevu-bg/60 border-prevu-surface-light hover:border-cyan-400/50 font-semibold">
-              <Link href="/browse" className="flex items-center gap-1.5 text-xs">
-                <Search className="w-4 h-4 text-cyan-400" /> Browse
-              </Link>
-            </Button>
-          </motion.div>
+          <Link
+            href="/upload"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-black/70 hover:bg-[#0c1410] border border-white/[0.1] hover:border-emerald-500/35 text-zinc-200 text-xs font-medium transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.75} />
+            <span>Upload paper</span>
+          </Link>
 
           {isAdmin && (
-            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-              <Button variant="secondary" asChild className="py-2.5 px-4 bg-purple-600/20 text-purple-300 hover:bg-purple-600/30 border border-purple-500/30 font-bold">
-                <Link href="/admin/dashboard" className="flex items-center gap-1.5 text-xs">
-                  <ShieldCheck className="w-4 h-4" /> Admin Portal
-                </Link>
-              </Button>
-            </motion.div>
+            <Link
+              href="/admin/dashboard"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-950/35 hover:bg-emerald-900/45 border border-emerald-500/25 hover:border-emerald-400/45 text-emerald-300 text-xs font-medium transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Admin portal</span>
+            </Link>
           )}
-        </motion.div>
+        </div>
       </div>
 
-      {/* ═══ Interactive Animated Stat Orbs ═══ */}
-      <motion.div
-        className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-6 pt-6 border-t border-prevu-surface-light/50"
-        variants={staggerContainer}
-        initial="hidden"
-        animate="show"
-      >
-        {statCards.map((stat, idx) => {
-          const StatIcon = stat.icon
-          const fillPct = stat.value > 0 ? Math.min(100, Math.max(12, Math.round((stat.value / maxBarRef) * 100))) : 0
-          const isLastOdd = idx === statCards.length - 1 && statCards.length % 2 === 1
-
+      {/* Unified Black & Green Metric Ledger */}
+      <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 rounded-xl border border-white/[0.07] bg-black/65 divide-y sm:divide-y-0 lg:divide-x divide-white/[0.06] overflow-hidden">
+        {statItems.map((stat, idx) => {
+          const isLastOdd = idx === statItems.length - 1
           return (
             <motion.button
               key={stat.label}
               type="button"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, delay: 0.08 + idx * 0.055, ease: [0.22, 1, 0.36, 1] }}
+              whileTap={{ scale: 0.985 }}
               onClick={() => jumpToWorkspaceTab(stat.targetTab)}
-              variants={fadeUpItem}
-              whileHover={{ y: -3, transition: { type: 'spring', stiffness: 420, damping: 22 } }}
-              whileTap={{ scale: 0.98 }}
-              className={`group/stat text-left p-4 rounded-2xl border border-prevu-surface-light/80 bg-prevu-bg/55 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${stat.glowBorder} hover:bg-prevu-surface/80 transition-all cursor-pointer shadow-md hover:shadow-xl ${isLastOdd ? 'col-span-2 sm:col-span-1' : ''}`}
+              className={`group relative text-left px-4 py-3.5 hover:bg-gradient-to-b hover:from-emerald-500/[0.08] hover:to-transparent transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-emerald-500/50 ${
+                idx > 0 && idx % 2 === 1 ? 'border-l border-white/[0.06] sm:border-l-0' : ''
+              } ${idx >= 2 ? 'sm:border-t lg:border-t-0 border-white/[0.06]' : ''} ${
+                isLastOdd ? 'col-span-2 sm:col-span-1' : ''
+              }`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-medium text-prevu-text-muted group-hover/stat:text-prevu-text transition-colors">
-                  {stat.label}
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400 group-hover:text-zinc-100 transition-colors">
+                  {stat.highlight && (
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]" />
+                    </span>
+                  )}
+                  <span>{stat.label}</span>
                 </span>
-                <span className={`w-6 h-6 rounded-lg border flex items-center justify-center ${stat.iconBg}`}>
-                  <StatIcon className="w-3.5 h-3.5" />
-                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-zinc-600 opacity-0 -translate-x-0.5 translate-y-0.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-emerald-400 transition-[opacity,color,transform] duration-200" strokeWidth={1.75} />
               </div>
 
-              <div className="flex items-baseline justify-between">
-                <div className={`text-2xl sm:text-[1.65rem] font-black font-mono leading-none ${stat.color}`}>
-                  <AnimatedCounter value={stat.value} />
-                </div>
-                <ArrowUpRight className="w-3.5 h-3.5 text-prevu-text-muted opacity-0 -translate-x-1 translate-y-1 group-hover/stat:opacity-100 group-hover/stat:translate-x-0 group-hover/stat:translate-y-0 transition-all" />
+              <div
+                className={`mt-1.5 text-2xl font-medium font-mono tracking-tight leading-none ${
+                  stat.highlight ? 'text-emerald-400' : 'text-white'
+                }`}
+              >
+                <AnimatedCounter value={stat.value} />
               </div>
 
-              <div className={`text-[10px] ${stat.subColor} mt-1.5 font-medium`}>{stat.sub}</div>
-
-              {/* Animated mini progress bar */}
-              <div className="mt-2.5 h-1 rounded-full bg-prevu-surface-light/80 overflow-hidden">
-                <motion.div
-                  className={`h-full rounded-full ${stat.barColor}`}
-                  initial={{ width: 0 }}
-                  animate={{ width: `${fillPct}%` }}
-                  transition={{ delay: 0.45, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </div>
+              <div className="mt-1.5 text-[11px] text-zinc-500">{stat.sub}</div>
             </motion.button>
           )
         })}
-      </motion.div>
+      </div>
     </motion.section>
   )
 }

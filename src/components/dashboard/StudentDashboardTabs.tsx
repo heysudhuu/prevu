@@ -9,7 +9,6 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import SpotlightCard from '@/components/ui/kinetic/SpotlightCard'
 import BorderBeam from '@/components/ui/kinetic/BorderBeam'
-import LottieBadge from '@/components/ui/kinetic/LottieBadge'
 import {
   BookOpen,
   Bookmark,
@@ -32,6 +31,8 @@ import {
 import Link from 'next/link'
 import { ResourceCard } from '@/components/ResourceCard'
 import DashboardSideRail, { DashboardTabType } from './DashboardSideRail'
+import DashboardInsightsStrip from './DashboardInsightsStrip'
+import QuickResumeBar from './QuickResumeBar'
 import ExamCountdownWidget from './ExamCountdownWidget'
 import AcademicCalendarModal from './AcademicCalendarModal'
 import ExamBlueprintModal from './ExamBlueprintModal'
@@ -127,41 +128,18 @@ export default function StudentDashboardTabs({
   const [selectedSemester, setSelectedSemester] = useState<number | 'ALL'>(userSem)
   const [selectedPattern, setSelectedPattern] = useState<string>('ALL')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
-  const [showThumbnails, setShowThumbnails] = useState<boolean>(true)
+  const [showThumbnails, setShowThumbnails] = useState<boolean>(false)
   const [expandedMobileSubject, setExpandedMobileSubject] = useState<string | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const paperGridRef = useRef<HTMLDivElement>(null)
   const prefersReduced = useReducedMotion()
 
-  // GSAP ScrollTrigger batch cascade on Verified Paper Cards
-  useEffect(() => {
-    if (prefersReduced || activeTab !== 'browse' || !paperGridRef.current) return
-    gsap.registerPlugin(ScrollTrigger)
-
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('.gsap-paper-card')
-      if (cards.length === 0) return
-
-      gsap.set(cards, { y: 18, opacity: 0 })
-      ScrollTrigger.batch(cards, {
-        start: 'top 92%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.to(batch, {
-            y: 0,
-            opacity: 1,
-            duration: 0.48,
-            stagger: 0.055,
-            ease: 'power3.out',
-            overwrite: true,
-            clearProps: 'transform,opacity'
-          })
-        }
-      })
-    }, paperGridRef)
-
-    return () => ctx.revert()
-  }, [activeTab, selectedSemester, selectedPattern, searchQuery, prefersReduced])
+  // Keep paper cards immediately visible (avoids ScrollTrigger opacity:0 blank gaps)
+  const _unusedPaperGridRef = paperGridRef
+  void _unusedPaperGridRef
+  void prefersReduced
+  void gsap
+  void ScrollTrigger
 
   // Press '/' anywhere (outside inputs) to focus paper search
   useEffect(() => {
@@ -260,67 +238,14 @@ export default function StudentDashboardTabs({
             requests: paperRequests.length,
             uploads: myResources.length
           }}
-          footer={
-            <div className="space-y-3">
-              {/* Compact CBT Arena Performance Card */}
-              {cbtAttempts.length > 0 && (
-                <div className="relative p-3 rounded-2xl bg-gradient-to-br from-amber-500/12 via-purple-500/8 to-prevu-surface border border-amber-500/30 backdrop-blur-xl shadow-lg space-y-2.5 overflow-hidden">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shrink-0 shadow shadow-amber-500/30">
-                        <Zap className="w-3.5 h-3.5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 truncate">
-                          CBT Performance
-                        </div>
-                        <div className="text-[10px] font-mono text-amber-200/80">
-                          {cbtAttempts.length} Mock{cbtAttempts.length > 1 ? 's' : ''} Taken
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-sm font-black font-mono text-amber-300 shrink-0">
-                      {cbtAttempts[0].percentage}%
-                    </span>
-                  </div>
-
-                  <p className="text-[11px] text-prevu-text-muted leading-snug line-clamp-2">
-                    Latest:{' '}
-                    <span className="font-bold text-white">
-                      {cbtAttempts[0].score}/{cbtAttempts[0].totalQuestions}
-                    </span>{' '}
-                    in <span className="text-emerald-400 font-semibold">{cbtAttempts[0].subjectName}</span>
-                  </p>
-
-                  <div className="h-1.5 rounded-full bg-prevu-bg/80 overflow-hidden border border-amber-500/15">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-700"
-                      style={{ width: `${Math.min(100, Math.max(4, cbtAttempts[0].percentage))}%` }}
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange('cbt-history')}
-                    className="w-full py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <span>View Mock Results</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              )}
-
-              {/* Compact Recently Studied & Practiced */}
-              <RecentlyViewedBar compact />
-            </div>
-          }
+          footer={<RecentlyViewedBar compact />}
         />
 
         {/* Right Main Content Column */}
         <div className="flex-1 min-w-0 w-full space-y-6">
-          {/* Floating Pill-Style Tab Bar with Animated Indicator */}
-          <div className="p-1.5 rounded-2xl bg-prevu-surface/70 border border-prevu-surface-light backdrop-blur-xl shadow-lg overflow-x-auto scrollbar-thin">
-            <div className="flex items-center gap-1.5 min-w-max">
+          {/* Mobile/Tablet Tab Switcher (hidden on lg+ where Left Sidebar handles navigation) */}
+          <div className="lg:hidden p-1 rounded-xl bg-[#080c0a] border border-white/[0.07] overflow-x-auto scrollbar-thin">
+            <div className="flex items-center gap-1 min-w-max">
               {tabItems.map((tab) => {
                 const Icon = tab.icon
                 const isActive = activeTab === tab.id
@@ -330,31 +255,27 @@ export default function StudentDashboardTabs({
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
-                    className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                       isActive
                         ? 'text-white'
-                        : 'text-prevu-text-muted hover:text-prevu-text hover:bg-prevu-surface-light/40'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.03]'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="top-tab-pill-indicator"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        className={`absolute inset-0 rounded-xl shadow-lg ${
-                          tab.activeGradient
-                            ? `bg-gradient-to-r ${tab.activeGradient}`
-                            : 'bg-prevu-accent shadow-prevu-accent/25'
-                        }`}
+                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-emerald-500/15 border border-emerald-500/30"
                       />
                     )}
                     <Icon
                       className={`relative z-10 w-3.5 h-3.5 ${
-                        isActive ? 'text-white' : tab.iconClass || ''
+                        isActive ? 'text-emerald-400' : 'text-zinc-500'
                       }`}
                     />
                     <span className="relative z-10">{tab.label}</span>
                     {tab.badge !== undefined && (
-                      <span className="relative z-10 px-1.5 py-0.2 rounded-full text-[10px] bg-white/15 text-white font-mono">
+                      <span className="relative z-10 text-[10px] font-mono tabular-nums text-zinc-400">
                         {tab.badge}
                       </span>
                     )}
@@ -382,25 +303,22 @@ export default function StudentDashboardTabs({
                 <div className="lg:hidden space-y-4">
                   <ExamCountdownWidget semester={userSem} compact />
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-prevu-surface/70 border border-prevu-surface-light backdrop-blur-xl shadow-lg">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#080c0a] border border-white/[0.07]">
                     <div>
-                      <h2 className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-prevu-accent" />
-                        <span>Quick Academic Tools</span>
-                      </h2>
-                      <p className="text-[11px] text-prevu-text-muted mt-0.5">
-                        CU calendar, blueprints &amp; exam prep resources
+                      <h2 className="text-xs font-medium text-white">Quick tools</h2>
+                      <p className="text-[11px] text-zinc-500 mt-0.5">
+                        CU calendar, blueprints and exam prep
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button size="sm" variant="outline" asChild className="h-8 text-xs border-prevu-surface-light hover:border-cyan-500/40 text-cyan-300">
+                      <Button size="sm" variant="outline" asChild className="h-8 text-xs bg-[#0d1210] border-white/[0.09] hover:border-emerald-500/35 text-zinc-200 hover:text-white">
                         <Link href="/exam-prep">
-                          <Target className="w-3.5 h-3.5 mr-1 text-cyan-400" /> Exam Prep
+                          <Target className="w-3.5 h-3.5 mr-1 text-emerald-400" strokeWidth={1.6} /> Exam prep
                         </Link>
                       </Button>
-                      <Button size="sm" variant="outline" asChild className="h-8 text-xs border-prevu-surface-light hover:border-prevu-accent/40 text-prevu-accent">
+                      <Button size="sm" variant="outline" asChild className="h-8 text-xs bg-[#0d1210] border-white/[0.09] hover:border-emerald-500/35 text-zinc-200 hover:text-white">
                         <Link href="/subjects">
-                          <GraduationCap className="w-3.5 h-3.5 mr-1" /> Catalog
+                          <GraduationCap className="w-3.5 h-3.5 mr-1 text-emerald-400" strokeWidth={1.6} /> Catalog
                         </Link>
                       </Button>
                       <AcademicCalendarModal semester={userSem} />
@@ -409,127 +327,133 @@ export default function StudentDashboardTabs({
                   </div>
                 </div>
 
-                {/* Glassmorphic Search & Filter Command Bar */}
-                <div className="space-y-4 p-4 sm:p-5 rounded-3xl bg-prevu-surface/70 border border-prevu-surface-light backdrop-blur-xl shadow-xl">
-                  <div className="flex flex-col sm:flex-row gap-3">
+                {/* Quick Resume Bar (Latest Paper / CBT Mock) */}
+                <QuickResumeBar />
+
+                {/* Real-Data Insights Strip: Vault Breakdown Chart + CBT Readiness Gauge */}
+                <DashboardInsightsStrip
+                  liveResources={liveResources}
+                  cbtAttempts={cbtAttempts}
+                  userSem={userSem}
+                  onSelectPattern={(pattern) => setSelectedPattern(pattern)}
+                  onOpenCbtTab={() => handleTabChange('cbt-history')}
+                />
+
+                {/* Search & Filter Command Bar */}
+                <div className="relative overflow-hidden space-y-3 p-3.5 sm:p-4 rounded-xl bg-black/35 backdrop-blur-xl border border-white/[0.08]">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/35 to-transparent" />
+                  <div className="flex flex-col sm:flex-row gap-2.5">
                     {/* Search Bar */}
                     <div className="relative flex-1 group">
-                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-prevu-text-muted group-focus-within:text-prevu-accent transition-colors" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-emerald-400 transition-colors" strokeWidth={1.6} />
                       <input
                         ref={searchInputRef}
                         type="text"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
-                        placeholder="Search papers by subject name, course code (e.g. 23CST-201), or year..."
-                        className="w-full pl-10 pr-14 py-2.5 bg-prevu-bg/90 border border-prevu-surface-light hover:border-prevu-accent/50 focus:border-prevu-accent focus:ring-2 focus:ring-prevu-accent/25 rounded-xl text-xs text-prevu-text placeholder:text-prevu-text-muted/60 focus:outline-none transition-all"
+                        placeholder="Search by subject, code (e.g. 23CST-201), or year"
+                        className="w-full h-9 pl-9 pr-12 bg-[#0d1210] border border-white/[0.08] hover:border-white/[0.15] focus:border-emerald-500/50 rounded-lg text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-colors"
                       />
                       {searchQuery ? (
                         <button
                           type="button"
                           onClick={() => setSearchQuery('')}
                           aria-label="Clear search"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-prevu-text-muted hover:text-prevu-text p-1 cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white p-1 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       ) : (
-                        <kbd className="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono font-bold text-prevu-text-muted bg-prevu-surface border border-prevu-surface-light rounded-md pointer-events-none group-focus-within:opacity-0 transition-opacity">
+                        <kbd className="hidden sm:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-zinc-500 bg-white/[0.04] border border-white/[0.08] rounded pointer-events-none group-focus-within:opacity-0 transition-opacity">
                           /
                         </kbd>
                       )}
                     </div>
 
                     {/* Full Archive Link */}
-                    <Button variant="outline" size="sm" asChild className="h-10 text-xs border-prevu-surface-light hover:border-prevu-accent/50 shrink-0 font-semibold">
-                      <Link href="/browse">
-                        <span>Open Full Archive</span>
-                        <ArrowRight className="w-3.5 h-3.5 ml-1 text-prevu-accent" />
-                      </Link>
-                    </Button>
+                    <Link
+                      href="/browse"
+                      className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-[#0d1210] hover:bg-white/[0.05] border border-white/[0.08] hover:border-emerald-500/35 text-xs font-medium text-zinc-200 shrink-0 transition-colors"
+                    >
+                      <span>Full archive</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.6} />
+                    </Link>
                   </div>
 
-                  {/* Semester & Exam Pattern Filter Pills */}
-                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-3 border-t border-prevu-surface-light/60">
+                  {/* Semester & Exam Pattern Filter Strip */}
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 pt-2.5 border-t border-white/[0.06]">
                     {/* Semester Switcher */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-thin text-xs py-0.5">
-                      <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-prevu-text-muted shrink-0 mr-1">
-                        Sem:
+                    <div className="flex items-center gap-1 overflow-x-auto scrollbar-thin text-xs py-0.5">
+                      <span className="text-[11px] font-medium text-zinc-500 shrink-0 mr-1.5">
+                        Sem
                       </span>
-                      <motion.button
-                        whileTap={{ scale: 0.95 }}
+                      <button
                         type="button"
                         onClick={() => setSelectedSemester('ALL')}
-                        className={`relative px-3 py-1 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                        className={`relative px-2.5 h-7 rounded-md text-xs font-medium transition-colors shrink-0 cursor-pointer ${
                           selectedSemester === 'ALL'
-                            ? 'text-white'
-                            : 'bg-prevu-bg/80 border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
+                            ? 'text-[#031008]'
+                            : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                         }`}
                       >
                         {selectedSemester === 'ALL' && (
-                          <motion.div
-                            layoutId="semester-filter-pill"
-                            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                            className="absolute inset-0 rounded-xl bg-prevu-accent shadow-md shadow-prevu-accent/25"
+                          <motion.span
+                            layoutId="dash-sem-pill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-md bg-emerald-400 shadow-[0_0_12px_-2px_rgba(52,211,153,0.65)]"
                           />
                         )}
                         <span className="relative z-10">All</span>
-                      </motion.button>
+                      </button>
                       {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                        <motion.button
-                          whileTap={{ scale: 0.95 }}
+                        <button
                           key={s}
                           type="button"
                           onClick={() => setSelectedSemester(s)}
-                          className={`relative px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-colors shrink-0 cursor-pointer ${
+                          className={`relative px-2.5 h-7 rounded-md text-xs font-mono tabular-nums font-medium transition-colors shrink-0 cursor-pointer ${
                             selectedSemester === s
-                              ? 'text-white'
-                              : 'bg-prevu-bg/80 border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text hover:border-prevu-accent/30'
+                              ? 'text-[#031008]'
+                              : userSem === s
+                                ? 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/15'
+                                : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                           }`}
                         >
                           {selectedSemester === s && (
-                            <motion.div
-                              layoutId="semester-filter-pill"
-                              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                              className="absolute inset-0 rounded-xl bg-prevu-accent shadow-md shadow-prevu-accent/25"
+                            <motion.span
+                              layoutId="dash-sem-pill"
+                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              className="absolute inset-0 rounded-md bg-emerald-400 shadow-[0_0_12px_-2px_rgba(52,211,153,0.65)]"
                             />
                           )}
-                          <span className="relative z-10">{s} {userSem === s && '⭐'}</span>
-                        </motion.button>
+                          <span className="relative z-10">{s}</span>
+                        </button>
                       ))}
                     </div>
 
                     {/* Pattern Filter Pills */}
-                    <div className="flex items-center gap-1.5 shrink-0 text-xs flex-wrap">
+                    <div className="flex items-center gap-1 shrink-0 text-xs flex-wrap">
                       {['ALL', 'MST1', 'MST2', 'EST'].map((type) => (
-                        <motion.button
-                          whileTap={{ scale: 0.95 }}
+                        <button
                           key={type}
                           type="button"
                           onClick={() => setSelectedPattern(type)}
-                          className={`relative px-3 py-1 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                          className={`relative px-2.5 h-7 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                             selectedPattern === type
-                              ? 'text-white'
-                              : 'bg-prevu-bg/80 border border-prevu-surface-light text-prevu-text-muted hover:text-prevu-text'
+                              ? 'text-emerald-300'
+                              : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                           }`}
                         >
                           {selectedPattern === type && (
-                            <motion.div
-                              layoutId="pattern-filter-pill"
-                              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                              className={`absolute inset-0 rounded-xl shadow-md ${
-                                type === 'EST'
-                                  ? 'bg-emerald-600 shadow-emerald-600/25'
-                                  : 'bg-purple-600 shadow-purple-600/25'
-                              }`}
+                            <motion.span
+                              layoutId="dash-pattern-pill"
+                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              className="absolute inset-0 rounded-md bg-emerald-500/15 border border-emerald-500/30"
                             />
                           )}
                           <span className="relative z-10">
-                            {type === 'ALL' && 'All Types'}
-                            {type === 'MST1' && '⚡ MST 1'}
-                            {type === 'MST2' && '⚡ MST 2'}
-                            {type === 'EST' && '🎓 EST'}
+                            {type === 'ALL' ? 'All types' : type === 'MST1' ? 'MST 1' : type === 'MST2' ? 'MST 2' : 'EST'}
                           </span>
-                        </motion.button>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -538,11 +462,10 @@ export default function StudentDashboardTabs({
                 {/* Live Papers Grid */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2.5">
-                      <LottieBadge variant="spark" size={18} />
-                      <span>Verified Question Papers</span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-prevu-accent/15 text-prevu-accent border border-prevu-accent/30">
-                        {filteredLiveResources.length} Available
+                    <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                      <span>Verified question papers</span>
+                      <span className="text-xs font-mono tabular-nums text-emerald-400">
+                        {filteredLiveResources.length}
                       </span>
                     </h3>
 
@@ -550,40 +473,40 @@ export default function StudentDashboardTabs({
                       <button
                         type="button"
                         onClick={() => setShowThumbnails((v) => !v)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                           showThumbnails
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                            : 'bg-prevu-surface text-prevu-text-muted border-prevu-surface-light hover:text-white'
+                            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                            : 'bg-[#080c0a] text-zinc-400 border-white/[0.08] hover:text-white'
                         }`}
                       >
-                        <ImageIcon className="w-3.5 h-3.5" />
+                        <ImageIcon className="w-3.5 h-3.5" strokeWidth={1.6} />
                         <span>Thumbnails</span>
                       </button>
 
-                      <div className="hidden md:flex items-center p-0.5 rounded-xl bg-prevu-surface border border-prevu-surface-light">
+                      <div className="hidden md:flex items-center p-0.5 rounded-lg bg-[#080c0a] border border-white/[0.08]">
                         <button
                           type="button"
                           onClick={() => setViewMode('grid')}
                           aria-label="Grid view"
-                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                             viewMode === 'grid'
-                              ? 'bg-prevu-accent text-white'
-                              : 'text-prevu-text-muted hover:text-white'
+                              ? 'bg-emerald-500 text-[#041109]'
+                              : 'text-zinc-400 hover:text-white'
                           }`}
                         >
-                          <LayoutGrid className="w-3.5 h-3.5" />
+                          <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.6} />
                         </button>
                         <button
                           type="button"
                           onClick={() => setViewMode('list')}
                           aria-label="List view"
-                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                             viewMode === 'list'
-                              ? 'bg-prevu-accent text-white'
-                              : 'text-prevu-text-muted hover:text-white'
+                              ? 'bg-emerald-500 text-[#041109]'
+                              : 'text-zinc-400 hover:text-white'
                           }`}
                         >
-                          <List className="w-3.5 h-3.5" />
+                          <List className="w-3.5 h-3.5" strokeWidth={1.6} />
                         </button>
                       </div>
 
@@ -591,9 +514,9 @@ export default function StudentDashboardTabs({
                         <button
                           type="button"
                           onClick={resetFilters}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold text-prevu-text-muted hover:text-white bg-prevu-surface border border-prevu-surface-light hover:border-prevu-accent/40 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-[#080c0a] border border-white/[0.08] hover:border-emerald-500/35 transition-colors cursor-pointer"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-3 h-3" strokeWidth={1.6} />
                           <span>Reset to Sem {userSem}</span>
                         </button>
                       )}
@@ -672,18 +595,28 @@ export default function StudentDashboardTabs({
                       </div>
 
                       {/* Desktop Grid / List */}
-                      <div
+                      <motion.div
                         ref={paperGridRef}
                         key={`grid-${selectedSemester}-${selectedPattern}-${viewMode}`}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                         className={`hidden md:grid gap-4 ${
                           viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'
                         }`}
                       >
-                        {filteredLiveResources.map((resource) => (
-                          <div key={resource.id} className="gsap-paper-card h-full">
+                        {filteredLiveResources.map((resource, idx) => (
+                          <motion.div
+                            key={resource.id}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            whileHover={{ y: -2 }}
+                            transition={{ duration: 0.24, delay: Math.min(idx * 0.035, 0.28), ease: [0.22, 1, 0.36, 1] }}
+                            className="h-full"
+                          >
                             <SpotlightCard
-                              className="h-full"
-                              spotlightColor="rgba(56, 189, 248, 0.11)"
+                              className="h-full rounded-xl"
+                              spotlightColor="rgba(16, 185, 129, 0.11)"
                             >
                               <ResourceCard
                                 resource={resource}
@@ -692,35 +625,32 @@ export default function StudentDashboardTabs({
                                 compact={viewMode === 'list'}
                               />
                             </SpotlightCard>
-                          </div>
+                          </motion.div>
                         ))}
-                      </div>
+                      </motion.div>
                     </>
                   ) : (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="text-center py-16 border border-prevu-surface-light bg-prevu-surface/60 backdrop-blur-xl rounded-3xl p-8 space-y-3 max-w-md mx-auto shadow-xl"
-                    >
-                      <motion.div
-                        animate={{ scale: [1, 1.06, 1] }}
-                        transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                        className="w-14 h-14 rounded-2xl bg-prevu-surface border border-prevu-surface-light flex items-center justify-center mx-auto text-prevu-text-muted"
-                      >
-                        <FileQuestion className="w-7 h-7 text-prevu-accent" />
-                      </motion.div>
-                      <h4 className="text-base font-bold text-white">No papers found</h4>
-                      <p className="text-xs text-prevu-text-muted leading-relaxed">
+                    <div className="text-center py-14 border border-dashed border-white/[0.1] bg-[#080c0a] rounded-xl px-6 space-y-3 max-w-md mx-auto">
+                      <div className="w-11 h-11 rounded-xl bg-[#0d1210] border border-white/[0.08] flex items-center justify-center mx-auto text-emerald-400">
+                        <FileQuestion className="w-5 h-5" strokeWidth={1.6} />
+                      </div>
+                      <h4 className="text-sm font-semibold text-white">No papers found</h4>
+                      <p className="text-xs text-zinc-400 leading-relaxed">
                         {searchQuery
-                          ? `No papers match "${searchQuery}". You can post a paper request to your batchmates!`
+                          ? `No papers match "${searchQuery}". Post a request to your batchmates.`
                           : 'No question papers found for this semester filter.'}
                       </p>
-                      <div className="pt-2">
-                        <Button size="sm" onClick={() => handleTabChange('requests')} className="text-xs bg-prevu-accent text-white font-bold">
-                          <MessageSquarePlus className="w-3.5 h-3.5 mr-1.5" /> Request this Paper
-                        </Button>
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleTabChange('requests')}
+                          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041109] text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <MessageSquarePlus className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          <span>Request this paper</span>
+                        </button>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
                 </div>
               </motion.div>
@@ -789,35 +719,40 @@ export default function StudentDashboardTabs({
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 className="space-y-6"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-prevu-surface-light">
+                <div className="flex items-center justify-between pb-4 border-b border-white/[0.07]">
                   <div>
-                    <h2 className="text-base font-bold text-white">My Contributed Question Papers</h2>
-                    <p className="text-xs text-prevu-text-muted">Track the approval status of question papers you uploaded to Prevu.</p>
+                    <h2 className="text-sm font-semibold text-white">My contributions</h2>
+                    <p className="text-xs text-zinc-400 mt-0.5">Track approval status for papers you uploaded.</p>
                   </div>
-                  <Button size="sm" asChild className="text-xs font-bold">
-                    <Link href="/upload">
-                      <Upload className="w-3.5 h-3.5 mr-1.5" /> Upload New Paper
-                    </Link>
-                  </Button>
+                  <Link
+                    href="/upload"
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041109] text-xs font-semibold transition-colors shrink-0"
+                  >
+                    <Upload className="w-3.5 h-3.5" strokeWidth={1.8} />
+                    <span>Upload paper</span>
+                  </Link>
                 </div>
 
                 {myResources.length === 0 ? (
-                  <div className="text-center py-16 border border-prevu-surface-light bg-prevu-surface/60 backdrop-blur-xl rounded-3xl p-8 space-y-3 max-w-md mx-auto shadow-xl">
-                    <Upload className="w-10 h-10 text-prevu-text-muted mx-auto" />
-                    <h3 className="text-base font-bold text-white">You haven&apos;t uploaded any papers yet</h3>
-                    <p className="text-xs text-prevu-text-muted leading-relaxed">
-                      Help your juniors and classmates by sharing previous year question papers or notes from your exams!
+                  <div className="text-center py-14 border border-dashed border-white/[0.1] bg-[#080c0a] rounded-xl px-6 space-y-3 max-w-md mx-auto">
+                    <Upload className="w-6 h-6 text-zinc-500 mx-auto" strokeWidth={1.6} />
+                    <h3 className="text-sm font-semibold text-white">No uploads yet</h3>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      Share past year question papers or notes to help classmates prepare.
                     </p>
-                    <Button size="sm" asChild className="mt-2 text-xs font-bold">
-                      <Link href="/upload">Contribute Your First Paper</Link>
-                    </Button>
+                    <Link
+                      href="/upload"
+                      className="inline-flex items-center h-9 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041109] text-xs font-semibold transition-colors"
+                    >
+                      Upload first paper
+                    </Link>
                   </div>
                 ) : (
                   <motion.div
                     variants={gridStagger}
                     initial="hidden"
                     animate="show"
-                    className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+                    className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"
                   >
                     {myResources.map((resource) => (
                       <motion.div
@@ -825,38 +760,38 @@ export default function StudentDashboardTabs({
                         variants={gridCardItem}
                         className="h-full"
                       >
-                        <SpotlightCard className="h-full rounded-2xl" spotlightColor="rgba(168, 85, 247, 0.14)">
-                          <Card className="border-prevu-surface-light bg-prevu-surface/80 backdrop-blur-xl shadow-lg h-full">
-                          <CardHeader className="pb-3 border-b-0">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-prevu-accent/15 text-prevu-accent border border-prevu-accent/25">
-                                {resource.exam_types?.name}
-                              </span>
-                              <span
-                                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                                  resource.status === 'approved'
-                                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                        <SpotlightCard className="h-full rounded-xl" spotlightColor="rgba(16, 185, 129, 0.09)">
+                          <Card className="border-white/[0.07] bg-[#080c0a] h-full rounded-xl">
+                            <CardHeader className="pb-4 border-b-0 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
+                                  {resource.exam_types?.name}
+                                </span>
+                                <span
+                                  className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${
+                                    resource.status === 'approved'
+                                      ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                                      : resource.status === 'rejected'
+                                        ? 'bg-red-500/10 text-red-300 border-red-500/20'
+                                        : 'bg-white/[0.05] text-zinc-300 border-white/[0.1]'
+                                  }`}
+                                >
+                                  {resource.status === 'approved'
+                                    ? 'Approved'
                                     : resource.status === 'rejected'
-                                      ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                                      : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                                }`}
-                              >
-                                {resource.status === 'approved'
-                                  ? '✓ Approved & Live'
-                                  : resource.status === 'rejected'
-                                    ? '✕ Rejected'
-                                    : '⏳ Under Review'}
-                              </span>
-                            </div>
+                                      ? 'Rejected'
+                                      : 'In review'}
+                                </span>
+                              </div>
 
-                            <CardTitle className="text-base font-bold text-white">
-                              {resource.subjects?.name}
-                            </CardTitle>
-                            <p className="text-xs text-prevu-text-muted font-mono mt-0.5">
-                              {resource.subjects?.code} • Sem {resource.subjects?.semester} • {resource.exam_year}
-                            </p>
-                          </CardHeader>
-                        </Card>
+                              <CardTitle className="text-sm font-medium text-zinc-100 leading-snug">
+                                {resource.subjects?.name}
+                              </CardTitle>
+                              <p className="text-[11px] text-zinc-500 font-mono tabular-nums">
+                                {resource.subjects?.code} · Sem {resource.subjects?.semester} · {resource.exam_year}
+                              </p>
+                            </CardHeader>
+                          </Card>
                         </SpotlightCard>
                       </motion.div>
                     ))}

@@ -1253,3 +1253,402 @@ html.theme-solarized-dark [class*="text-emerald-300"] {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(16, 185, 129, 0.55);
 }
+
+
+/* -------------------------------------------------------------
+   THEME: GEIST DARK (Monochrome Studio — Derived Palette)
+   ------------------------------------------------------------- */
+html.theme-geist-dark {
+  --color-prevu-bg: #171717;
+  --color-prevu-surface: #222222;
+  --color-prevu-surface-light: #262626;
+  --color-prevu-surface-elevated: #323232;
+  --color-prevu-text: #fafafa;
+  --color-prevu-text-muted: #bababa;
+  --color-prevu-accent: #ffffff;
+  --color-prevu-accent-hover: #e5e5e5;
+  --color-prevu-accent-light: #fafafa;
+  --color-prevu-cyan: #0070f3;
+  --color-prevu-approved: #0070f3;
+  --radius: 6px;
+}
+
+html.theme-geist-dark,
+html.theme-geist-dark body,
+html.theme-geist-dark main,
+html.theme-geist-dark section,
+html.theme-geist-dark footer,
+html.theme-geist-dark header,
+html.theme-geist-dark div[class*="min-h-screen"],
+html.theme-geist-dark [class*="bg-[#010409]"],
+html.theme-geist-dark .bg-black {
+  background-color: #171717 !important;
+  color: #fafafa !important;
+}
+
+html.theme-geist-dark [class*="bg-[#0d1117]"],
+html.theme-geist-dark [class*="bg-[#080c0a]"],
+html.theme-geist-dark [class*="bg-[#060908]"] {
+  background-color: #222222 !important;
+}
+
+html.theme-geist-dark [class*="bg-[#161b22]"],
+html.theme-geist-dark [class*="bg-[#21262d]"] {
+  background-color: #262626 !important;
+}
+
+html.theme-geist-dark [class*="border-[#30363d]"],
+html.theme-geist-dark [class*="border-white/[0.0"] {
+  border-color: #323232 !important;
+}
+
+html.theme-geist-dark button[class*="bg-[#238636]"],
+html.theme-geist-dark a[class*="bg-[#238636]"],
+html.theme-geist-dark [role="button"][class*="bg-[#238636]"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html.theme-geist-dark button[class*="bg-[#238636]"]:hover,
+html.theme-geist-dark a[class*="bg-[#238636]"]:hover,
+html.theme-geist-dark [role="button"][class*="bg-[#238636]"]:hover {
+  background-color: #e5e5e5 !important;
+  color: #000000 !important;
+}
+
+html.theme-geist-dark [class*="text-emerald-400"],
+html.theme-geist-dark [class*="text-emerald-300"] {
+  color: #fafafa !important;
+}
+
+html.theme-geist-dark ::selection {
+  background-color: rgba(0, 112, 243, 0.3);
+  color: #ffffff;
+}
+
+/* -------------------------------------------------------------
+   THEME: GEIST LIGHT (Pale Grey Canvas — #fafafa / #171717)
+   ------------------------------------------------------------- */
+html.theme-geist-minimal {
+  --color-prevu-bg: #fafafa;
+  --color-prevu-surface: #ffffff;
+  --color-prevu-surface-light: #efefef;
+  --color-prevu-surface-elevated: #e6e6e6;
+  --color-prevu-text: #171717;
+  --color-prevu-text-muted: #4d4d4d;
+  --color-prevu-accent: #171717;
+  --color-prevu-accent-hover: #383838;
+  --color-prevu-accent-light: #4d4d4d;
+  --color-prevu-cyan: #0070f3;
+  --color-prevu-approved: #0070f3;
+  --radius: 6px;
+}
+
+html.theme-geist-minimal,
+html.theme-geist-minimal body,
+html.theme-geist-minimal main,
+html.theme-geist-minimal section,
+html.theme-geist-minimal header,
+html.theme-geist-minimal div[class*="min-h-screen"],
+html.theme-geist-minimal [class*="bg-[#010409]"],
+html.theme-geist-minimal [class*="bg-[#040705]"],
+html.theme-geist-minimal [class*="bg-[#050806]"],
+html.theme-geist-minimal [class*="bg-[#07070b]"],
+html.theme-geist-minimal .bg-black {
+  background-color: #fafafa !important;
+  background-image: none !important;
+  color: #171717 !important;
+}
+
+/* Convert all dark cards / metric boxes / leaderboard surfaces to crisp white */
+html.theme-geist-minimal [class*="bg-[#0d1117]"],
+html.theme-geist-minimal [class*="bg-[#080c0a]"],
+html.theme-geist-minimal [class*="bg-[#060908]"],
+html.theme-geist-minimal [class*="bg-[#070a0d]"],
+html.theme-geist-minimal [class*="bg-[#09090d]"],
+html.theme-geist-minimal [class*="bg-[#0a0f0c]"],
+html.theme-geist-minimal [class*="bg-[#0b100e]"],
+html.theme-geist-minimal [class*="bg-[#0f1419]"],
+html.theme-geist-minimal [class*="bg-[#101813]"],
+html.theme-geist-minimal [class*="bg-[#0e1411]"],
+html.theme-geist-minimal [class*="bg-black/"],
+html.theme-geist-minimal [class*="bg-prevu-surface"],
+html.theme-geist-minimal [class*="from-[#0"],
+html.theme-geist-minimal [class*="from-purple-9"],
+html.theme-geist-minimal [class*="from-emerald-9"],
+html.theme-geist-minimal [class*="from-slate-9"],
+html.theme-geist-minimal [class*="from-zinc-9"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Muted nested surfaces (pills, icon boxes, inputs) */
+html.theme-geist-minimal [class*="bg-[#161b22]"],
+html.theme-geist-minimal [class*="bg-[#21262d]"],
+html.theme-geist-minimal [class*="bg-white/[0.0"],
+html.theme-geist-minimal [class*="bg-white/[0.1"] {
+  background-color: #efefef !important;
+}
+
+/* Clean hairline borders */
+html.theme-geist-minimal [class*="border-[#30363d]"],
+html.theme-geist-minimal [class*="border-white/"],
+html.theme-geist-minimal [class*="border-emerald-500/"],
+html.theme-geist-minimal [class*="border-purple-500/"],
+html.theme-geist-minimal [class*="border-amber-500/"] {
+  border-color: #e6e6e6 !important;
+}
+
+/* High-contrast light typography */
+html.theme-geist-minimal [class*="text-white"],
+html.theme-geist-minimal [class*="text-zinc-100"],
+html.theme-geist-minimal [class*="text-zinc-200"],
+html.theme-geist-minimal [class*="text-zinc-300"],
+html.theme-geist-minimal [class*="text-[#e6edf3]"] {
+  color: #171717 !important;
+}
+
+html.theme-geist-minimal [class*="text-zinc-400"],
+html.theme-geist-minimal [class*="text-zinc-500"],
+html.theme-geist-minimal [class*="text-zinc-600"],
+html.theme-geist-minimal [class*="text-[#7d8590]"],
+html.theme-geist-minimal [class*="text-[#8b949e]"] {
+  color: #4d4d4d !important;
+}
+
+/* Hide glowing WebGL / aurora washes behind white cards so light mode stays spotless */
+html.theme-geist-minimal canvas[data-aurora],
+html.theme-geist-minimal [class*="blur-[100px]"],
+html.theme-geist-minimal [class*="blur-[120px]"],
+html.theme-geist-minimal [class*="blur-[140px]"],
+html.theme-geist-minimal [class*="blur-[150px]"],
+html.theme-geist-minimal [class*="blur-3xl"] {
+  opacity: 0 !important;
+}
+
+/* Primary action pills — crisp #171717 fill with ALWAYS-WHITE label & children */
+html.theme-geist-minimal button[class*="bg-[#238636]"],
+html.theme-geist-minimal a[class*="bg-[#238636]"],
+html.theme-geist-minimal button[class*="bg-emerald-500"],
+html.theme-geist-minimal a[class*="bg-emerald-500"],
+html.theme-geist-minimal button[class*="bg-emerald-600"],
+html.theme-geist-minimal a[class*="bg-emerald-600"],
+html.theme-geist-minimal button[class*="bg-prevu-accent"],
+html.theme-geist-minimal a[class*="bg-prevu-accent"],
+html.theme-geist-minimal [role="button"][class*="bg-[#238636]"] {
+  background-color: #171717 !important;
+  color: #ffffff !important;
+  border-color: #171717 !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+html.theme-geist-minimal button[class*="bg-[#238636]"] *,
+html.theme-geist-minimal a[class*="bg-[#238636]"] *,
+html.theme-geist-minimal button[class*="bg-emerald-500"] *,
+html.theme-geist-minimal a[class*="bg-emerald-500"] *,
+html.theme-geist-minimal button[class*="bg-emerald-600"] *,
+html.theme-geist-minimal a[class*="bg-emerald-600"] *,
+html.theme-geist-minimal button[class*="bg-prevu-accent"] *,
+html.theme-geist-minimal a[class*="bg-prevu-accent"] *,
+html.theme-geist-minimal button[class*="bg-black"] *,
+html.theme-geist-minimal a[class*="bg-black"] *,
+html.theme-geist-minimal [class*="bg-[#171717]"] * {
+  color: #ffffff !important;
+}
+
+html.theme-geist-minimal button[class*="bg-[#238636]"]:hover,
+html.theme-geist-minimal a[class*="bg-[#238636]"]:hover,
+html.theme-geist-minimal button[class*="bg-emerald-500"]:hover,
+html.theme-geist-minimal a[class*="bg-emerald-500"]:hover,
+html.theme-geist-minimal button[class*="bg-emerald-600"]:hover,
+html.theme-geist-minimal a[class*="bg-emerald-600"]:hover,
+html.theme-geist-minimal button[class*="bg-prevu-accent"]:hover,
+html.theme-geist-minimal a[class*="bg-prevu-accent"]:hover,
+html.theme-geist-minimal [role="button"][class*="bg-[#238636]"]:hover {
+  background-color: #383838 !important;
+  color: #ffffff !important;
+}
+
+/* Light inner stats container (e.g. #1 Campus Leader Karma/Papers box) */
+html.theme-geist-minimal [class*="bg-prevu-bg"] {
+  background-color: #fafafa !important;
+  background-image: none !important;
+  border-color: #e6e6e6 !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06) !important;
+}
+
+html.theme-geist-minimal [class*="bg-prevu-bg"] [class*="text-amber-300"],
+html.theme-geist-minimal [class*="bg-prevu-bg"] [class*="text-amber-400"] {
+  color: #b45309 !important;
+}
+
+/* Keep small status / code accents in clean Geist blue */
+html.theme-geist-minimal [class*="text-emerald-400"],
+html.theme-geist-minimal [class*="text-emerald-300"] {
+  color: #0070f3 !important;
+}
+
+/* Fix User Dropdown & Admin Console item in Geist Light (no black/purple slop) */
+html.theme-geist-minimal [class*="bg-purple-950"],
+html.theme-geist-minimal [class*="bg-purple-900"],
+html.theme-geist-minimal [class*="bg-purple-500/"],
+html.theme-geist-minimal [class*="bg-amber-950"],
+html.theme-geist-minimal [class*="bg-amber-900"],
+html.theme-geist-minimal [class*="bg-[#111"],
+html.theme-geist-minimal [class*="bg-[#121"],
+html.theme-geist-minimal [class*="bg-[#141"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+}
+
+html.theme-geist-minimal [class*="bg-red-950"],
+html.theme-geist-minimal [class*="bg-rose-950"],
+html.theme-geist-minimal [class*="from-amber-9"],
+html.theme-geist-minimal [class*="from-red-9"] {
+  background-color: #fafafa !important;
+  background-image: none !important;
+}
+
+/* Hide dark WebGL AuroraShader canvases inside Geist Light so headings stay crisp on #fafafa */
+html.theme-geist-minimal canvas {
+  filter: invert(0.95) brightness(1.08) saturate(0.2);
+}
+
+html.theme-geist-minimal #karma-achievers canvas,
+html.theme-geist-minimal section canvas {
+  opacity: 0 !important;
+}
+
+/* Fix Sign Out button contrast in Geist Light */
+html.theme-geist-minimal button[class*="text-red-"],
+html.theme-geist-minimal button[class*="text-rose-"] {
+  background-color: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+
+/* Clean Geist Light top announcement bar (matches #fafafa + #171717) */
+html.theme-geist-minimal [class*="from-red-950"],
+html.theme-geist-minimal [class*="bg-[#1a0505]"],
+html.theme-geist-minimal [class*="bg-[#140606]"],
+html.theme-geist-minimal [class*="bg-[#120404]"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e6e6e6 !important;
+  color: #171717 !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-[#16080b]"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-[#12080a]"] {
+  background-color: #fafafa !important;
+  border-color: #e6e6e6 !important;
+  box-shadow: none !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-red-950"] {
+  background-color: #f4f4f5 !important;
+  border-color: #e6e6e6 !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-[#2a0c12]"] {
+  background-color: #ffffff !important;
+  border-color: #d4d4d8 !important;
+  color: #171717 !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-[#2a0c12]"] > span:first-child {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="border-red-900"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="border-red-800"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="border-red-700"] {
+  border-color: #e6e6e6 !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="text-red-400"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="text-red-300"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="text-red-200"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="text-[#dc2626]"] {
+  color: #171717 !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="text-red-800"] {
+  color: #d4d4d8 !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] svg {
+  color: #4d4d4d !important;
+}
+
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-red-600"],
+html.theme-geist-minimal [class*="bg-[#0d0507]"] [class*="bg-red-500"] {
+  background-color: #dc2626 !important;
+}
+
+/* Ensure rolling Counter digits stay visible on white/light Geist Light cards */
+html.theme-geist-minimal .counter {
+  color: #171717 !important;
+}
+
+/* Crisp dark footer with uniform high-contrast monochrome links */
+html.theme-geist-minimal footer,
+html.theme-geist-minimal footer[class*="bg-"] {
+  background-color: #000000 !important;
+  border-color: #262626 !important;
+  color: #ededed !important;
+}
+
+html.theme-geist-minimal footer *,
+html.theme-geist-minimal footer a,
+html.theme-geist-minimal footer [class*="text-emerald-400"],
+html.theme-geist-minimal footer [class*="text-emerald-300"],
+html.theme-geist-minimal footer [class*="text-amber-400"],
+html.theme-geist-minimal footer [class*="text-cyan-400"] {
+  color: #a1a1a1 !important;
+}
+
+html.theme-geist-minimal footer h3,
+html.theme-geist-minimal footer strong,
+html.theme-geist-minimal footer [class*="text-white"],
+html.theme-geist-minimal footer div[class*="uppercase"],
+html.theme-geist-minimal footer [data-office-time],
+html.theme-geist-minimal footer [data-column] > p {
+  color: #ffffff !important;
+}
+
+html.theme-geist-minimal footer [data-wordmark] {
+  --wm: #ffffff;
+  --glint: #a1a1a1;
+}
+
+html.theme-geist-minimal footer [data-wordmark] [data-glyph],
+html.theme-geist-minimal footer [data-wordmark] [data-mirror] {
+  color: #ffffff !important;
+}
+
+html.theme-geist-minimal footer [data-floor] {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.theme-geist-minimal footer [data-band],
+html.theme-geist-minimal footer [data-legal] {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.theme-geist-minimal footer a:hover {
+  color: #ffffff !important;
+}
+
+html.theme-geist-minimal ::selection {
+  background-color: rgba(0, 112, 243, 0.16);
+  color: #171717;
+}

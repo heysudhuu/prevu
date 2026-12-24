@@ -23,8 +23,8 @@ const DOCK_ITEMS: DockItemConfig[] = [
     label: 'Study Hub',
     href: '/browse',
     icon: BookOpen,
-    colorClass: 'text-purple-400',
-    bgHoverGlow: 'hover:bg-purple-500/20 hover:border-purple-500/50',
+    colorClass: 'text-zinc-300 group-hover/item:text-emerald-300',
+    bgHoverGlow: 'hover:bg-emerald-500/10 hover:border-emerald-500/35',
     shortcut: 'S',
     description: 'Browse question papers & notes'
   },
@@ -33,8 +33,8 @@ const DOCK_ITEMS: DockItemConfig[] = [
     label: 'CBT Arena',
     href: '/cbt',
     icon: Sparkles,
-    colorClass: 'text-amber-400',
-    bgHoverGlow: 'hover:bg-amber-500/20 hover:border-amber-500/50',
+    colorClass: 'text-zinc-300 group-hover/item:text-emerald-300',
+    bgHoverGlow: 'hover:bg-emerald-500/10 hover:border-emerald-500/35',
     shortcut: 'C',
     description: 'Practice simulated computer tests'
   },
@@ -43,8 +43,8 @@ const DOCK_ITEMS: DockItemConfig[] = [
     label: 'Vault (Offline)',
     href: '/vault',
     icon: Shield,
-    colorClass: 'text-emerald-400',
-    bgHoverGlow: 'hover:bg-emerald-500/20 hover:border-emerald-500/50',
+    colorClass: 'text-zinc-300 group-hover/item:text-emerald-300',
+    bgHoverGlow: 'hover:bg-emerald-500/10 hover:border-emerald-500/35',
     shortcut: 'V',
     description: 'Encrypted offline study storage'
   },
@@ -53,8 +53,8 @@ const DOCK_ITEMS: DockItemConfig[] = [
     label: 'Study Planner',
     href: '/study-planner',
     icon: Calendar,
-    colorClass: 'text-cyan-400',
-    bgHoverGlow: 'hover:bg-cyan-500/20 hover:border-cyan-500/50',
+    colorClass: 'text-zinc-300 group-hover/item:text-emerald-300',
+    bgHoverGlow: 'hover:bg-emerald-500/10 hover:border-emerald-500/35',
     shortcut: 'P',
     description: 'Targeted revision schedule'
   }
@@ -129,10 +129,10 @@ function DockIconItem({ item, mouseX, isReducedMotion, isActive }: DockIconItemP
           title={item.description || item.label}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className={`w-full h-full rounded-2xl flex items-center justify-center transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-prevu-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1117] ${
+          className={`group/item w-full h-full rounded-xl flex items-center justify-center transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080c0a] ${
             isActive
-              ? 'bg-[#1c2128] border-2 border-prevu-accent/60 shadow-lg shadow-prevu-accent/25'
-              : 'bg-[#161b22]/90 hover:bg-[#1f242c] border border-[#30363d]/80'
+              ? 'bg-emerald-500/15 border border-emerald-500/40'
+              : 'bg-[#0e1411] hover:bg-[#141c18] border border-white/[0.08]'
           } ${item.bgHoverGlow}`}
         >
           <motion.div
@@ -168,7 +168,7 @@ export default function DashboardDock() {
     <aside
       aria-label="Quick Launch Dock"
       role="toolbar"
-      className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-2.5 px-3.5 py-2.5 rounded-3xl bg-[#090d16]/88 backdrop-blur-2xl border border-[#30363d]/80 shadow-[0_12px_45px_rgba(0,0,0,0.7)] group/dock"
+      className="hidden md:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-2 px-3 py-2 rounded-2xl bg-[#080c0a]/92 backdrop-blur-xl border border-white/[0.09] shadow-[0_10px_32px_rgba(0,0,0,0.65)] group/dock"
       onMouseMove={(e) => mouseX.set(e.pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
     >

@@ -45,21 +45,21 @@ export default function RecentlyViewedBar({ compact = false }: { compact?: boole
 
   if (compact) {
     return (
-      <div className="p-3 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light backdrop-blur-xl shadow-lg space-y-2.5">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-prevu-text-muted">
-            <History className="w-3 h-3 text-prevu-accent" />
-            <span>Recent Activity</span>
+      <div className="p-3 rounded-xl bg-[#080c0a] border border-white/[0.07] space-y-2">
+        <div className="flex items-center justify-between gap-2 px-2 py-0.5">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+            <History className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.6} />
+            <span>Recent activity</span>
           </span>
           <button
             type="button"
             onClick={clearStudentActivityStream}
-            className="text-[10px] text-prevu-text-muted hover:text-red-400 transition-colors cursor-pointer"
+            className="text-[11px] text-zinc-500 hover:text-zinc-200 transition-colors cursor-pointer"
           >
             Clear
           </button>
         </div>
-        <div className="space-y-1.5">
+        <div className="divide-y divide-white/[0.05]">
           {activities.slice(0, 4).map((item: StudentActivityItem) => {
             const isCbt = item.format === 'cbt'
             const isDrive = item.format === 'gdrive'
@@ -76,21 +76,21 @@ export default function RecentlyViewedBar({ compact = false }: { compact?: boole
                 href={href}
                 target={isExt ? '_blank' : undefined}
                 rel={isExt ? 'noopener noreferrer' : undefined}
-                className="block p-2 rounded-xl bg-prevu-bg/60 hover:bg-prevu-surface-light/60 border border-prevu-surface-light/60 hover:border-prevu-accent/40 transition-all group"
+                className="block px-2 py-2 hover:bg-white/[0.03] first:rounded-t-lg last:rounded-b-lg transition-colors group"
               >
                 <div className="flex items-center justify-between gap-1.5 mb-0.5">
-                  <span className="text-[9px] font-mono font-bold uppercase text-emerald-400">
-                    {isCbt ? 'CBT' : isDrive ? 'Drive' : isYouTube ? 'YouTube' : item.examType || 'PYQ'}
+                  <span className="text-[10px] font-mono font-medium uppercase text-emerald-400/90">
+                    {isCbt ? 'CBT' : isDrive ? 'Drive' : isYouTube ? 'Video' : item.examType || 'PYQ'}
                   </span>
-                  <span className="text-[9px] font-mono text-prevu-text-muted">
+                  <span className="text-[10px] font-mono tabular-nums text-zinc-500">
                     {formatRelativeTime(item.timestamp)}
                   </span>
                 </div>
-                <p className="text-[11px] font-semibold text-white group-hover:text-emerald-300 truncate transition-colors">
+                <p className="text-xs font-medium text-zinc-200 group-hover:text-white truncate transition-colors">
                   {item.title}
                 </p>
                 {item.subjectCode && (
-                  <p className="text-[10px] font-mono text-cyan-400 truncate mt-0.5">
+                  <p className="text-[10px] font-mono text-zinc-500 truncate mt-0.5">
                     {item.subjectCode}
                   </p>
                 )}
@@ -104,16 +104,17 @@ export default function RecentlyViewedBar({ compact = false }: { compact?: boole
 
   return (
     <div className="space-y-3 pt-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-prevu-text-muted">
-          <History className="w-3.5 h-3.5 text-prevu-accent" />
-          <span>Recently Studied & Practiced</span>
+      <div className="flex items-center justify-between px-0.5">
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+          <History className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.6} />
+          <span>Recently studied &amp; practiced</span>
         </div>
-        <button 
+        <button
+          type="button"
           onClick={clearStudentActivityStream}
-          className="text-[11px] text-prevu-text-muted hover:text-red-400 transition-colors cursor-pointer"
+          className="text-[11px] text-zinc-500 hover:text-zinc-200 transition-colors cursor-pointer"
         >
-          Clear History
+          Clear history
         </button>
       </div>
 
@@ -130,51 +131,42 @@ export default function RecentlyViewedBar({ compact = false }: { compact?: boole
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: idx * 0.05, type: 'spring', stiffness: 320, damping: 24 }}
-              whileHover={{ y: -3, transition: { type: 'spring', stiffness: 420, damping: 22 } }}
-              className="p-3.5 rounded-2xl bg-prevu-surface/80 border border-prevu-surface-light hover:border-prevu-accent/50 backdrop-blur-xl transition-colors flex flex-col justify-between shadow-lg hover:shadow-xl group relative overflow-hidden snap-start shrink-0 w-[280px] lg:w-auto lg:shrink"
+              transition={{ delay: idx * 0.05, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -2 }}
+              className="p-3.5 rounded-xl bg-black/35 backdrop-blur-xl border border-white/[0.08] hover:border-emerald-500/35 transition-colors flex flex-col justify-between group relative overflow-hidden snap-start shrink-0 w-[280px] lg:w-auto lg:shrink"
             >
               <div>
                 <div className="flex items-center justify-between gap-1 mb-2">
-                  {/* Format Badge */}
-                  {isCbt ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      <Zap className="w-3 h-3 text-amber-400" /> CBT Test
-                    </span>
-                  ) : isDrive ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                      <FolderOpen className="w-3 h-3 text-emerald-400" /> Drive
-                    </span>
-                  ) : isYouTube ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-500/15 text-red-300 border border-red-500/30">
-                      <Play className="w-3 h-3 text-red-400" /> YouTube
-                    </span>
-                  ) : isNotes ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                      <BookOpen className="w-3 h-3 text-purple-400" /> Notes
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-prevu-accent/15 text-prevu-accent border border-prevu-accent/25">
-                      <FileText className="w-3 h-3" /> {item.examType || 'PYQ'}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    {isCbt ? (
+                      <><Zap className="w-3 h-3" strokeWidth={1.6} /> CBT</>
+                    ) : isDrive ? (
+                      <><FolderOpen className="w-3 h-3" strokeWidth={1.6} /> Drive</>
+                    ) : isYouTube ? (
+                      <><Play className="w-3 h-3" strokeWidth={1.6} /> Video</>
+                    ) : isNotes ? (
+                      <><BookOpen className="w-3 h-3" strokeWidth={1.6} /> Notes</>
+                    ) : (
+                      <><FileText className="w-3 h-3" strokeWidth={1.6} /> {item.examType || 'PYQ'}</>
+                    )}
+                  </span>
 
-                  <span className="text-[10px] font-mono text-prevu-text-muted flex items-center gap-1">
-                    <Clock className="w-2.5 h-2.5" />
+                  <span className="text-[10px] font-mono tabular-nums text-zinc-500 flex items-center gap-1">
+                    <Clock className="w-2.5 h-2.5" strokeWidth={1.6} />
                     <span>{formatRelativeTime(item.timestamp)}</span>
                   </span>
                 </div>
-                
-                <h4 className="font-semibold text-xs text-white group-hover:text-cyan-300 transition-colors line-clamp-1" title={item.title}>
+
+                <h4 className="font-medium text-xs text-zinc-100 group-hover:text-white transition-colors line-clamp-1" title={item.title}>
                   {item.title}
                 </h4>
 
-                <div className="flex items-center gap-2 mt-1 text-[11px] text-prevu-text-muted">
+                <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
                   {item.subjectCode && (
-                    <span className="font-mono text-cyan-400 font-semibold">{item.subjectCode}</span>
+                    <span className="font-mono text-emerald-400/90">{item.subjectCode}</span>
                   )}
                   {item.score !== undefined && item.totalQuestions !== undefined && (
-                    <span className="font-mono text-emerald-400 font-bold">
+                    <span className="font-mono text-emerald-300">
                       {item.score}/{item.totalQuestions} ({item.percentage}%)
                     </span>
                   )}
@@ -185,42 +177,42 @@ export default function RecentlyViewedBar({ compact = false }: { compact?: boole
               </div>
 
               {/* Action Button */}
-              <div className="pt-3 mt-2 border-t border-prevu-surface-light/40 flex items-center justify-between">
+              <div className="pt-3 mt-2 border-t border-white/[0.06] flex items-center justify-between">
                 {isCbt ? (
                   <Link
                     href={`/cbt?subject=${encodeURIComponent(item.subjectCode || 'ACP-101')}`}
-                    className="w-full py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold flex items-center justify-between border border-amber-500/30 transition-all"
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-300 text-[11px] font-medium flex items-center justify-between border border-emerald-500/20 transition-colors"
                   >
-                    <span>Retake Mock Exam</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <span>Retake mock</span>
+                    <ArrowRight className="w-3 h-3" strokeWidth={1.6} />
                   </Link>
                 ) : isDrive && item.url ? (
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-1.5 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold flex items-center justify-between border border-emerald-500/30 transition-all"
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-300 text-[11px] font-medium flex items-center justify-between border border-emerald-500/20 transition-colors"
                   >
                     <span>Open in Drive</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="w-3 h-3" strokeWidth={1.6} />
                   </a>
                 ) : isYouTube && item.url ? (
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-1.5 px-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 text-[11px] font-bold flex items-center justify-between border border-red-500/30 transition-all"
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#0c1410] hover:bg-white/[0.06] text-zinc-200 text-[11px] font-medium flex items-center justify-between border border-white/[0.08] transition-colors"
                   >
-                    <span>Watch Lecture</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <span>Watch lecture</span>
+                    <ExternalLink className="w-3 h-3 text-emerald-400" strokeWidth={1.6} />
                   </a>
                 ) : (
                   <Link
                     href={`/paper/${item.id}`}
-                    className="w-full py-1.5 px-2.5 rounded-xl bg-prevu-bg/90 hover:bg-prevu-surface-light text-cyan-300 text-[11px] font-bold flex items-center justify-between border border-prevu-surface-light transition-all"
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#0c1410] hover:bg-white/[0.06] text-zinc-200 hover:text-emerald-300 text-[11px] font-medium flex items-center justify-between border border-white/[0.08] hover:border-emerald-500/30 transition-colors"
                   >
-                    <span>Open Document</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <span>Open document</span>
+                    <ArrowRight className="w-3 h-3 text-emerald-400" strokeWidth={1.6} />
                   </Link>
                 )}
               </div>

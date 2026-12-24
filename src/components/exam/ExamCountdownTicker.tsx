@@ -288,14 +288,13 @@ export default function ExamCountdownTicker() {
                   ].map((unit) => (
                     <div
                       key={unit.label}
-                      className="rounded-xl bg-black/50 border border-white/10 py-1.5 px-1 flex flex-col items-center justify-center"
+                      className="rounded-xl bg-black/50 border border-white/10 py-1.5 px-1 flex flex-col items-center justify-center text-white"
                     >
                       <Counter
                         value={unit.val}
                         minDigits={unit.min}
                         fontSize={18}
                         fontWeight={700}
-                        textColor="#ffffff"
                         duration={0.4}
                         bounce={0.16}
                         motionBlur={false}

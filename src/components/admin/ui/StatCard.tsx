@@ -83,8 +83,8 @@ export function StatCard({
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-[#070a0d]/95 border border-white/[0.07] hover:border-emerald-500/45 transition-all duration-200 flex flex-col justify-between shadow-sm ${
-        href || onClick ? 'cursor-pointer hover:bg-[#0b1116] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-950/30' : ''
+      className={`group relative h-full overflow-hidden p-4 rounded-xl bg-[#070a0d]/95 border border-white/[0.07] hover:border-emerald-500/40 transition-all duration-200 flex flex-col justify-between shadow-sm ${
+        href || onClick ? 'cursor-pointer hover:bg-[#0b1116] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-950/25' : ''
       }`}
     >
       {!prefersReduced && (
@@ -94,24 +94,24 @@ export function StatCard({
           style={{ background: spotlight }}
         />
       )}
-      <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent opacity-60 group-hover:via-emerald-400/70 transition-all" />
-      <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
-        <span className="text-xs font-medium text-zinc-400 tracking-wide">
+      <div className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent opacity-60 group-hover:via-emerald-400/60 transition-all" />
+      <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
+        <span className="text-[11px] font-medium text-zinc-400 tracking-wide truncate">
           {title}
         </span>
-        <div className="w-8 h-8 rounded-xl bg-black/50 border border-white/[0.07] group-hover:border-emerald-500/35 flex items-center justify-center text-zinc-400 group-hover:text-emerald-400 group-hover:scale-105 transition-all">
-          <Icon className="w-4 h-4" />
+        <div className="w-7 h-7 rounded-lg bg-black/50 border border-white/[0.07] group-hover:border-emerald-500/35 flex items-center justify-center text-zinc-400 group-hover:text-emerald-400 transition-all shrink-0">
+          <Icon className="w-3.5 h-3.5" />
         </div>
       </div>
 
       <div className="relative z-10">
-        <div className="flex items-baseline gap-2.5">
-          <span className="text-2xl sm:text-3xl font-extrabold text-prevu-text font-mono tabular-nums tracking-tight">
+        <div className="flex items-center flex-wrap gap-2">
+          <span className="text-2xl font-bold text-prevu-text font-mono tabular-nums tracking-tight leading-none">
             <AnimatedStatValue value={value} />
           </span>
           {badge && (
             <span
-              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+              className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border leading-none ${
                 badge.variant === 'warning'
                   ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                   : badge.variant === 'danger'
@@ -127,7 +127,7 @@ export function StatCard({
         </div>
 
         {(trend || description) && (
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-prevu-text-muted">
+          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-prevu-text-muted leading-snug">
             {trend && (
               <span
                 className={`inline-flex items-center gap-0.5 font-medium ${
@@ -135,15 +135,15 @@ export function StatCard({
                 }`}
               >
                 {trend.isPositive ? (
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3 h-3" />
                 ) : (
-                  <ArrowDownRight className="w-3.5 h-3.5" />
+                  <ArrowDownRight className="w-3 h-3" />
                 )}
                 {trend.value}
               </span>
             )}
             {trend?.label && <span>{trend.label}</span>}
-            {description && !trend && <span>{description}</span>}
+            {description && !trend && <span className="line-clamp-1">{description}</span>}
           </div>
         )}
       </div>
@@ -151,7 +151,7 @@ export function StatCard({
   )
 
   if (href) {
-    return <Link href={href} className="block">{content}</Link>
+    return <Link href={href} className="block h-full">{content}</Link>
   }
 
   return content

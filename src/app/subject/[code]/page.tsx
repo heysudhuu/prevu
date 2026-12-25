@@ -15,10 +15,28 @@ interface SubjectPageProps {
 
 export async function generateMetadata({ params }: SubjectPageProps) {
   const { code } = await params
-  const cleanCode = decodeURIComponent(code).toUpperCase()
+  const cleanCode = decodeURIComponent(code).trim().toUpperCase()
+  const canonicalPath = `/subject/${encodeURIComponent(cleanCode)}`
+  const title = `${cleanCode} PYQs, MST-1, MST-2, EST Papers & Study Notes`
+  const description = `Download ${cleanCode} previous year question papers (MST-1, MST-2, EST PDF), syllabus blueprint, coverage matrix, and recommended playlists for Chandigarh University BE-CSE.`
+
   return {
-    title: `${cleanCode} Study Kit, Coverage & Question Papers | Prevu`,
-    description: `Complete academic study kit, Question Papers archive (MST-1, MST-2, EST), coverage matrix, syllabus blueprint, and recommended playlists for ${cleanCode} at Chandigarh University.`
+    title,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title: `${title} | Prevu`,
+      description,
+      url: canonicalPath,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | Prevu`,
+      description,
+    },
   }
 }
 
@@ -83,8 +101,34 @@ export default async function SubjectHubPage({ params }: SubjectPageProps) {
   // 3. Load Curated Study Kit (Syllabus, Playlists, Books, Exam Tips)
   const studyKit = getSubjectStudyKit(subject.code, subject.name)
 
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_NEW_SITE_URL ||
+    'https://prevutech.in'
+  ).replace(/\/$/, '')
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Subjects', item: `${siteUrl}/subjects` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: `${subject.code} — ${subject.name}`,
+        item: `${siteUrl}/subject/${encodeURIComponent(String(subject.code).toUpperCase())}`,
+      },
+    ],
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-prevu-bg text-prevu-text">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <Header />
 
       <main className="flex-1 py-8 px-4 sm:px-6">

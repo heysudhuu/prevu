@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import { Button } from '@/components/ui/Button'
 import Link from 'next/link'
@@ -16,6 +17,44 @@ import { getCachedAcademicCatalog } from '@/lib/supabase/catalogCache'
 export const dynamic = 'force-dynamic'
 
 const PAGE_SIZE = 12
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    year?: string
+    sem?: string
+    subject?: string
+    type?: string
+    branch?: string
+    search?: string
+    course?: string
+    page?: string
+  }>
+}): Promise<Metadata> {
+  const params = await searchParams
+  const hasQueryNoise = Boolean(
+    params.search ||
+    params.course ||
+    params.year ||
+    params.subject ||
+    params.type ||
+    params.branch ||
+    (params.page && parseInt(params.page, 10) > 1)
+  )
+
+  return {
+    title: 'Browse CU PYQs, Notes & Question Papers (MST-1, MST-2, EST)',
+    description:
+      'Search and download verified Previous Year Question Papers (PYQs), MST-1, MST-2, EST PDFs, and study notes for BE-CSE at Chandigarh University across all 8 semesters.',
+    alternates: {
+      canonical: '/browse',
+    },
+    robots: hasQueryNoise
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
+  }
+}
 
 export default async function BrowsePage({
   searchParams,

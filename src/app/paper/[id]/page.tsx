@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: PaperPageProps) {
     .from('resources')
     .select(`
       exam_year,
+      status,
       subjects ( name, code, semester ),
       exam_types ( name )
     `)
@@ -25,7 +26,10 @@ export async function generateMetadata({ params }: PaperPageProps) {
     .maybeSingle()
 
   if (!paper) {
-    return { title: 'Question Paper Not Found | Prevu' }
+    return {
+      title: 'Question Paper Not Found',
+      robots: { index: false, follow: false },
+    }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,11 +39,32 @@ export async function generateMetadata({ params }: PaperPageProps) {
 
   const subjectName = sub?.name || 'Question Paper'
   const code = sub?.code || 'CSE'
+  const sem = sub?.semester ? `Sem ${sub.semester} ` : ''
   const examName = et?.name || 'MST'
+  const title = `${subjectName} (${code}) ${examName} ${paper.exam_year} Paper PDF`
+  const description = `Free PDF preview and download of the ${paper.exam_year} ${examName} question paper for ${subjectName} (${code}) — ${sem}BE-CSE, Chandigarh University.`
+  const isApproved = paper.status === 'approved'
 
   return {
-    title: `${subjectName} (${code}) ${paper.exam_year} ${examName} Paper | Prevu`,
-    description: `Download and preview the official ${paper.exam_year} ${examName} question paper for ${subjectName} (${code}) at Chandigarh University.`
+    title,
+    description,
+    alternates: {
+      canonical: `/paper/${id}`,
+    },
+    robots: isApproved
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
+    openGraph: {
+      title: `${title} | Prevu`,
+      description,
+      url: `/paper/${id}`,
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | Prevu`,
+      description,
+    },
   }
 }
 
@@ -100,8 +125,45 @@ export default async function PaperDetailPage({ params }: PaperPageProps) {
     if (typeMatches) sameType = typeMatches
   }
 
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_NEW_SITE_URL ||
+    'https://prevutech.in'
+  ).replace(/\/$/, '')
+  const subName = paper.subjects?.name || 'Question Paper'
+  const subCode = paper.subjects?.code || 'CSE'
+  const examName = paper.exam_types?.name || 'Exam'
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Browse Papers', item: `${siteUrl}/browse` },
+      ...(paper.subjects?.code
+        ? [{
+            '@type': 'ListItem',
+            position: 3,
+            name: `${subCode}`,
+            item: `${siteUrl}/subject/${encodeURIComponent(subCode.toUpperCase())}`,
+          }]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: paper.subjects?.code ? 4 : 3,
+        name: `${subName} ${examName} ${paper.exam_year}`,
+        item: `${siteUrl}/paper/${paper.id}`,
+      },
+    ],
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-prevu-bg text-prevu-text">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <Header />
       <main className="flex-1 py-8 px-4 sm:px-6">
         <div className="container mx-auto max-w-6xl">

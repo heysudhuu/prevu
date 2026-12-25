@@ -94,6 +94,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-full w-full flex flex-col font-sans bg-[#010409] text-[#e6edf3] pb-16 md:pb-0 relative overflow-x-hidden">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Prevu",
+              url: siteUrl,
+              description:
+                "Student-run repository of Previous Year Questions (PYQs), study notes, CBT Arena MCQ banks, and SGPA/CGPA calculator for BE-CSE at Chandigarh University.",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${siteUrl}/browse?search={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
         <Script
           src="https://www.googletagmanager.com/gtm.js?id=GTM-T878X27W"
           strategy="lazyOnload"

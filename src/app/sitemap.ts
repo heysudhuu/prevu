@@ -1,26 +1,18 @@
 import { MetadataRoute } from 'next'
-import { headers } from 'next/headers'
 import { getSupabaseAdmin } from '@/utils/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
-async function resolveBaseUrl(): Promise<string> {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-  }
-  try {
-    const h = await headers()
-    const host = h.get('x-forwarded-host') || h.get('host')
-    const proto = h.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https')
-    if (host) return `${proto}://${host}`.replace(/\/$/, '')
-  } catch {
-    // fallback below
-  }
-  return (process.env.NEXT_PUBLIC_NEW_SITE_URL || 'https://prevutech.in').replace(/\/$/, '')
+function resolveBaseUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_NEW_SITE_URL ||
+    'https://prevutech.in'
+  ).replace(/\/$/, '')
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = await resolveBaseUrl()
+  const baseUrl = resolveBaseUrl()
   const now = new Date()
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -113,6 +105,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/contacts`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/support`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.5,
     },
     {
       url: `${baseUrl}/privacy`,
